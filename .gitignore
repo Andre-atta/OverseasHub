@@ -1,0 +1,19 @@
+# Ambiente virtuale
+venv/
+
+# Cache Python
+__pycache__/
+*.pyc
+
+# File di sistema macOS
+.DS_Store
+
+# Database locale
+*.db
+
+# Variabili d'ambiente
+.env
+
+# Cartelle del progetto
+uploads/
+instance/

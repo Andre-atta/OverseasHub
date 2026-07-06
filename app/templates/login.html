@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="auth-page">
+
+    <header class="navbar-custom">
+        <div class="logo">
+            <i class="fa-solid fa-globe"></i>
+            <span>OverseasHub</span>
+        </div>
+
+        <nav class="nav-links">
+            <a href="/">Home</a>
+            <a href="#">Il programma</a>
+            <a href="#">Come funziona</a>
+            <a href="#">Per chi</a>
+            <a href="#">Contatti</a>
+        </nav>
+
+        <div class="nav-actions">
+            <a href="/login" class="btn-outline">Accedi</a>
+            <a href="/register" class="btn-primary-custom">Registrati</a>
+        </div>
+    </header>
+
+    <section class="auth-wrapper">
+        <div class="auth-card">
+
+            <h1>Accedi al tuo account</h1>
+
+            <p class="auth-subtitle">
+                Inserisci le tue credenziali per accedere
+                alla tua area personale di OverseasHub.
+            </p>
+
+<form class="auth-form" method="POST">
+                <label>Email</label>
+                <div class="input-group-custom">
+                    <i class="fa-regular fa-user"></i>
+                    <input type="email" name="email"placeholder="Inserisci la tua email">
+                </div>
+
+                <label>Password</label>
+                <div class="input-group-custom">
+                    <i class="fa-solid fa-lock"></i>
+                    <input type="password" name="password" placeholder="Inserisci la tua password">
+                    <i class="fa-regular fa-eye eye-icon"></i>
+                </div>
+
+                <div class="auth-options">
+                    <label class="remember">
+                        <input type="checkbox">
+                        <span>Ricordami</span>
+                    </label>
+
+                    <a href="#">Password dimenticata?</a>
+                </div>
+
+                <button type="submit" class="auth-submit">
+                    <i class="fa-regular fa-user"></i>
+                    Accedi
+                </button>
+
+                <div class="divider">
+                    <span></span>
+                    <p>oppure</p>
+                    <span></span>
+                </div>
+
+                <button type="button" class="google-btn">
+                    <i class="fa-brands fa-google"></i>
+                    Accedi con Google
+                </button>
+
+                <p class="auth-switch">
+                    Non hai ancora un account?
+                    <a href="/register">Registrati</a>
+                </p>
+
+            </form>
+        </div>
+    </section>
+
+</div>
+
+{% endblock %}

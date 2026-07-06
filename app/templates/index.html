@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="home-page">
+
+    <header class="navbar-custom">
+        <div class="logo">
+            <i class="fa-solid fa-globe"></i>
+            <span>OverseasHub</span>
+        </div>
+
+        <nav class="nav-links">
+            <a href="/" class="active">Home</a>
+            <a href="#">Il programma</a>
+            <a href="#">Come funziona</a>
+            <a href="#">Per chi</a>
+            <a href="#">Contatti</a>
+        </nav>
+
+        <div class="nav-actions">
+            <a href="/login" class="btn-outline">Accedi</a>
+            <a href="/register" class="btn-primary-custom">Registrati</a>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="kicker">La tua mobilità, semplice e organizzata</div>
+
+        <h1>
+            Gestisci la tua <br>
+            <span>esperienza</span> Overseas <br>
+            in ogni fase
+        </h1>
+
+        <p>
+            OverseasHub ti accompagna prima della partenza,
+            durante il soggiorno e dopo il rientro, semplificando
+            ogni passaggio della tua mobilità internazionale.
+        </p>
+
+        <div class="hero-buttons">
+            <a href="/register" class="hero-btn btn-primary-custom">
+                <i class="fa-regular fa-user"></i>
+                Inizia ora
+            </a>
+
+            <a href="#features" class="hero-btn btn-outline">
+                <i class="fa-solid fa-circle-info"></i>
+                Scopri di più
+            </a>
+        </div>
+    </section>
+
+    <section class="features" id="features">
+        <div class="feature-card">
+            <div class="feature-icon">
+                <i class="fa-solid fa-suitcase"></i>
+            </div>
+            <div>
+                <h3>Prima della partenza</h3>
+                <p>
+                    Crea la tua pratica, carica il Learning Agreement
+                    e ottieni l’approvazione del docente referente.
+                </p>
+            </div>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon">
+                <i class="fa-solid fa-plane"></i>
+            </div>
+            <div>
+                <h3>Durante la mobilità</h3>
+                <p>
+                    Comunica le date effettive, richiedi modifiche
+                    al piano esami e resta sempre aggiornato.
+                </p>
+            </div>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon">
+                <i class="fa-solid fa-graduation-cap"></i>
+            </div>
+            <div>
+                <h3>Dopo il rientro</h3>
+                <p>
+                    Carica il Transcript of Records e completa
+                    il riconoscimento dei tuoi esami.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <div class="scroll-hint">
+        Scopri di più
+        <i class="fa-solid fa-chevron-down"></i>
+    </div>
+
+</div>
+
+{% endblock %}

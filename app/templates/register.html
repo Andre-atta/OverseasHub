@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="auth-page">
+
+    <header class="navbar-custom">
+        <div class="logo">
+            <i class="fa-solid fa-globe"></i>
+            <span>OverseasHub</span>
+        </div>
+
+        <nav class="nav-links">
+            <a href="/">Home</a>
+            <a href="#">Il programma</a>
+            <a href="#">Come funziona</a>
+            <a href="#">Per chi</a>
+            <a href="#">Contatti</a>
+        </nav>
+
+        <div class="nav-actions">
+            <a href="/login" class="btn-outline">Accedi</a>
+            <a href="/register" class="btn-primary-custom">Registrati</a>
+        </div>
+    </header>
+
+    <section class="auth-wrapper register-wrapper">
+        <div class="auth-card register-card">
+
+            <h1>Crea il tuo account</h1>
+
+            <p class="auth-subtitle">
+                Compila i campi qui sotto per registrarti
+                e iniziare la tua esperienza con OverseasHub.
+            </p>
+
+<form class="auth-form" method="POST">
+                <div class="form-row">
+                    <div class="form-half">
+                        <label>Nome</label>
+                        <div class="input-group-custom">
+                            <i class="fa-regular fa-user"></i>
+<input type="text" name="nome" placeholder="Inserisci il tuo nome" required>                        </div>
+                    </div>
+
+                    <div class="form-half">
+                        <label>Cognome</label>
+                        <div class="input-group-custom">
+                            <i class="fa-regular fa-user"></i>
+<input type="text" name="cognome" placeholder="Inserisci il tuo cognome" required>                        </div>
+                    </div>
+                </div>
+
+                <label>Email</label>
+                <div class="input-group-custom">
+                    <i class="fa-regular fa-envelope"></i>
+<input type="email" name="email" placeholder="Inserisci la tua email" required>                </div>
+
+                <label>Password</label>
+                <div class="input-group-custom">
+                    <i class="fa-solid fa-lock"></i>
+<input type="password" name="password" placeholder="Crea una password" required>                    <i class="fa-regular fa-eye eye-icon"></i>
+                </div>
+
+                <label>Conferma password</label>
+                <div class="input-group-custom">
+                    <i class="fa-solid fa-lock"></i>
+<input type="password" name="conferma_password" placeholder="Conferma la tua password" required>                </div>
+
+                <label>Ruolo</label>
+                <div class="input-group-custom select-group">
+                    <i class="fa-regular fa-user"></i>
+                   <select name="ruolo" required>
+    <option selected disabled value="">Seleziona il tuo ruolo</option>
+    <option value="studente">Studente</option>
+    <option value="docente">Docente referente</option>
+    <option value="ufficio">Ufficio Overseas</option>
+</select>
+                    <i class="fa-solid fa-chevron-down eye-icon"></i>
+                </div>
+
+                <label class="terms-check">
+                    <input type="checkbox">
+                    <span>
+                        Accetto i <a href="#">Termini di servizio</a>
+                        e l'<a href="#">Informativa sulla privacy</a>
+                    </span>
+                </label>
+
+                <button type="submit" class="auth-submit">
+                    <i class="fa-regular fa-user"></i>
+                    Registrati
+                </button>
+
+                <div class="divider">
+                    <span></span>
+                    <p>oppure</p>
+                    <span></span>
+                </div>
+
+                <button type="button" class="google-btn">
+                    <i class="fa-brands fa-google"></i>
+                    Registrati con Google
+                </button>
+
+                <p class="auth-switch">
+                    Hai già un account?
+                    <a href="/login">Accedi</a>
+                </p>
+
+            </form>
+        </div>
+    </section>
+
+</div>
+
+{% endblock %}
