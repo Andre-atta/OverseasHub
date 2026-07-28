@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/office.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="office-page">
+
+    <!-- Public Navbar Component Injection -->
+    {% include 'components/public_navbar.html' %}
+
+    <!-- Main Content Container -->
+    <main class="office-container">
+        
+        <!-- Header Sezione -->
+        <div class="office-header">
+            <div class="office-header-text">
+                <h1>Ufficio Mobilità Internazionale</h1>
+                <p class="office-subtitle">Supporto amministrativo e didattico per la gestione della tua esperienza Overseas.</p>
+            </div>
+            <div class="office-header-logo">
+                <img src="{{ url_for('static', filename='images/logo/logo_Cafoscari3.png') }}" alt="Università Ca' Foscari Venezia">
+            </div>
+        </div>
+
+        <!-- Layout Principale a Due Colonne -->
+        <div class="office-grid">
+
+            <!-- Colonna Sinistra: Informazioni e Orari -->
+            <div class="office-info-col">
+                
+                <!-- Card Orari di Ricevimento -->
+                <div class="office-card">
+                    <h2><i class="fa-solid fa-clock"></i> Orari di Apertura e Ricevimento</h2>
+                    <div class="schedule-list">
+                        <div class="schedule-item">
+                            <span class="day">Lunedì - Venerdì</span>
+                            <span class="hours">09:30 - 12:30 (Sportello in presenza)</span>
+                        </div>
+                        <div class="schedule-item">
+                            <span class="day">Martedì e Giovedì</span>
+                            <span class="hours">14:30 - 16:30 (Ricevimento online su Google Meet)</span>
+                        </div>
+                        <div class="schedule-item">
+                            <span class="day">Mercoledì</span>
+                            <span class="hours">Chiuso al pubblico (Solo pratiche via email)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card Contatti Rapidi -->
+                <div class="office-card">
+                    <h2><i class="fa-solid fa-address-book"></i> Contatti Diretti</h2>
+                    <div class="contact-details">
+                        <div class="contact-row">
+                            <i class="fa-solid fa-envelope"></i>
+                            <div>
+                                <strong>Email Ufficiale Mobilità</strong>
+                                <a href="mailto:overseas@unive.it">overseas@unive.it</a>
+                            </div>
+                        </div>
+                        <div class="contact-row">
+                            <i class="fa-solid fa-phone"></i>
+                            <div>
+                                <strong>Centralino Telefonico</strong>
+                                <a href="tel:+390412348000">+39 041 234 8000</a>
+                            </div>
+                        </div>
+                        <div class="contact-row">
+                            <i class="fa-solid fa-location-dot"></i>
+                            <div>
+                                <strong>Sede Operativa</strong>
+                                <p>Dorsoduro 3246, 30123 Venezia (VE) — Palazzo Foscari</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Colonna Destra: Team Referenti e Prenotazione -->
+            <div class="office-side-col">
+                
+                <!-- Card Referenti Didattici -->
+                <div class="office-card">
+                    <h2><i class="fa-solid fa-user-tie"></i> Referenti del Programma</h2>
+                    <div class="team-list">
+                        <div class="team-member">
+                            <div class="member-avatar">
+                                <i class="fa-solid fa-user"></i>
+                            </div>
+                            <div class="member-info">
+                                <h4>Settore Mobilità Extra-UE</h4>
+                                <p>Gestione Accordi Bilaterali e Bandi Overseas</p>
+                            </div>
+                        </div>
+                        <div class="team-member">
+                            <div class="member-avatar">
+                                <i class="fa-solid fa-user"></i>
+                            </div>
+                            <div class="member-info">
+                                <h4>Coordinamento Didattico</h4>
+                                <p>Approvazione Learning Agreement e Convalide CFU</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card Box di Prenotazione Appuntamento -->
+                <div class="office-card booking-cta">
+                    <h3><i class="fa-solid fa-calendar-check"></i> Hai bisogno di aiuto?</h3>
+                    <p>Prenota un appuntamento individuale per risolvere dubbi sulla compilazione del Learning Agreement o sulle graduatorie.</p>
+                    <a href="mailto:overseas@unive.it?subject=Richiesta%20Appuntamento%20Overseas" class="btn-primary-custom">
+                        <i class="fa-solid fa-paper-plane"></i> Prenota Appuntamento
+                    </a>
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Public Footer Component Injection -->
+    <div class="footer-wrapper-full">
+        {% include 'components/public_footer.html' %}
+    </div>
+
+</div>
+{% endblock %}

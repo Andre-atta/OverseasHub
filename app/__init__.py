@@ -120,4 +120,17 @@ def create_app():
     def privacy():
         return render_template("privacy.html")
 
+    # --- ROTTE PER FAQ ---
+    @app.route("/faq")
+    def faq():
+        return render_template("faq.html")
+    # --- ROTTE PER GUIDELINES ---
+    @app.route("/guidelines")
+    def guidelines():
+        return render_template("guidelines.html")
+    # -- ROTTE PER OFFICE ---
+    @app.route("/office")
+    def office():
+        return render_template("office.html")
+
     return app

@@ -16,6 +16,9 @@
     position: relative;
     font-family: var(--font-main);
     overflow-x: hidden;
+    /* Optimizations for Hardware Acceleration */
+    will-change: transform, opacity;
+    transform: translateZ(0);
 }
 
 .auth-wrapper {
@@ -32,7 +35,7 @@
 /* Card Liquid Glass larga, bilanciata e spaziosa */
 .auth-card {
     width: 100%;
-    max-width: 820px; /* Riportata a una larghezza ampia e panoramica */
+    max-width: 820px; /* Larghezza panoramica */
     display: flex;
     flex-direction: column;
     background: rgba(6, 18, 34, 0.68); 
@@ -114,12 +117,14 @@
     align-items: center;
 }
 
-.input-group-custom i {
+/* Fix click trasparente sulle icone a sinistra */
+.input-group-custom i:not(.eye-icon) {
     position: absolute;
     left: 14px;
     color: rgba(255, 255, 255, 0.5);
     font-size: 15px;
     transition: color 0.3s ease;
+    pointer-events: none; 
 }
 
 .input-group-custom input {
@@ -145,7 +150,7 @@
 }
 
 .input-group-custom input:focus + i,
-.input-group-custom:focus-within i {
+.input-group-custom:focus-within i:not(.eye-icon) {
     color: var(--primary-color);
 }
 
@@ -156,6 +161,7 @@
     cursor: pointer;
     color: rgba(255, 255, 255, 0.5);
     transition: color 0.3s ease;
+    z-index: 5;
 }
 
 .eye-icon:hover {
@@ -241,7 +247,15 @@
     font-weight: 600;
 }
 
-/* Pulsante Google */
+/* Stile comune per le immagini delle icone nei bottoni */
+.auth-icon-img {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+    display: block;
+}
+
+/* Pulsante Google (Versione Unificata) */
 .google-btn {
     width: 100%;
     padding: 13px;
@@ -255,7 +269,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 10px;
+    gap: 12px;
     transition: background 0.2s, transform 0.2s;
 }
 
@@ -264,12 +278,7 @@
     transform: translateY(-1px);
 }
 
-.google-btn i {
-    color: #ea4335;
-    font-size: 16px;
-}
-
-/* Pulsante SPID / CIE */
+/* Pulsante SPID / CIE (Versione Unificata) */
 .spid-btn {
     width: 100%;
     padding: 13px;
@@ -283,7 +292,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 10px;
+    gap: 12px;
     transition: all 0.2s ease;
     margin-top: 10px;
 }
@@ -333,87 +342,11 @@
     width: 100% !important;
     max-width: 100% !important;
 }
-/* Stile comune per le immagini delle icone nei bottoni */
-.auth-icon-img {
-    width: 18px;
-    height: 18px;
-    object-fit: contain;
-    display: block;
-}
-
-/* Pulsante Google */
-.google-btn {
-    width: 100%;
-    padding: 13px;
-    background: rgba(255, 255, 255, 0.95);
-    border: none;
-    border-radius: 10px;
-    color: #0f172a;
-    font-size: 14px;
-    font-weight: 700;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-    transition: background 0.2s, transform 0.2s;
-}
-
-.google-btn:hover {
-    background: #ffffff;
-    transform: translateY(-1px);
-}
-
-/* Pulsante SPID / CIE */
-.spid-btn {
-    width: 100%;
-    padding: 13px;
-    background: #0f172a;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 10px;
-    color: #ffffff;
-    font-size: 14px;
-    font-weight: 700;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-    transition: all 0.2s ease;
-    margin-top: 10px;
-}
-
-.spid-btn:hover {
-    background: #1e293b;
-    border-color: rgba(255, 255, 255, 0.4);
-    transform: translateY(-1px);
-}
-/* Responsive Media Queries */
-@media (max-width: 768px) {
-    .auth-wrapper {
-        padding: 20px 5%;
-    }
-    .auth-card {
-        padding: 35px 25px;
-    }
-    .auth-card-header {
-        flex-direction: column-reverse;
-        align-items: flex-start;
-        gap: 12px;
-    }
-    .auth-header-logo {
-        width: 65px;
-    }
-    .auth-card h1 {
-        font-size: 24px;
-    }
-}
 
 /* =========================================
    REGISTER SPECIFIC STYLES
    ========================================= */
 
-/* Layout a due colonne per Nome e Cognome */
 .form-row {
     display: flex;
     gap: 15px;
@@ -427,11 +360,14 @@
     gap: 6px;
 }
 
-/* Stile per il selettore (Select) del ruolo */
+/* Stile per il selettore (Select) del ruolo con freccia SVG personalizzata */
 .input-group-custom select {
     width: 100%;
-    padding: 13px 16px 13px 44px;
-    background: rgba(4, 11, 20, 0.5);
+    padding: 13px 40px 13px 44px;
+    background-color: rgba(4, 11, 20, 0.5);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='rgba(255,255,255,0.6)' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 16px center;
     border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 10px;
     color: #ffffff;
@@ -451,7 +387,7 @@
 
 .input-group-custom select:focus {
     border-color: var(--primary-color);
-    background: rgba(4, 11, 20, 0.8);
+    background-color: rgba(4, 11, 20, 0.8);
     box-shadow: 0 0 0 4px rgba(var(--primary-rgb), 0.15);
 }
 
@@ -483,17 +419,7 @@
     opacity: 0.8;
 }
 
-/* Responsive per la griglia nome/cognome su smartphone */
-@media (max-width: 600px) {
-    .form-row {
-        flex-direction: column;
-        gap: 14px;
-    }
-}
-
-/* =========================================
-   DYNAMIC FIELDS STYLING
-   ========================================= */
+/* Dynamic fields animation */
 .dynamic-field {
     display: flex;
     flex-direction: column;
@@ -501,3 +427,30 @@
     animation: blurIn 0.3s ease forwards;
 }
 
+/* Responsive Media Queries */
+@media (max-width: 768px) {
+    .auth-wrapper {
+        padding: 20px 5%;
+    }
+    .auth-card {
+        padding: 35px 25px;
+    }
+    .auth-card-header {
+        flex-direction: column-reverse;
+        align-items: flex-start;
+        gap: 12px;
+    }
+    .auth-header-logo {
+        width: 65px;
+    }
+    .auth-card h1 {
+        font-size: 24px;
+    }
+}
+
+@media (max-width: 600px) {
+    .form-row {
+        flex-direction: column;
+        gap: 14px;
+    }
+}

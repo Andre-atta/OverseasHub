@@ -1,5 +1,5 @@
 /* =========================================
-   LEGAL PAGES (TERMS & PRIVACY) - FULL PAGE
+   LEGAL PAGES (TERMS & PRIVACY) - PERFORMANCE OPTIMIZED
    ========================================= */
 .legal-page {
     min-height: 100vh;
@@ -13,6 +13,9 @@
     background-attachment: fixed;
     font-family: var(--font-main);
     overflow-x: hidden;
+    /* Promozione diretta sulla scheda video per rendering a 60 fps */
+    will-change: transform, opacity;
+    transform: translateZ(0);
 }
 
 .legal-container {
@@ -22,6 +25,7 @@
     padding: 140px 6% 80px 6%;
     flex: 1;
     z-index: 2;
+    contain: content;
 }
 
 /* Intestazione integrata direttamente nella pagina */
