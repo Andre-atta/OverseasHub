@@ -1,0 +1,65 @@
+<!-- =========================================
+   PUBLIC NAVBAR & MOBILE MENU COMPONENT
+   ========================================= -->
+
+<!-- Backdrop blur overlay for mobile slide-in menu -->
+<div class="menu-overlay" id="menuOverlay"></div>
+
+<!-- Slide-in mobile navigation container -->
+<div class="menu-container" id="menuContainer">
+    <!-- Close icon trigger -->
+    <div class="menu-close" id="closeMenu">
+        <i class="fa-solid fa-xmark"></i>
+    </div>
+    
+    <!-- Mobile navigation links list -->
+    <div class="items-section">
+        <ul>
+            <li><a href="/#home" class="active">Home</a></li>
+            <li><a href="/#come-funziona">Come funziona</a></li>
+            <li><a href="/#esplora">Esplora</a></li>
+            <li><a href="/#programma">Il programma</a></li>
+            <li><a href="/#per-chi">Per chi</a></li>
+            <li><a href="/#contatti">Contatti</a></li>
+        </ul>
+    </div>
+    
+    <!-- Mobile action buttons (Auth triggers) -->
+    <div class="project-section">
+        <a href="/login" class="btn-outline" style="text-align: center;">Accedi</a>
+        <a href="/register" class="btn-primary-custom" style="text-align: center;">Registrati</a>
+    </div>
+</div>
+
+<!-- Main fixed desktop/mobile header -->
+<header class="navbar-custom">
+    <!-- Brand Logo / Home redirect -->
+    <div class="logo">
+        <a href="/" style="color: inherit; text-decoration: none; display: flex; align-items: center; gap: 10px;">
+            <i class="fa-solid fa-globe"></i>
+            <span>OverseasHub</span>
+        </a>
+    </div>
+
+    <!-- Centered desktop navigation links -->
+    <nav class="nav-links desktop-only">
+        <a href="/#home" class="active">Home</a>
+        <a href="/#come-funziona">Come funziona</a>
+        <a href="/#esplora">Esplora</a>
+        <a href="/#programma">Il programma</a>
+        <a href="/#per-chi">Per chi</a>
+        <a href="/#contatti">Contatti</a>
+        
+        <!-- Dynamic sliding underline tracker managed by main.js -->
+        <div class="nav-slider"></div>
+    </nav>
+
+    <!-- Desktop action buttons (Auth triggers) -->
+    <div class="nav-actions desktop-only">
+        <a href="/login" class="btn-outline">Accedi</a>
+        <a href="/register" class="btn-primary-custom">Registrati</a>
+    </div>
+
+    <!-- Mobile hamburger trigger icon (PNG driven via CSS) -->
+    <div class="hamburger-menu" id="hamburgerMenu"></div>
+</header>
