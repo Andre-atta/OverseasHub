@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/faq.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="faq-page">
+
+    <!-- Public Navbar Component Injection -->
+    {% include 'components/public_navbar.html' %}
+
+    <!-- Main Content Container -->
+    <main class="faq-container">
+        
+        <!-- Header Sezione -->
+        <div class="faq-header">
+            <div class="faq-header-text">
+                <h1>Domande Frequenti (FAQ)</h1>
+                <p class="faq-subtitle">Tutto quello che devi sapere sulla gestione delle mobilità internazionali con OverseasHub.</p>
+            </div>
+            <div class="faq-header-logo">
+                <img src="{{ url_for('static', filename='images/logo/logo_Cafoscari3.png') }}" alt="Università Ca' Foscari Venezia">
+            </div>
+        </div>
+
+        <!-- Barra di Ricerca Dinamica -->
+        <div class="faq-search-wrapper">
+            <i class="fa-solid fa-magnifying-glass faq-search-icon"></i>
+            <input type="text" id="faqSearchInput" placeholder="Cerca una domanda (es. Learning Agreement, Scadenze, Borsa...)..." autocomplete="off">
+        </div>
+
+        <!-- Lista Accordion FAQ -->
+        <div class="faq-accordion-container" id="faqAccordion">
+
+            <!-- Categoria 1: Candidatura e Requisiti -->
+            <div class="faq-category-title">
+                <i class="fa-solid fa-graduation-cap"></i> Candidatura e Requisiti
+            </div>
+
+            <div class="faq-item">
+                <button class="faq-question">
+                    <span>Chi può partecipare ai bandi di mobilità Overseas?</span>
+                    <i class="fa-solid fa-chevron-down faq-icon"></i>
+                </button>
+                <div class="faq-answer">
+                    <p>Possono presentare domanda tutti gli studenti regolarmente iscritti a un corso di laurea triennale, magistrale o a ciclo unico dell'Ateneo che rispettino i requisiti minimi di CFU e di media ponderata specificati nel singolo bando di riferimento.</p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <button class="faq-question">
+                    <span>È richiesta una certificazione linguistica per candidarsi?</span>
+                    <i class="fa-solid fa-chevron-down faq-icon"></i>
+                </button>
+                <div class="faq-answer">
+                    <p>Sì, la maggior parte delle università partner estere richiede una certificazione ufficiale (es. TOEFL, IELTS o certificati CLA) attestante il livello di conoscenza linguistica (solitamente B2 o C1). Verifica la scheda informativa dell'ateneo di destinazione.</p>
+                </div>
+            </div>
+
+            <!-- Categoria 2: Learning Agreement e Corsi -->
+            <div class="faq-category-title">
+                <i class="fa-solid fa-book-open"></i> Learning Agreement e Piano di Studi
+            </div>
+
+            <div class="faq-item">
+                <button class="faq-question">
+                    <span>Cos'è il Learning Agreement e come si compila?</span>
+                    <i class="fa-solid fa-chevron-down faq-icon"></i>
+                </button>
+                <div class="faq-answer">
+                    <p>Il Learning Agreement è il contratto formativo ufficiale in cui indichi gli esami che intendi sostenere all'estero e i relativi insegnamenti dell'Ateneo di appartenenza che ti verranno riconosciuti. Viene compilato e approvato direttamente tramite il portale OverseasHub con la supervisione del docente referente.</p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <button class="faq-question">
+                    <span>Posso modificare il Learning Agreement dopo l'arrivo all'estero?</span>
+                    <i class="fa-solid fa-chevron-down faq-icon"></i>
+                </button>
+                <div class="faq-answer">
+                    <p>Sì, entro le prime 3-4 settimane dall'inizio dei corsi presso la sede ospitante è possibile richiedere una modifica al Learning Agreement (sezione <i>During the Mobility</i>) inviando la richiesta di variazione tramite il tuo pannello studente su OverseasHub.</p>
+                </div>
+            </div>
+
+            <!-- Categoria 3: Borse di Studio e Finanziamenti -->
+            <div class="faq-category-title">
+                <i class="fa-solid fa-wallet"></i> Borse di Studio e Contributi
+            </div>
+
+            <div class="faq-item">
+                <button class="faq-question">
+                    <span>Come e quando viene erogata la borsa di mobilità?</span>
+                    <i class="fa-solid fa-chevron-down faq-icon"></i>
+                </button>
+                <div class="faq-answer">
+                    <p>La borsa di studio viene erogata solitamente in due tranche: un anticipo (pari circa al 70-80% dell'importo totale) prima della partenza o all'arrivo presso la sede estera, e il saldo finale al rientro, previa consegna del Transcript of Records e attestato di soggiorno.</p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <button class="faq-question">
+                    <span>Il contributo copre tutte le spese di soggiorno?</span>
+                    <i class="fa-solid fa-chevron-down faq-icon"></i>
+                </button>
+                <div class="faq-answer">
+                    <p>La borsa Overseas è un contributo integrativo alle spese di viaggio e permanenza all'estero e non garantisce la copertura totale dei costi. L'ammontare varia in base all'ISEE e alla destinazione.</p>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Messaggio nessun risultato per la ricerca -->
+        <div id="noResultsMsg" class="faq-no-results" style="display: none;">
+            <i class="fa-solid fa-circle-question"></i>
+            <p>Nessuna domanda trovata corrispondente alla ricerca.</p>
+        </div>
+
+    </main>
+
+    <!-- Public Footer Component Injection -->
+    <div class="footer-wrapper-full">
+        {% include 'components/public_footer.html' %}
+    </div>
+
+</div>
+
+<!-- Script per l'interattività dell'Accordion e Filtro -->
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const faqItems = document.querySelectorAll(".faq-item");
+    const searchInput = document.getElementById("faqSearchInput");
+    const noResultsMsg = document.getElementById("noResultsMsg");
+
+    // Gestione aperture/chiusure Accordion
+    faqItems.forEach(item => {
+        const btn = item.querySelector(".faq-question");
+        btn.addEventListener("click", () => {
+            const isOpen = item.classList.contains("active");
+            
+            // Chiude gli altri per effetto fisarmonica pulito
+            faqItems.forEach(el => el.classList.remove("active"));
+
+            if (!isOpen) {
+                item.classList.add("active");
+            }
+        });
+    });
+
+    // Filtro di Ricerca live
+    searchInput.addEventListener("input", (e) => {
+        const query = e.target.value.toLowerCase().trim();
+        let visibleCount = 0;
+
+        faqItems.forEach(item => {
+            const qText = item.querySelector(".faq-question").textContent.toLowerCase();
+            const aText = item.querySelector(".faq-answer").textContent.toLowerCase();
+
+            if (qText.includes(query) || aText.includes(query)) {
+                item.style.display = "block";
+                visibleCount++;
+            } else {
+                item.style.display = "none";
+            }
+        });
+
+        // Mostra o nasconde le intitolazioni delle categorie durante la ricerca
+        const categoryTitles = document.querySelectorAll(".faq-category-title");
+        categoryTitles.forEach(title => {
+            title.style.display = query.length > 0 ? "none" : "flex";
+        });
+
+        noResultsMsg.style.display = visibleCount === 0 ? "block" : "none";
+    });
+});
+</script>
+{% endblock %}

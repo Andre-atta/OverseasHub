@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/legal.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="legal-page">
+
+    <!-- Public Navbar Component Injection -->
+    {% include 'components/public_navbar.html' %}
+
+    <!-- Main Content Full Page Container -->
+    <main class="legal-container">
+        
+        <!-- Intestazione con Titolo e Logo Ca' Foscari -->
+        <div class="legal-header">
+            <div class="legal-header-text">
+                <h1>Informativa sulla Privacy</h1>
+                <p class="legal-date">Ultimo aggiornamento: Luglio 2026</p>
+            </div>
+            <div class="legal-header-logo">
+                <img src="{{ url_for('static', filename='images/logo/logo_Cafoscari3.png') }}" alt="Università Ca' Foscari Venezia">
+            </div>
+        </div>
+
+        <div class="legal-content">
+            <section class="legal-section">
+                <h2>1. Titolare del Trattamento</h2>
+                <p>La presente Informativa descrive le modalità di gestione di OverseasHub in riferimento al trattamento dei dati personali degli utenti che consultano e utilizzano i servizi della piattaforma, in conformità al Regolamento UE 2016/679 (GDPR).</p>
+            </section>
+
+            <section class="legal-section">
+                <h2>2. Tipologia di Dati Raccolti</h2>
+                <p>Durante la registrazione e l'utilizzo della piattaforma, vengono raccolti i seguenti dati personali:</p>
+                <ul>
+                    <li>Dati anagrafici e di contatto (Nome, Cognome, Indirizzo Email istituzionale).</li>
+                    <li>Dati accademici (Numero di matricola, Dipartimento di appartenenza, Ruolo).</li>
+                    <li>Dati di navigazione e log tecnici necessari al funzionamento del sistema.</li>
+                </ul>
+            </section>
+
+            <section class="legal-section">
+                <h2>3. Finalità del Trattamento</h2>
+                <p>I dati raccolti vengono trattati esclusivamente per finalità connesse alla gestione della mobilità studentesca internazionale, ovvero:</p>
+                <ul>
+                    <li>Gestione delle candidature ai bandi Overseas e dei relativi piani di studio.</li>
+                    <li>Comunicazione tra studenti, docenti referenti e Ufficio Mobilità.</li>
+                    <li>Adempimento di obblighi amministrativi, fiscali e normativi previsti dall'ateneo.</li>
+                </ul>
+            </section>
+
+            <section class="legal-section">
+                <h2>4. Conservazione dei Dati</h2>
+                <p>I dati personali saranno conservati per il tempo strettamente necessario a conseguire gli scopi per cui sono stati raccolti e, successivamente, in conformità con i termini di conservazione previsti dalle normative universitarie e di archiviazione atti.</p>
+            </section>
+
+            <section class="legal-section">
+                <h2>5. Diritti degli Interessati</h2>
+                <p>Gli utenti hanno il diritto di accedere in ogni momento ai propri dati personali, di chiederne la rettifica, l'aggiornamento o la cancellazione, nonché di opporsi al loro trattamento per motivi legittimi, contattando l'ufficio preposto all'indirizzo email istituzionale.</p>
+            </section>
+        </div>
+
+    </main>
+
+    <!-- Public Footer Component Injection -->
+    <div class="footer-wrapper-full">
+        {% include 'components/public_footer.html' %}
+    </div>
+
+</div>
+{% endblock %}

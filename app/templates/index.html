@@ -1,103 +1,307 @@
 {% extends "base.html" %}
 
+{% block styles %}
+    <!-- Page-Specific Stylesheets -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/earth.css') }}">
+{% endblock %}
+
 {% block content %}
+    <!-- Public Navbar Component Injection -->
+    {% include 'components/public_navbar.html' %}
 
-<div class="home-page">
+    <div class="home-page">
 
-    <header class="navbar-custom">
-        <div class="logo">
-            <i class="fa-solid fa-globe"></i>
-            <span>OverseasHub</span>
-        </div>
-
-        <nav class="nav-links">
-            <a href="/" class="active">Home</a>
-            <a href="#">Il programma</a>
-            <a href="#">Come funziona</a>
-            <a href="#">Per chi</a>
-            <a href="#">Contatti</a>
-        </nav>
-
-        <div class="nav-actions">
-            <a href="/login" class="btn-outline">Accedi</a>
-            <a href="/register" class="btn-primary-custom">Registrati</a>
-        </div>
-    </header>
-
-    <section class="hero">
-        <div class="kicker">La tua mobilità, semplice e organizzata</div>
-
-        <h1>
-            Gestisci la tua <br>
-            <span>esperienza</span> Overseas <br>
-            in ogni fase
-        </h1>
-
-        <p>
-            OverseasHub ti accompagna prima della partenza,
-            durante il soggiorno e dopo il rientro, semplificando
-            ogni passaggio della tua mobilità internazionale.
-        </p>
-
-        <div class="hero-buttons">
-            <a href="/register" class="hero-btn btn-primary-custom">
-                <i class="fa-regular fa-user"></i>
-                Inizia ora
-            </a>
-
-            <a href="#features" class="hero-btn btn-outline">
-                <i class="fa-solid fa-circle-info"></i>
-                Scopri di più
-            </a>
-        </div>
-    </section>
-
-    <section class="features" id="features">
-        <div class="feature-card">
-            <div class="feature-icon">
-                <i class="fa-solid fa-suitcase"></i>
-            </div>
-            <div>
-                <h3>Prima della partenza</h3>
-                <p>
-                    Crea la tua pratica, carica il Learning Agreement
-                    e ottieni l’approvazione del docente referente.
-                </p>
+        <!-- =========================================
+           HERO SECTION
+           ========================================= -->
+<section class="hero" id="home">
+    <div class="hero-container">
+        
+        <!-- Colonna di Sinistra: Testo -->
+        <div class="hero-content-wrapper">
+            <div class="kicker">La tua mobilità, semplice e organizzata</div>
+            <h1>
+                Gestisci la tua <br>
+                <span>esperienza</span> Overseas <br>
+                in ogni fase
+            </h1>
+            <p>
+                OverseasHub ti accompagna prima della partenza, durante il soggiorno e dopo il rientro, semplificando ogni passaggio della tua mobilità internazionale.
+            </p>
+            <div class="hero-buttons">
+                <a href="/register" class="hero-btn btn-primary-custom">
+                    <i class="fa-regular fa-user"></i> Inizia ora
+                </a>
+                <a href="#come-funziona" class="hero-btn btn-outline">
+                    <i class="fa-solid fa-circle-info"></i> Scopri di più
+                </a>
             </div>
         </div>
 
-        <div class="feature-card">
-            <div class="feature-icon">
-                <i class="fa-solid fa-plane"></i>
-            </div>
-            <div>
-                <h3>Durante la mobilità</h3>
-                <p>
-                    Comunica le date effettive, richiedi modifiche
-                    al piano esami e resta sempre aggiornato.
-                </p>
-            </div>
-        </div>
-
-        <div class="feature-card">
-            <div class="feature-icon">
-                <i class="fa-solid fa-graduation-cap"></i>
-            </div>
-            <div>
-                <h3>Dopo il rientro</h3>
-                <p>
-                    Carica il Transcript of Records e completa
-                    il riconoscimento dei tuoi esami.
-                </p>
-            </div>
-        </div>
-    </section>
-
-    <div class="scroll-hint">
-        Scopri di più
-        <i class="fa-solid fa-chevron-down"></i>
     </div>
 
-</div>
+    <!-- Logo posizionato in assoluto sul bordo destro per metà -->
+    <div class="hero-bleed-logo">
+        <img src="{{ url_for('static', filename='images/logo/logo_Cafoscari3.png') }}" alt="Università Ca' Foscari Venezia">
+    </div>
+</section>
 
+        <!-- =========================================
+           HOW IT WORKS SECTION
+           ========================================= -->
+        <section class="how-it-works-section" id="come-funziona">
+            <div class="hiw-container">
+                
+                <div class="hiw-header">
+                    <div class="kicker">Processo Semplificato</div>
+                    <h2>Tre step.<br>Zero burocrazia.</h2>
+                    <p>Non perdere tempo a rincorrere docenti e scartoffie. Tu concentrati sull'esperienza e sugli esami, la piattaforma gestisce tutto il resto in background.</p>
+                </div>
+
+                <div class="steps-grid">
+                    <!-- Step 1 -->
+                    <div class="step-card">
+                        <div class="step-header">
+                            <span class="step-number">01</span>
+                            <i class="fa-solid fa-suitcase"></i>
+                        </div>
+                        <h3>Prima della partenza</h3>
+                        <p>Costruisci il tuo Learning Agreement e ottieni il via libera dal docente referente con un click, tutto tracciato e approvato digitalmente.</p>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div class="step-card">
+                        <div class="step-header">
+                            <span class="step-number">02</span>
+                            <i class="fa-solid fa-plane-departure"></i>
+                        </div>
+                        <h3>Durante la mobilità</h3>
+                        <p>Comunica le date di arrivo e richiedi variazioni al piano esami in tempo reale. Monitora l'approvazione della tua pratica direttamente dall'estero.</p>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div class="step-card">
+                        <div class="step-header">
+                            <span class="step-number">03</span>
+                            <i class="fa-solid fa-file-signature"></i>
+                        </div>
+                        <h3>Dopo il rientro</h3>
+                        <p>Carica il Transcript of Records ufficiale. La piattaforma guida la conversione dei voti per farti verbalizzare tutto in segreteria senza stress.</p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- =========================================
+           EXPLORE SECTION (3D GLOBE)
+           ========================================= -->
+        <section class="explore-section" id="esplora">
+            <div class="explore-content">
+                <h2>Esplora le opportunità</h2>
+                <p>Il programma Overseas ti apre le porte di oltre 50 istituti d'eccellenza in tutto il mondo. Scegli la tua destinazione, scopri i corsi compatibili e preparati a partire.</p>
+                <ul class="destination-list">
+                    <li><i class="fa-solid fa-check"></i> Americhe</li>
+                    <li><i class="fa-solid fa-check"></i> Asia e Oceania</li>
+                    <li><i class="fa-solid fa-check"></i> Medio Oriente</li>
+                </ul>
+                <a href="/register" class="btn-primary-custom">Scopri le mete</a>
+            </div>
+            
+            <div class="explore-globe">
+                <!-- 3D Globe WebGL Container Canvas -->
+                <div id="globeViz"></div>
+            </div>
+        </section>
+
+        <!-- =========================================
+           PARTNERS UNIVERSITIES TICKER
+           ========================================= -->
+        <div class="partners-ticker">
+            <div class="ticker-track">
+                <!-- Set 1 -->
+                <div class="ticker-item"><i class="fa-solid fa-building-columns"></i> University of Tokyo</div>
+                <div class="ticker-item"><i class="fa-solid fa-building-columns"></i> New York University</div>
+                <div class="ticker-item"><i class="fa-solid fa-building-columns"></i> Sydney Uni</div>
+                <div class="ticker-item"><i class="fa-solid fa-building-columns"></i> NUS Singapore</div>
+                <div class="ticker-item"><i class="fa-solid fa-building-columns"></i> Sorbonne Paris</div>
+                <div class="ticker-item"><i class="fa-solid fa-building-columns"></i> UCL London</div>
+                
+                <!-- Set 2 (Exact duplicate for seamless infinite scrolling loop) -->
+                <div class="ticker-item"><i class="fa-solid fa-building-columns"></i> University of Tokyo</div>
+                <div class="ticker-item"><i class="fa-solid fa-building-columns"></i> New York University</div>
+                <div class="ticker-item"><i class="fa-solid fa-building-columns"></i> Sydney Uni</div>
+                <div class="ticker-item"><i class="fa-solid fa-building-columns"></i> NUS Singapore</div>
+                <div class="ticker-item"><i class="fa-solid fa-building-columns"></i> Sorbonne Paris</div>
+                <div class="ticker-item"><i class="fa-solid fa-building-columns"></i> UCL London</div>
+            </div>
+        </div>
+
+        <!-- =========================================
+           STATS SECTION
+           ========================================= -->
+        <section class="stats-section">
+            <div class="stat-card">
+                <i class="fa-solid fa-earth-europe"></i>
+                <h4>50+</h4>
+                <p>Istituti Partner</p>
+            </div>
+            <div class="stat-card">
+                <i class="fa-solid fa-file-contract"></i>
+                <h4>100%</h4>
+                <p>Pratiche Digitali</p>
+            </div>
+            <div class="stat-card">
+                <i class="fa-solid fa-users"></i>
+                <h4>3</h4>
+                <p>Livelli di Accesso</p>
+            </div>
+        </section>
+
+        <!-- =========================================
+           PROGRAM SECTION (HORIZONTAL SCROLL)
+           ========================================= -->
+        <section class="program-section" id="programma">
+            <div class="program-header">
+                <h2>Il Programma Overseas</h2>
+                <p>Tre fasi. Zero burocrazia cartacea. Controllo totale.</p>
+            </div>
+            
+            <div class="horizontal-scroll-wrapper">
+                <div class="horizontal-scroll-container">
+                    
+                    <div class="horizontal-panel">
+                        <p class="panel-number">01</p>
+                        <h2 class="panel-title">Bando &<br>Assegnazione.</h2>
+                        <p>Esplora le sedi, verifica i requisiti linguistici e invia la tua candidatura digitale in pochi clic, monitorando la graduatoria in tempo reale.</p>
+                    </div>
+                    
+                    <div class="horizontal-panel">
+                        <p class="panel-number">02</p>
+                        <h2 class="panel-title">Learning<br>Agreement.</h2>
+                        <p>Compila il tuo piano di studi online. Ottieni l'approvazione diretta dal docente referente senza dover inseguire firme su fogli volanti.</p>
+                    </div>
+                    
+                    <div class="horizontal-panel">
+                        <p class="panel-number">03</p>
+                        <h2 class="panel-title">Transcript &<br>Riconoscimento.</h2>
+                        <p>Carica i tuoi voti esteri al rientro. Il sistema gestisce la conversione e prepara la pratica per l'inserimento automatico in carriera.</p>
+                    </div>
+
+                </div>
+            </div>   
+        </section>
+
+        <!-- =========================================
+           TARGET AUDIENCE SECTION
+           ========================================= -->
+        <section class="target-section" id="per-chi">
+            <div class="target-container">
+                
+                <!-- Horizontal Header Banner Image -->
+                <div class="section-divider-banner">
+                    <img src="{{ url_for('static', filename='images/students/banner.jpg') }}" alt="Esperienza Overseas">
+                </div>
+
+                <!-- Bottom Row (Content + Draggable Mosaic) -->
+                <div class="target-bottom-row">
+                    <div class="target-content">
+                        <div class="kicker">Oltre i confini accademici</div>
+                        <h2>Per chi non si accontenta.</h2>
+                        <p>
+                            Un'esperienza all'estero non è solo un esame superato in un'altra lingua. È una collisione con culture accademiche diverse, una sfida che ti spinge fuori dalla tua comfort zone e l'opportunità di costruire un network globale prima ancora di laurearti.
+                        </p>
+                        <p>
+                            OverseasHub è pensato per gli studenti che vogliono ampliare i propri orizzonti e prepararsi a un mercato del lavoro che non conosce confini. Che tu sia iscritto alla triennale o alla magistrale, se hai la spinta per metterti in gioco e ridefinire il tuo percorso, questo è il tuo punto di partenza.
+                        </p>
+                        <a href="/register" class="btn-primary-custom" style="margin-top: 20px; display: inline-block;">
+                            Crea il tuo profilo
+                        </a>
+                    </div>
+
+                    <div class="target-mosaic-wrapper">
+                        <div class="target-mosaic-track">
+                            <img src="{{ url_for('static', filename='images/students/student1.png') }}" alt="Student" class="mosaic-item item-1">
+                            <img src="{{ url_for('static', filename='images/students/student2.png') }}" alt="Student" class="mosaic-item item-2">
+                            <img src="{{ url_for('static', filename='images/students/student3.jpg') }}" alt="Student" class="mosaic-item item-3">
+                            <img src="{{ url_for('static', filename='images/students/student4.jpg') }}" alt="Student" class="mosaic-item item-4">
+                            <img src="{{ url_for('static', filename='images/students/student5.jpg') }}" alt="Student" class="mosaic-item item-5">
+                            <img src="{{ url_for('static', filename='images/students/student6.png') }}" alt="Student" class="mosaic-item item-6">
+                            <img src="{{ url_for('static', filename='images/students/student7.jpg') }}" alt="Student" class="mosaic-item item-7">
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- =========================================
+           CONTACT SECTION
+           ========================================= -->
+        <section class="contact-section" id="contatti">
+            <div class="contact-container">
+                
+                <div class="contact-header">
+                    <div class="kicker">Supporto e Assistenza</div>
+                    <h2>Siamo qui per te.</h2>
+                    <p>Non lasciare nulla al caso. L'Ufficio Mobilità Internazionale è a tua disposizione per chiarimenti sul bando, sui requisiti o sulla gestione della pratica.</p>
+                </div>
+
+                <div class="contact-card">
+                    <div class="contact-info-grid">
+                        
+                        <div class="info-item">
+                            <div class="info-icon"><i class="fa-solid fa-location-dot"></i></div>
+                            <div>
+                                <h4>Sede Ufficio</h4>
+                                <p>Dorsoduro 3246, 30123 Venezia (VE)<br>Campus Ca' Foscari</p>
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <div class="info-icon"><i class="fa-solid fa-envelope"></i></div>
+                            <div>
+                                <h4>Email</h4>
+                                <p><a href="mailto:overseas@unive.it">overseas@unive.it</a></p>
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <div class="info-icon"><i class="fa-solid fa-phone"></i></div>
+                            <div>
+                                <h4>Telefono</h4>
+                                <p><a href="tel:+390412347566">+39 041 234 7566</a></p>
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <div class="info-icon"><i class="fa-solid fa-clock"></i></div>
+                            <div>
+                                <h4>Orari di Sportello</h4>
+                                <h4>(Zoom / Presenza)</h4>
+                                <p>Lun - Mer - Ven: 09:30 - 12:30<br>Mar: 14:30 - 16:30 (Solo su appuntamento)</p>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Public Footer Component Injection -->
+    {% include 'components/public_footer.html' %}
+{% endblock %}
+
+{% block scripts %}
+    <!-- CDN for Three.js & Globe.gl -->
+    <script src="https://unpkg.com/three"></script>
+    <script src="https://unpkg.com/globe.gl"></script>
+    
+    <!-- Home-Specific Scripts -->
+    <script src="{{ url_for('static', filename='js/globe.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/home.js') }}"></script>
 {% endblock %}

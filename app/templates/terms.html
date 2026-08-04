@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/legal.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="legal-page">
+
+    <!-- Public Navbar Component Injection -->
+    {% include 'components/public_navbar.html' %}
+
+    <!-- Main Content Full Page Container -->
+    <main class="legal-container">
+        
+        <!-- Intestazione con Titolo e Logo Ca' Foscari -->
+        <div class="legal-header">
+            <div class="legal-header-text">
+                <h1>Termini e Condizioni di Utilizzo</h1>
+                <p class="legal-date">Ultimo aggiornamento: Luglio 2026</p>
+            </div>
+            <div class="legal-header-logo">
+                <img src="{{ url_for('static', filename='images/logo/logo_Cafoscari3.png') }}" alt="Università Ca' Foscari Venezia">
+            </div>
+        </div>
+
+        <div class="legal-content">
+            <section class="legal-section">
+                <h2>1. Accettazione dei Termini</h2>
+                <p>Benvenuto su OverseasHub. Accedendo e utilizzando questa piattaforma, l'utente accetta di rispettare e di essere vincolato dai presenti Termini e Condizioni di Utilizzo. Qualora non si intenda accettare integralmente tali condizioni, si prega di non utilizzare il servizio.</p>
+            </section>
+
+            <section class="legal-section">
+                <h2>2. Descrizione del Servizio</h2>
+                <p>OverseasHub è una piattaforma digitale sviluppata a supporto della mobilità internazionale universitaria. Essa consente agli studenti di gestire la documentazione relativa ai bandi, compilare i piani di studio (Learning Agreement) e monitorare l'avanzamento delle pratiche con l'ateneo e i docenti referenti.</p>
+            </section>
+
+            <section class="legal-section">
+                <h2>3. Account Utente e Sicurezza</h2>
+                <p>Per accedere alle funzionalità della piattaforma è necessario registrarsi utilizzando le credenziali istituzionali o i sistemi di autenticazione riconosciuti (SPID/CIE o Google). L'utente è l'unico responsabile della riservatezza delle proprie credenziali e di qualsiasi attività posta in essere tramite il proprio account.</p>
+            </section>
+
+            <section class="legal-section">
+                <h2>4. Proprietà Intellettuale</h2>
+                <p>Tutti i contenuti presenti su OverseasHub, inclusi testi, grafica, loghi, codice sorgente e interfacce, sono protetti dalle leggi sul diritto d'autore e appartengono ai rispettivi titolari o all'istituzione di riferimento. È vietata la riproduzione non autorizzata.</p>
+            </section>
+
+            <section class="legal-section">
+                <h2>5. Limitazione di Responsabilità</h2>
+                <p>La piattaforma viene fornita "così com'è". L'amministrazione e gli sviluppatori declinano ogni responsabilità per eventuali interruzioni del servizio, perdita di dati o errori di trasmissione non imputabili a dolo o colpa grave.</p>
+            </section>
+
+            <section class="legal-section">
+                <h2>6. Modifiche ai Termini</h2>
+                <p>Ci riservo il diritto di modificare o aggiornare i presenti termini in qualsiasi momento. Gli utenti verranno informati di eventuali variazioni rilevanti direttamente tramite la piattaforma.</p>
+            </section>
+        </div>
+
+    </main>
+
+    <!-- Public Footer Component Injection -->
+    <div class="footer-wrapper-full">
+        {% include 'components/public_footer.html' %}
+    </div>
+
+</div>
+{% endblock %}

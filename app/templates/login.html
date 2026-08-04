@@ -1,78 +1,86 @@
 {% extends "base.html" %}
 
-{% block content %}
+{% block styles %}
+    <!-- Page-Specific Stylesheet for Auth Layout -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+{% endblock %}
 
+{% block content %}
 <div class="auth-page">
 
-    <header class="navbar-custom">
-        <div class="logo">
-            <i class="fa-solid fa-globe"></i>
-            <span>OverseasHub</span>
-        </div>
+    <!-- Public Navbar Component Injection -->
+    {% include 'components/public_navbar.html' %}
 
-        <nav class="nav-links">
-            <a href="/">Home</a>
-            <a href="#">Il programma</a>
-            <a href="#">Come funziona</a>
-            <a href="#">Per chi</a>
-            <a href="#">Contatti</a>
-        </nav>
-
-        <div class="nav-actions">
-            <a href="/login" class="btn-outline">Accedi</a>
-            <a href="/register" class="btn-primary-custom">Registrati</a>
-        </div>
-    </header>
-
+    <!-- Main Authentication Form Wrapper -->
     <section class="auth-wrapper">
         <div class="auth-card">
 
-            <h1>Accedi al tuo account</h1>
+            <!-- Intestazione con Titolo a Sinistra e Logo a Destra -->
+            <div class="auth-card-header">
+                <div class="auth-header-text">
+                    <h1>Accedi al tuo account</h1>
+                    <p class="auth-subtitle">
+                        Inserisci le tue credenziali per accedere alla tua area personale di OverseasHub.
+                    </p>
+                </div>
+                <div class="auth-header-logo">
+                    <img src="{{ url_for('static', filename='images/logo/logo_Cafoscari3.png') }}" alt="Università Ca' Foscari Venezia">
+                </div>
+            </div>
 
-            <p class="auth-subtitle">
-                Inserisci le tue credenziali per accedere
-                alla tua area personale di OverseasHub.
-            </p>
-
-<form class="auth-form" method="POST">
+            <form class="auth-form" method="POST">
+                
+                <!-- Email Input Field -->
                 <label>Email</label>
                 <div class="input-group-custom">
                     <i class="fa-regular fa-user"></i>
-                    <input type="email" name="email"placeholder="Inserisci la tua email">
+                    <input type="email" name="email" placeholder="Inserisci la tua email" required>
                 </div>
 
+                <!-- Password Input Field with Toggle Eye Icon -->
                 <label>Password</label>
                 <div class="input-group-custom">
                     <i class="fa-solid fa-lock"></i>
-                    <input type="password" name="password" placeholder="Inserisci la tua password">
-                    <i class="fa-regular fa-eye eye-icon"></i>
+                    <input type="password" name="password" id="passwordInput" placeholder="Inserisci la tua password" required>
+                    <i class="fa-regular fa-eye eye-icon" id="togglePassword"></i>
                 </div>
 
+                <!-- Remember Me & Forgot Password Links -->
                 <div class="auth-options">
                     <label class="remember">
-                        <input type="checkbox">
+                        <input type="checkbox" name="remember">
                         <span>Ricordami</span>
                     </label>
 
                     <a href="#">Password dimenticata?</a>
                 </div>
 
-                <button type="submit" class="auth-submit">
+                <!-- Form Submit Button -->
+                <button type="submit" class="auth-submit btn-primary-custom" style="width: 100%; justify-content: center; cursor: pointer;">
                     <i class="fa-regular fa-user"></i>
                     Accedi
                 </button>
 
+                <!-- Visual Divider -->
                 <div class="divider">
                     <span></span>
                     <p>oppure</p>
                     <span></span>
                 </div>
 
+                <!-- Social Google Login Button -->
                 <button type="button" class="google-btn">
-                    <i class="fa-brands fa-google"></i>
+                    <img src="{{ url_for('static', filename='images/icons/google.png') }}" alt="Google" class="auth-icon-img">
                     Accedi con Google
                 </button>
 
+                <!-- SPID / CIE Login Button -->
+                <button type="button" class="spid-btn">
+                    <img src="{{ url_for('static', filename='images/icons/id.png') }}" alt="SPID / CIE" class="auth-icon-img">
+                    Accedi con SPID / CIE
+                </button>
+
+                <!-- Footer Switcher to Register Page -->
                 <p class="auth-switch">
                     Non hai ancora un account?
                     <a href="/register">Registrati</a>
@@ -82,6 +90,26 @@
         </div>
     </section>
 
-</div>
+    <!-- Public Footer Component Injection -->
+    <div class="footer-wrapper-full">
+        {% include 'components/public_footer.html' %}
+    </div>
 
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const togglePassword = document.getElementById('togglePassword');
+    const passwordInput = document.getElementById('passwordInput');
+
+    if (togglePassword && passwordInput) {
+        togglePassword.addEventListener('click', function () {
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            this.classList.toggle('fa-eye');
+            this.classList.toggle('fa-eye-slash');
+        });
+    }
+</script>
 {% endblock %}

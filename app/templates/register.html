@@ -1,108 +1,154 @@
 {% extends "base.html" %}
 
-{% block content %}
+{% block styles %}
+    <!-- Page-Specific Stylesheet for Auth Layout -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+{% endblock %}
 
+{% block content %}
 <div class="auth-page">
 
-    <header class="navbar-custom">
-        <div class="logo">
-            <i class="fa-solid fa-globe"></i>
-            <span>OverseasHub</span>
-        </div>
+    <!-- Public Navbar Component Injection -->
+    {% include 'components/public_navbar.html' %}
 
-        <nav class="nav-links">
-            <a href="/">Home</a>
-            <a href="#">Il programma</a>
-            <a href="#">Come funziona</a>
-            <a href="#">Per chi</a>
-            <a href="#">Contatti</a>
-        </nav>
-
-        <div class="nav-actions">
-            <a href="/login" class="btn-outline">Accedi</a>
-            <a href="/register" class="btn-primary-custom">Registrati</a>
-        </div>
-    </header>
-
+    <!-- Main Authentication Form Wrapper -->
     <section class="auth-wrapper register-wrapper">
         <div class="auth-card register-card">
 
-            <h1>Crea il tuo account</h1>
+            <!-- Intestazione con Titolo a Sinistra e Logo a Destra -->
+            <div class="auth-card-header">
+                <div class="auth-header-text">
+                    <h1>Crea il tuo account</h1>
+                    <p class="auth-subtitle">
+                        Compila i campi qui sotto per registrarti e iniziare la tua esperienza con OverseasHub.
+                    </p>
+                </div>
+                <div class="auth-header-logo">
+                    <img src="{{ url_for('static', filename='images/logo/logo_Cafoscari3.png') }}" alt="Università Ca' Foscari Venezia">
+                </div>
+            </div>
 
-            <p class="auth-subtitle">
-                Compila i campi qui sotto per registrarti
-                e iniziare la tua esperienza con OverseasHub.
-            </p>
-
-<form class="auth-form" method="POST">
+            <form class="auth-form" method="POST">
+                
+                <!-- Nome e Cognome in due colonne -->
                 <div class="form-row">
                     <div class="form-half">
                         <label>Nome</label>
                         <div class="input-group-custom">
                             <i class="fa-regular fa-user"></i>
-<input type="text" name="nome" placeholder="Inserisci il tuo nome" required>                        </div>
+                            <input type="text" name="nome" placeholder="Inserisci il tuo nome" required>
+                        </div>
                     </div>
 
                     <div class="form-half">
                         <label>Cognome</label>
                         <div class="input-group-custom">
                             <i class="fa-regular fa-user"></i>
-<input type="text" name="cognome" placeholder="Inserisci il tuo cognome" required>                        </div>
+                            <input type="text" name="cognome" placeholder="Inserisci il tuo cognome" required>
+                        </div>
                     </div>
                 </div>
 
+                <!-- Email -->
                 <label>Email</label>
                 <div class="input-group-custom">
                     <i class="fa-regular fa-envelope"></i>
-<input type="email" name="email" placeholder="Inserisci la tua email" required>                </div>
+                    <input type="email" name="email" placeholder="Inserisci la tua email" required>
+                </div>
 
+                <!-- Password -->
                 <label>Password</label>
                 <div class="input-group-custom">
                     <i class="fa-solid fa-lock"></i>
-<input type="password" name="password" placeholder="Crea una password" required>                    <i class="fa-regular fa-eye eye-icon"></i>
+                    <input type="password" name="password" id="passwordInput" placeholder="Crea una password" required>
+                    <i class="fa-regular fa-eye eye-icon" id="togglePassword"></i>
                 </div>
 
+                <!-- Conferma Password -->
                 <label>Conferma password</label>
                 <div class="input-group-custom">
                     <i class="fa-solid fa-lock"></i>
-<input type="password" name="conferma_password" placeholder="Conferma la tua password" required>                </div>
+                    <input type="password" name="conferma_password" placeholder="Conferma la tua password" required>
+                </div>
 
+                <!-- Ruolo -->
                 <label>Ruolo</label>
                 <div class="input-group-custom select-group">
                     <i class="fa-regular fa-user"></i>
-                   <select name="ruolo" required>
-    <option selected disabled value="">Seleziona il tuo ruolo</option>
-    <option value="studente">Studente</option>
-    <option value="docente">Docente referente</option>
-    <option value="ufficio">Ufficio Overseas</option>
-</select>
-                    <i class="fa-solid fa-chevron-down eye-icon"></i>
+                    <select name="ruolo" id="ruoloSelect" required>
+                        <option selected disabled value="">Seleziona il tuo ruolo</option>
+                        <option value="studente">Studente</option>
+                        <option value="docente">Docente referente</option>
+                        <option value="ufficio">Ufficio Overseas</option>
+                    </select>
+                    <i class="fa-solid fa-chevron-down eye-icon" style="pointer-events: none;"></i>
                 </div>
 
+                <!-- CAMPO DINAMICO: Studente (Matricola) -->
+                <div class="dynamic-field" id="fieldStudente" style="display: none;">
+                    <label>Matricola</label>
+                    <div class="input-group-custom">
+                        <i class="fa-solid fa-id-card"></i>
+                        <input type="text" name="matricola" placeholder="Inserisci la tua matricola">
+                    </div>
+                </div>
+
+                <!-- CAMPO DINAMICO: Docente (Dipartimento) -->
+                <div class="dynamic-field" id="fieldDocente" style="display: none;">
+                    <label>Dipartimento</label>
+                    <div class="input-group-custom select-group">
+                        <i class="fa-solid fa-building-columns"></i>
+                        <select name="dipartimento">
+                            <option selected disabled value="">Seleziona il dipartimento</option>
+                            <option value="DAIS">DAIS - Dipartimento di Scienze Ambientali, Informatica e Statistica</option>
+                            <option value="DEC">DEC - Dipartimento di Economia</option>
+                            <option value="DSLCC">DSLCC - Dipartimento di Studi Linguistici e Culturali Comparati</option>
+                            <option value="DSU">DSU - Dipartimento di Studi Umanistici</option>
+                            <option value="DLM">DLM - Dipartimento di Management</option>
+                            <option value="DSF">DSF - Dipartimento di Filosofia e Beni Culturali</option>
+                            <option value="DSA">DSA - Dipartimento di Sull'Asia e sull'Africa Mediterranea</option>
+                        </select>
+                        <i class="fa-solid fa-chevron-down eye-icon" style="pointer-events: none;"></i>
+                    </div>
+                </div>
+
+                <!-- CAMPO DINAMICO: Ufficio Overseas (Codice Personale) -->
+                <div class="dynamic-field" id="fieldUfficio" style="display: none;">
+                    <label>Codice Personale</label>
+                    <div class="input-group-custom">
+                        <i class="fa-solid fa-key"></i>
+                        <input type="text" name="codice_personale" placeholder="Inserisci il codice personale ufficio">
+                    </div>
+                </div>
+
+                <!-- Termini e Condizioni -->
                 <label class="terms-check">
-                    <input type="checkbox">
+                    <input type="checkbox" required>
                     <span>
-                        Accetto i <a href="#">Termini di servizio</a>
-                        e l'<a href="#">Informativa sulla privacy</a>
+                        Accetto i <a href="#">Termini di servizio</a> e l'<a href="#">Informativa sulla privacy</a>
                     </span>
                 </label>
 
-                <button type="submit" class="auth-submit">
+                <!-- Submit Button -->
+                <button type="submit" class="auth-submit btn-primary-custom" style="width: 100%; justify-content: center; cursor: pointer;">
                     <i class="fa-regular fa-user"></i>
                     Registrati
                 </button>
 
+                <!-- Visual Divider -->
                 <div class="divider">
                     <span></span>
                     <p>oppure</p>
                     <span></span>
                 </div>
 
+                <!-- Google Register Button -->
                 <button type="button" class="google-btn">
-                    <i class="fa-brands fa-google"></i>
+                    <img src="{{ url_for('static', filename='images/icons/google.png') }}" alt="Google" class="auth-icon-img">
                     Registrati con Google
                 </button>
 
+                <!-- Switch to Login -->
                 <p class="auth-switch">
                     Hai già un account?
                     <a href="/login">Accedi</a>
@@ -112,6 +158,63 @@
         </div>
     </section>
 
-</div>
+    <!-- Public Footer Component Injection -->
+    <div class="footer-wrapper-full">
+        {% include 'components/public_footer.html' %}
+    </div>
 
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Toggle password visibility
+    const togglePassword = document.getElementById('togglePassword');
+    const passwordInput = document.getElementById('passwordInput');
+
+    if (togglePassword && passwordInput) {
+        togglePassword.addEventListener('click', function () {
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            this.classList.toggle('fa-eye');
+            this.classList.toggle('fa-eye-slash');
+        });
+    }
+
+    // Gestione campi dinamici in base al ruolo selezionato
+    const ruoloSelect = document.getElementById('ruoloSelect');
+    const fieldStudente = document.getElementById('fieldStudente');
+    const fieldDocente = document.getElementById('fieldDocente');
+    const fieldUfficio = document.getElementById('fieldUfficio');
+
+    function updateDynamicFields() {
+        const val = ruoloSelect.value;
+        
+        // Nascondi tutto e rimuovi l'attributo required per evitare blocchi nel form
+        fieldStudente.style.display = 'none';
+        fieldStudente.querySelector('input').removeAttribute('required');
+
+        fieldDocente.style.display = 'none';
+        fieldDocente.querySelector('select').removeAttribute('required');
+
+        fieldUfficio.style.display = 'none';
+        fieldUfficio.querySelector('input').removeAttribute('required');
+
+        // Mostra il campo corrispondente e rendilo obbligatorio
+        if (val === 'studente') {
+            fieldStudente.style.display = 'block';
+            fieldStudente.querySelector('input').setAttribute('required', 'true');
+        } else if (val === 'docente') {
+            fieldDocente.style.display = 'block';
+            fieldDocente.querySelector('select').setAttribute('required', 'true');
+        } else if (val === 'ufficio') {
+            fieldUfficio.style.display = 'block';
+            fieldUfficio.querySelector('input').setAttribute('required', 'true');
+        }
+    }
+
+    if (ruoloSelect) {
+        ruoloSelect.addEventListener('change', updateDynamicFields);
+    }
+</script>
 {% endblock %}

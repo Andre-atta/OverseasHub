@@ -2,15 +2,35 @@
 <html lang="it">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>OverseasHub</title>
 
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <!-- Preload critico dello sfondo: forza il download immediato dell'immagine -->
+    <link rel="preload" as="image" href="{{ url_for('static', filename='images/background/back1.webp') }}" type="image/webp">
+
+    <!-- Google Fonts (Urbanist) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
+    <!-- Global Stylesheet -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    
+    <!-- Page-Specific Styles Extension Block -->
+    {% block styles %}{% endblock %}
 </head>
 
 <body>
+    <!-- Dynamic Page Content Injection Block -->
     {% block content %}{% endblock %}
+
+    <!-- Global Core JavaScript (Navbar, Hamburger, Scrollspy) -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+    <!-- Page-Specific Scripts Extension Block -->
+    {% block scripts %}{% endblock %}
 </body>
 </html>
