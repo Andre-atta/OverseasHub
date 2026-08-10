@@ -17,3 +17,6 @@ __pycache__/
 # Cartelle del progetto
 uploads/
 instance/
+
+# File di configurazione
+config.py
