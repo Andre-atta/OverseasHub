@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/guidelines.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="guidelines-page">
+
+    <!-- Public Navbar Component Injection -->
+    {% include 'components/public_navbar.html' %}
+
+    <!-- Main Content Container -->
+    <main class="guidelines-container">
+        
+        <!-- Header Sezione -->
+        <div class="guidelines-header">
+            <div class="guidelines-header-text">
+                <h1>Linee Guida per la Mobilità</h1>
+                <p class="guidelines-subtitle">La tua guida passo-passo per gestire con successo ogni fase del tuo percorso di studio all'estero.</p>
+            </div>
+            <div class="guidelines-header-logo">
+                <img src="{{ url_for('static', filename='images/logo/logo_Cafoscari3.png') }}" alt="Università Ca' Foscari Venezia">
+            </div>
+        </div>
+
+        <!-- Timeline delle Fasi -->
+        <div class="guidelines-steps">
+            
+            <!-- Fase 1 -->
+            <div class="guidelines-step-card">
+                <div class="step-badge">Fase 1</div>
+                <div class="step-content">
+                    <h2><i class="fa-solid fa-plane-departure"></i> Prima della Partenza</h2>
+                    <p>Prima di iniziare la tua esperienza all'estero, assicurati di aver completato tutti gli adempimenti burocratici obbligatori per garantire la copertura finanziaria e il riconoscimento accademico.</p>
+                    
+                    <ul class="guidelines-list">
+                        <li><strong>Compilazione del Learning Agreement:</strong> Inserisci gli esami esteri e i corrispondenti insegnamenti italiani da convalidare all'interno della tua area riservata.</li>
+                        <li><strong>Firma dell'Accordo finanziario:</strong> Sottoscrivi il contratto per l'erogazione del contributo di mobilità prima della data di partenza.</li>
+                        <li><strong>Certificazioni e Visti:</strong> Verifica la validità del passaporto e richiedi tempestivamente l'eventuale visto d'ingresso (per destinazioni Extra-UE).</li>
+                        <li><strong>Copertura Sanitaria:</strong> Controlla i requisiti sanitari del Paese ospitante e attiva l'assicurazione medica consigliata.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Fase 2 -->
+            <div class="guidelines-step-card">
+                <div class="step-badge">Fase 2</div>
+                <div class="step-content">
+                    <h2><i class="fa-solid fa-building-columns"></i> Durante la Mobilità</h2>
+                    <p>Durante la permanenza presso l'ateneo di destinazione, mantieni aggiornata la documentazione e rispetta le tempistiche di comunicazione.</p>
+                    
+                    <ul class="guidelines-list">
+                        <li><strong>Certificate of Arrival:</strong> Fai firmare l'attestato di arrivo all'Ufficio Relazioni Internazionali dell'ateneo ospitante ed effettua l'upload su OverseasHub entro 7 giorni.</li>
+                        <li><strong>Modifica del Learning Agreement:</strong> Se devi cambiare uno o più corsi, richiedi la variazione (sezione <i>During the Mobility</i>) entro le prime 4 settimane dall'inizio delle lezioni.</li>
+                        <li><strong>Monitoraggio Scadenze:</strong> Segui i canali ufficiali e comunica tempestivamente eventuali prolungamenti o interruzioni anticipate del soggiorno.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Fase 3 -->
+            <div class="guidelines-step-card">
+                <div class="step-badge">Fase 3</div>
+                <div class="step-content">
+                    <h2><i class="fa-solid fa-plane-arrival"></i> Al Rientro</h2>
+                    <p>Al termine del periodo di studi, completa la procedura finale per ottenere il saldo della borsa e la convalida degli esami sostenuti.</p>
+                    
+                    <ul class="guidelines-list">
+                        <li><strong>Certificate of Departure:</strong> Fai rilasciare il certificato finale con la data esatta di conclusione della mobilità.</li>
+                        <li><strong>Transcript of Records (ToR):</strong> Assicurati che l'università ospitante invii il certificato ufficiale con i voti conseguiti o caricalo sul portale appena disponibile.</li>
+                        <li><strong>Richiesta di Convalida:</strong> Invia la richiesta di riconoscimento CFU tramite OverseasHub per sottoporla all'approvazione del Collegio Didattico.</li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Sezione Download Modulistica -->
+        <div class="guidelines-downloads">
+            <h2><i class="fa-solid fa-file-arrow-down"></i> Modulistica e Documenti Utili</h2>
+            <div class="downloads-grid">
+                
+                <div class="download-card">
+                    <i class="fa-solid fa-file-pdf"></i>
+                    <div class="download-info">
+                        <h4>Guida al Learning Agreement</h4>
+                        <span class="file-size">PDF - 1.2 MB</span>
+                    </div>
+                    <a href="#" class="download-btn"><i class="fa-solid fa-download"></i> Scarica</a>
+                </div>
+
+                <div class="download-card">
+                    <i class="fa-solid fa-file-lines"></i>
+                    <div class="download-info">
+                        <h4>Modulo Certificate of Arrival</h4>
+                        <span class="file-size">DOCX - 450 KB</span>
+                    </div>
+                    <a href="#" class="download-btn"><i class="fa-solid fa-download"></i> Scarica</a>
+                </div>
+
+                <div class="download-card">
+                    <i class="fa-solid fa-file-pdf"></i>
+                    <div class="download-info">
+                        <h4>Vademecum Conversione Voti</h4>
+                        <span class="file-size">PDF - 890 KB</span>
+                    </div>
+                    <a href="#" class="download-btn"><i class="fa-solid fa-download"></i> Scarica</a>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Public Footer Component Injection -->
+    <div class="footer-wrapper-full">
+        {% include 'components/public_footer.html' %}
+    </div>
+
+</div>
+{% endblock %}

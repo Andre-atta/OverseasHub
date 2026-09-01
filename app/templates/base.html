@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>OverseasHub</title>
 
+    <!-- Preload critico dello sfondo: forza il download immediato dell'immagine -->
+    <link rel="preload" as="image" href="{{ url_for('static', filename='images/background/back1.webp') }}" type="image/webp">
+
     <!-- Google Fonts (Urbanist) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,8 +27,14 @@
     <!-- Dynamic Page Content Injection Block -->
     {% block content %}{% endblock %}
 
-    <!-- Global Core JavaScript (Navbar, Hamburger, Scrollspy) -->
+    <!-- Componenti Globali Inclusi -->
+    {% include 'components/global_confirm_modal.html' %}
+
+    <!-- Global Core JavaScript -->
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    
+    <!-- Script Modali (La logica JS) -->
+    <script src="{{ url_for('static', filename='js/modals.js') }}"></script>
 
     <!-- Page-Specific Scripts Extension Block -->
     {% block scripts %}{% endblock %}

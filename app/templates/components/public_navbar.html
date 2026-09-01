@@ -1,0 +1,87 @@
+<!-- =========================================
+   PUBLIC NAVBAR & MOBILE MENU COMPONENT
+   ========================================= -->
+
+<!-- Backdrop blur overlay for mobile slide-in menu -->
+<div class="menu-overlay" id="menuOverlay"></div>
+
+<!-- Slide-in mobile navigation container -->
+<div class="menu-container" id="menuContainer">
+    <!-- Close icon trigger -->
+    <div class="menu-close" id="closeMenu">
+        <i class="fa-solid fa-xmark"></i>
+    </div>
+    
+    <!-- Mobile navigation links list -->
+    <div class="items-section">
+        <ul>
+            <li><a href="/#home" class="active">Home</a></li>
+            <li><a href="/#come-funziona">Come funziona</a></li>
+            <li><a href="/#esplora">Esplora</a></li>
+            <li><a href="/#programma">Il programma</a></li>
+            <li><a href="/#per-chi">Per chi</a></li>
+            <li><a href="/#contatti">Contatti</a></li>
+        </ul>
+    </div>
+    
+    <!-- Mobile action buttons (Auth triggers) -->
+    <div class="project-section">
+        {% if current_user.is_authenticated %}
+            {% if current_user.role == 'student' %}
+                <a href="{{ url_for('student.dashboard') }}" class="btn-primary-custom" style="text-align: center;">Area Studente</a>
+            {% elif current_user.role == 'lecturer' %}
+                <a href="{{ url_for('lecturer.dashboard') }}" class="btn-primary-custom" style="text-align: center;">Area Docente</a>
+            {% elif current_user.role == 'overseas_staff' %}
+                <a href="{{ url_for('staff.dashboard') }}" class="btn-primary-custom" style="text-align: center;">Area Ufficio</a>
+            {% else %}
+                <a href="/" class="btn-primary-custom" style="text-align: center;">La mia Area</a>
+            {% endif %}
+        {% else %}
+            <a href="{{ url_for('auth.login') }}" class="btn-outline" style="text-align: center;">Accedi</a>
+            <a href="{{ url_for('auth.register') }}" class="btn-primary-custom" style="text-align: center;">Registrati</a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Main fixed desktop/mobile header -->
+<header class="navbar-custom">
+    <!-- Brand Logo / Home redirect -->
+    <div class="logo">
+        <a href="/" style="color: inherit; text-decoration: none; display: flex; align-items: center; gap: 10px;">
+            <i class="fa-solid fa-globe"></i>
+            <span>OverseasHub</span>
+        </a>
+    </div>
+
+    <!-- Centered desktop navigation links -->
+    <nav class="nav-links desktop-only">
+        <a href="/#home" class="active">Home</a>
+        <a href="/#come-funziona">Come funziona</a>
+        <a href="/#esplora">Esplora</a>
+        <a href="/#programma">Il programma</a>
+        <a href="/#per-chi">Per chi</a>
+        <a href="/#contatti">Contatti</a>
+        
+        <!-- Dynamic sliding underline tracker managed by main.js -->
+        <div class="nav-slider"></div>
+    </nav>
+
+    <!-- Desktop action buttons (Auth triggers) -->
+    <div class="nav-actions desktop-only">
+        {% if current_user.is_authenticated %}
+            {% if current_user.role == 'student' %}
+                <a href="{{ url_for('student.dashboard') }}" class="btn-primary-custom">Area Studente</a>
+            {% elif current_user.role == 'lecturer' %}
+                <a href="{{ url_for('lecturer.dashboard') }}" class="btn-primary-custom">Area Docente</a>
+            {% elif current_user.role == 'overseas_staff' %}
+                <a href="{{ url_for('staff.dashboard') }}" class="btn-primary-custom">Area Ufficio</a>
+            {% endif %}
+        {% else %}
+            <a href="{{ url_for('auth.login') }}" class="btn-outline">Accedi</a>
+            <a href="{{ url_for('auth.register') }}" class="btn-primary-custom">Registrati</a>
+        {% endif %}
+    </div>
+
+    <!-- Mobile hamburger trigger icon (PNG driven via CSS) -->
+    <div class="hamburger-menu" id="hamburgerMenu"></div>
+</header>

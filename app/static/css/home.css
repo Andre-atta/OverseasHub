@@ -1,5 +1,5 @@
 /* =========================================
-   HOME PAGE LAYOUT & SECTIONS
+   HOME PAGE LAYOUT & SECTIONS (PERFORMANCE OPTIMIZED)
    ========================================= */
 
 /* Base wrapper with parallax background */
@@ -9,7 +9,10 @@
     background-size: cover;
     background-position: center;
     position: relative;
-    overflow: hidden;
+    overflow-x: hidden !important; /* Impedisce la comparsa della barra di scorrimento orizzontale */
+    transform: translateZ(0);
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
 }
 
 /* Global dark overlay for readability */
@@ -28,11 +31,14 @@
 }
 
 /* =========================================
-   HERO SECTION
+   HERO SECTION (SMOOTH & ULTRA FAST)
    ========================================= */
 .hero { 
     padding: 105px 6% 0; 
     max-width: 800px; 
+    position: relative;
+    overflow: visible !important; 
+    transform: translateZ(0);
 }
 
 .kicker { 
@@ -42,7 +48,8 @@
     font-size: 15px; 
     font-weight: 700; 
     margin-bottom: 28px; 
-    animation: blurIn 0.9s ease forwards; 
+    animation: blurIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; 
+    will-change: transform, opacity;
 }
 
 .hero h1 { 
@@ -50,7 +57,8 @@
     line-height: 1.15; 
     font-weight: 800; 
     margin-bottom: 26px; 
-    animation: blurIn 1.1s ease forwards; 
+    animation: blurIn 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards; 
+    will-change: transform, opacity;
 }
 
 .hero h1 span { 
@@ -63,13 +71,15 @@
     color: rgba(255,255,255,0.88); 
     max-width: 660px; 
     margin-bottom: 36px; 
-    animation: blurIn 1.3s ease forwards; 
+    animation: blurIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; 
+    will-change: transform, opacity;
 }
 
 .hero-buttons { 
     display: flex; 
     gap: 22px; 
-    animation: blurIn 1.5s ease forwards; 
+    animation: blurIn 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards; 
+    will-change: transform, opacity;
 }
 
 .hero-btn { 
@@ -82,19 +92,8 @@
     align-items: center; 
     gap: 12px; 
 }
-/* =========================================
-   HERO EXACT BLEED LOGO (CENTER-RIGHT CUT)
-   ========================================= */
 
-.hero {
-    position: relative;
-    overflow: visible !important; 
-}
-
-.home-page {
-    overflow-x: hidden !important; /* Impedisce la comparsa della barra di scorrimento orizzontale */
-}
-
+/* HERO BLEED LOGO (GPU ACCELERATED - ZERO LAG) */
 .hero-container {
     position: relative;
     z-index: 2;
@@ -112,21 +111,17 @@
     z-index: 3; 
 }
 
-.hero-bleed-wrapper {
-    display: none; /* Rimuoviamo il vecchio wrapper per gestire tutto in assoluto sulla pagina */
-}
-
 /* Ancorato esattamente sul bordo destro: metà dentro e metà fuori */
 .hero-bleed-logo {
     position: absolute;
-    right: 0;      /* Ancorato al bordo destro dello schermo */
-    top: 65%;      /* Più in basso */
-    transform: translate(110%, -20%); /* Sposta il 50% della larghezza fuori dallo schermo a destra */
-    width: 750px;  /* Dimensione */
+    right: 0;      
+    top: 65%;      
+    transform: translate3d(110%, -20%, 0); 
+    width: 750px;  
     pointer-events: none;
     z-index: 10 !important; 
-    opacity: 0.45; 
-    filter: drop-shadow(0 30px 60px rgba(0, 0, 0, 0.7));
+    opacity: 0.55; 
+    will-change: transform;
 }
 
 .hero-bleed-logo img {
@@ -136,12 +131,6 @@
     display: block; 
 }
 
-/* Responsive */
-@media (max-width: 1100px) {
-    .hero-bleed-logo {
-        display: none; /* Nascosto su schermi stretti per evitare sovrapposizioni sul testo */
-    }
-}
 /* =========================================
    HOW IT WORKS SECTION
    ========================================= */
@@ -193,7 +182,9 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    transition: all 0.4s ease;
+    transition: transform 0.4s ease, border-color 0.4s ease;
+    will-change: transform;
+    transform: translateZ(0);
 }
 
 .step-header {
@@ -229,6 +220,7 @@
     color: var(--text-muted);
     line-height: 1.6;
     margin: 0;
+    transition: color 0.4s ease;
 }
 
 /* Step Card Interaction */
@@ -306,6 +298,7 @@
     border-bottom: 1px solid var(--border-glass); 
     padding: 30px 0; 
     margin-top: 40px; 
+    position: relative;
 }
 
 /* Gradient masks for smooth fade in/out */
@@ -316,6 +309,7 @@
     width: 150px; 
     height: 100%; 
     z-index: 2; 
+    pointer-events: none;
 }
 .partners-ticker::before { left: 0; background: linear-gradient(to right, var(--bg-main) 0%, transparent 100%); }
 .partners-ticker::after { right: 0; background: linear-gradient(to left, var(--bg-main) 0%, transparent 100%); }
@@ -324,6 +318,8 @@
     display: flex; 
     width: max-content; 
     animation: scrollTicker 30s linear infinite; 
+    will-change: transform;
+    transform: translateZ(0);
 }
 .ticker-track:hover { animation-play-state: paused; }
 
@@ -349,8 +345,8 @@
 .ticker-item:hover i { opacity: 1; }
 
 @keyframes scrollTicker {
-    0% { transform: translateX(0); }
-    100% { transform: translateX(-50%); }
+    0% { transform: translate3d(0, 0, 0); }
+    100% { transform: translate3d(-50%, 0, 0); }
 }
 
 /* =========================================
@@ -362,7 +358,7 @@
     gap: 40px; 
     margin: 60px 7% 0; 
     padding-bottom: 80px; 
-    animation: blurIn 2s ease forwards; 
+    animation: blurIn 1.2s ease forwards; 
 }
 
 .stat-card { 
@@ -457,7 +453,10 @@
     justify-content: flex-end;
     scroll-snap-align: start; 
     backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     transition: transform 0.3s ease, border-color 0.3s ease;
+    will-change: transform;
+    transform: translateZ(0);
 }
 
 .horizontal-panel:hover {
@@ -572,7 +571,6 @@
     padding-bottom: 50px;
     padding-top: 50px;
     z-index: 2;
-    /* Edge fading mask */
     -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(0,0,0,1) 10%, rgba(0,0,0,1) 85%, rgba(0,0,0,0) 100%);
     mask-image: linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(0,0,0,1) 10%, rgba(0,0,0,1) 85%, rgba(0,0,0,0) 100%);
 }
@@ -598,6 +596,7 @@
     transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), border-color 0.4s ease;
     flex-shrink: 0;
     z-index: 2;
+    will-change: transform;
 }
 
 /* Custom transforms for scattered aesthetic */
@@ -657,8 +656,11 @@
     border-radius: 24px;
     padding: 60px;
     backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4);
     transition: border-color 0.4s ease;
+    will-change: transform;
+    transform: translateZ(0);
 }
 
 .contact-card:hover {
@@ -681,13 +683,13 @@
     width: 60px;
     height: 60px;
     border-radius: 16px;
-    background: rgba(61, 139, 255, 0.1); /* Kept RGB for subtle transparency on primary color */
+    background: rgba(61, 139, 255, 0.1); 
     border: 1px solid rgba(61, 139, 255, 0.3);
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    transition: transform 0.3s ease, background 0.3s ease;
+    transition: transform 0.3s ease, background-color 0.3s ease;
 }
 
 .info-item:hover .info-icon {
@@ -722,6 +724,12 @@
 /* =========================================
    MEDIA QUERIES (HOME SPECIFIC)
    ========================================= */
+@media (max-width: 1100px) {
+    .hero-bleed-logo {
+        display: none; /* Nascosto su schermi stretti per evitare sovrapposizioni sul testo */
+    }
+}
+
 @media (max-width: 1000px) {
     .features { grid-template-columns: 1fr; }
     .hero h1 { font-size: 48px; }
@@ -769,14 +777,62 @@
     .contact-card { padding: 40px 24px; }
     .contact-header h2 { font-size: 38px; }
 }
+/* =========================================
+   HERO SECTION - MOBILE RESPONSIVE FIX DEFINITIVO
+   ========================================= */
+@media (max-width: 768px) {
+    .hero {
+        padding: 110px 5% 0;
+        max-width: 100%;
+        overflow: hidden !important; /* Taglia via qualsiasi cosa provi a sbordare */
+    }
+    
+    .hero-container {
+        padding-right: 0;
+        width: 100%;
+    }
 
+    /* Colpevole 3 risolto: permettiamo al contenitore di rimpicciolirsi */
+    .hero-content-wrapper {
+        width: 100%;
+        flex-shrink: 1; 
+        max-width: 100%;
+    }
 
+    /* Colpevole 1 risolto: riduciamo font e spaziatura del kicker per farlo stare */
+    .kicker {
+        font-size: 13px;
+        letter-spacing: 1.5px; 
+        margin-bottom: 15px;
+        line-height: 1.4;
+    }
 
+    .hero h1 {
+        font-size: 34px; 
+        line-height: 1.2;
+        margin-bottom: 20px;
+    }
+    
+    /* Colpevole 2 risolto: cancelliamo gli "a capo" forzati del desktop 
+       lasciando che il testo vada a capo in modo naturale */
+    .hero h1 br {
+        display: none;
+    }
 
+    .hero p {
+        font-size: 16px;
+        margin-bottom: 30px;
+    }
 
+    /* Incolonna i bottoni a piena larghezza */
+    .hero-buttons {
+        flex-direction: column;
+        width: 100%;
+        gap: 12px;
+    }
 
-
-
-
-
-
+    .hero-btn {
+        width: 100%;
+        justify-content: center;
+    }
+}

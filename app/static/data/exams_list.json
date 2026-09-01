@@ -1,0 +1,77 @@
+{
+  "exams": [
+    { "study_course": "Informatica", "local_code": "CT0440", "local_title": "Sistemi Distribuiti", "local_credits": 6 },
+    { "study_course": "Informatica", "local_code": "CT0111", "local_title": "Programmazione Orientata agli Oggetti", "local_credits": 9 },
+    { "study_course": "Informatica", "local_code": "CT0222", "local_title": "Basi di Dati", "local_credits": 6 },
+    { "study_course": "Informatica", "local_code": "CT0333", "local_title": "Ingegneria del Software", "local_credits": 6 },
+    { "study_course": "Informatica", "local_code": "CT0485", "local_title": "Machine Learning", "local_credits": 6 },
+    { "study_course": "Informatica", "local_code": "MA0987", "local_title": "Analisi Matematica II", "local_credits": 12 },
+    { "study_course": "Informatica", "local_code": "CT0555", "local_title": "Reti di Calcolatori", "local_credits": 9 },
+    { "study_course": "Informatica", "local_code": "CT0666", "local_title": "Algoritmi e Strutture Dati", "local_credits": 12 },
+    { "study_course": "Informatica", "local_code": "CT0777", "local_title": "Programmazione Web", "local_credits": 6 },
+
+    { "study_course": "Economia Aziendale", "local_code": "EM1011", "local_title": "Economia Aziendale", "local_credits": 9 },
+    { "study_course": "Economia Aziendale", "local_code": "EM1022", "local_title": "Microeconomia", "local_credits": 9 },
+    { "study_course": "Economia Aziendale", "local_code": "EM1033", "local_title": "Matematica Generale", "local_credits": 9 },
+    { "study_course": "Economia Aziendale", "local_code": "EM1044", "local_title": "Statistica", "local_credits": 6 },
+    { "study_course": "Economia Aziendale", "local_code": "EM1055", "local_title": "Diritto Privato", "local_credits": 6 },
+    { "study_course": "Economia Aziendale", "local_code": "EM1066", "local_title": "Marketing", "local_credits": 6 },
+    { "study_course": "Economia Aziendale", "local_code": "EM1077", "local_title": "Finanza Aziendale", "local_credits": 9 },
+    { "study_course": "Economia Aziendale", "local_code": "EM1088", "local_title": "Bilancio", "local_credits": 9 },
+
+    { "study_course": "Lingue, Civiltà e Scienze del Linguaggio", "local_code": "LT0111", "local_title": "Lingua Inglese 1", "local_credits": 12 },
+    { "study_course": "Lingue, Civiltà e Scienze del Linguaggio", "local_code": "LT0222", "local_title": "Letteratura Inglese 1", "local_credits": 6 },
+    { "study_course": "Lingue, Civiltà e Scienze del Linguaggio", "local_code": "LT0333", "local_title": "Linguistica Generale", "local_credits": 6 },
+    { "study_course": "Lingue, Civiltà e Scienze del Linguaggio", "local_code": "LT0444", "local_title": "Lingua Spagnola 1", "local_credits": 12 },
+    { "study_course": "Lingue, Civiltà e Scienze del Linguaggio", "local_code": "LT0555", "local_title": "Filologia Romanza", "local_credits": 6 },
+    { "study_course": "Lingue, Civiltà e Scienze del Linguaggio", "local_code": "LT0666", "local_title": "Lingua Russa 1", "local_credits": 12 },
+    { "study_course": "Lingue, Civiltà e Scienze del Linguaggio", "local_code": "LT0777", "local_title": "Letteratura Russa 1", "local_credits": 6 },
+
+    { "study_course": "Lettere", "local_code": "FT0111", "local_title": "Letteratura Italiana", "local_credits": 12 },
+    { "study_course": "Lettere", "local_code": "FT0222", "local_title": "Storia Romana", "local_credits": 6 },
+    { "study_course": "Lettere", "local_code": "FT0333", "local_title": "Storia Medievale", "local_credits": 6 },
+    { "study_course": "Lettere", "local_code": "FT0444", "local_title": "Geografia", "local_credits": 6 },
+    { "study_course": "Lettere", "local_code": "FT0555", "local_title": "Storia dell'Arte Moderna", "local_credits": 6 },
+    { "study_course": "Lettere", "local_code": "FT0666", "local_title": "Letteratura Latina", "local_credits": 6 },
+    { "study_course": "Lettere", "local_code": "FT0777", "local_title": "Glottologia", "local_credits": 6 },
+
+    { "study_course": "Filosofia", "local_code": "FT1111", "local_title": "Storia della Filosofia Antica", "local_credits": 12 },
+    { "study_course": "Filosofia", "local_code": "FT1222", "local_title": "Filosofia Morale", "local_credits": 6 },
+    { "study_course": "Filosofia", "local_code": "FT1333", "local_title": "Logica", "local_credits": 6 },
+    { "study_course": "Filosofia", "local_code": "FT1444", "local_title": "Estetica", "local_credits": 6 },
+    { "study_course": "Filosofia", "local_code": "FT1555", "local_title": "Filosofia Teoretica", "local_credits": 9 },
+    { "study_course": "Filosofia", "local_code": "FT1666", "local_title": "Filosofia del Linguaggio", "local_credits": 6 },
+
+    { "study_course": "Conservazione e Gestione dei Beni e delle Attività Culturali", "local_code": "FT2111", "local_title": "Museologia", "local_credits": 6 },
+    { "study_course": "Conservazione e Gestione dei Beni e delle Attività Culturali", "local_code": "FT2222", "local_title": "Storia dell'Architettura", "local_credits": 6 },
+    { "study_course": "Conservazione e Gestione dei Beni e delle Attività Culturali", "local_code": "FT2333", "local_title": "Archeologia Classica", "local_credits": 9 },
+    { "study_course": "Conservazione e Gestione dei Beni e delle Attività Culturali", "local_code": "FT2444", "local_title": "Legislazione dei Beni Culturali", "local_credits": 6 },
+    { "study_course": "Conservazione e Gestione dei Beni e delle Attività Culturali", "local_code": "FT2555", "local_title": "Restauro", "local_credits": 6 },
+
+    { "study_course": "Chimica e Tecnologie Sostenibili", "local_code": "CM0111", "local_title": "Chimica Generale e Inorganica", "local_credits": 12 },
+    { "study_course": "Chimica e Tecnologie Sostenibili", "local_code": "CM0222", "local_title": "Chimica Organica", "local_credits": 9 },
+    { "study_course": "Chimica e Tecnologie Sostenibili", "local_code": "CM0333", "local_title": "Chimica Fisica", "local_credits": 6 },
+    { "study_course": "Chimica e Tecnologie Sostenibili", "local_code": "CM0444", "local_title": "Chimica Analitica", "local_credits": 6 },
+    { "study_course": "Chimica e Tecnologie Sostenibili", "local_code": "CM0555", "local_title": "Fisica Generale", "local_credits": 9 },
+
+    { "study_course": "Scienze Ambientali", "local_code": "DA0111", "local_title": "Ecologia", "local_credits": 9 },
+    { "study_course": "Scienze Ambientali", "local_code": "DA0222", "local_title": "Botanica", "local_credits": 6 },
+    { "study_course": "Scienze Ambientali", "local_code": "DA0333", "local_title": "Zoologia", "local_credits": 6 },
+    { "study_course": "Scienze Ambientali", "local_code": "DA0444", "local_title": "Geologia Ambientale", "local_credits": 6 },
+    { "study_course": "Scienze Ambientali", "local_code": "DA0555", "local_title": "Diritto dell'Ambiente", "local_credits": 6 },
+    { "study_course": "Scienze Ambientali", "local_code": "DA0666", "local_title": "Chimica Ambientale", "local_credits": 6 },
+
+    { "study_course": "Digital Management", "local_code": "EM2111", "local_title": "Introduzione al Digital Management", "local_credits": 6 },
+    { "study_course": "Digital Management", "local_code": "EM2222", "local_title": "E-commerce e Digital Marketing", "local_credits": 6 },
+    { "study_course": "Digital Management", "local_code": "EM2333", "local_title": "Data Analytics per il Business", "local_credits": 9 },
+    { "study_course": "Digital Management", "local_code": "EM2444", "local_title": "Business Strategy", "local_credits": 9 },
+    { "study_course": "Digital Management", "local_code": "EM2555", "local_title": "Innovazione e Imprenditorialità", "local_credits": 6 },
+
+    { "study_course": "Data Science", "local_code": "CT3111", "local_title": "Fondamenti di Data Science", "local_credits": 6 },
+    { "study_course": "Data Science", "local_code": "CT3222", "local_title": "Big Data Analytics", "local_credits": 9 },
+    { "study_course": "Data Science", "local_code": "MA3333", "local_title": "Statistica Avanzata", "local_credits": 9 },
+    { "study_course": "Data Science", "local_code": "CT3444", "local_title": "Deep Learning", "local_credits": 6 },
+    { "study_course": "Data Science", "local_code": "CT3555", "local_title": "Natural Language Processing", "local_credits": 6 },
+    { "study_course": "Data Science", "local_code": "CT3666", "local_title": "Cloud Computing", "local_credits": 6 }
+  ]
+}

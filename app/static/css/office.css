@@ -1,0 +1,284 @@
+/* =========================================
+   OFFICE PAGE STYLING (PERFORMANCE OPTIMIZED)
+   ========================================= */
+.office-page {
+    min-height: 100vh;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: linear-gradient(90deg, rgba(5, 13, 26, 0.95) 0%, rgba(5, 13, 26, 0.85) 50%, rgba(5, 13, 26, 0.7) 100%), var(--bg-image-main);
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    font-family: var(--font-main);
+    overflow-x: hidden;
+    transform: translateZ(0);
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+}
+
+.office-container {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 140px 6% 80px 6%;
+    flex: 1;
+    z-index: 2;
+    contain: content;
+}
+
+/* Header della Pagina */
+.office-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    margin-bottom: 40px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+    padding-bottom: 25px;
+}
+
+.office-header-text {
+    flex: 1;
+}
+
+.office-header h1 {
+    font-size: 36px;
+    font-weight: 800;
+    color: var(--text-light);
+    margin-bottom: 8px;
+    letter-spacing: -0.5px;
+}
+
+.office-subtitle {
+    font-size: 16px;
+    color: var(--text-muted);
+    margin: 0;
+    line-height: 1.5;
+}
+
+.office-header-logo {
+    width: 80px;
+    flex-shrink: 0;
+    opacity: 0.9;
+    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.4));
+}
+
+.office-header-logo img {
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+    display: block;
+}
+
+/* Griglia Principale */
+.office-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 30px;
+}
+
+.office-info-col,
+.office-side-col {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+}
+
+/* Base Card Glassmorphism */
+.office-card {
+    background: rgba(6, 18, 34, 0.6);
+    border: 1px solid var(--border-glass);
+    border-radius: 16px;
+    padding: 28px;
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), border-color 0.3s ease, background-color 0.3s ease;
+    transform: translateZ(0);
+}
+
+.office-card:hover {
+    border-color: var(--border-glass-light);
+    background: rgba(6, 18, 34, 0.75);
+}
+
+.office-card h2 {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--primary-color);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.office-card h2 i {
+    font-size: 20px;
+}
+
+/* Lista Orari */
+.schedule-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.schedule-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.schedule-item:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.schedule-item .day {
+    font-weight: 700;
+    color: var(--text-light);
+    font-size: 15px;
+}
+
+.schedule-item .hours {
+    color: var(--text-muted);
+    font-size: 14px;
+}
+
+/* Dettagli Contatto */
+.contact-details {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.contact-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+.contact-row i {
+    font-size: 20px;
+    color: var(--primary-color);
+    margin-top: 2px;
+}
+
+.contact-row strong {
+    display: block;
+    font-size: 14px;
+    color: var(--text-light);
+    margin-bottom: 2px;
+}
+
+.contact-row a,
+.contact-row p {
+    color: var(--text-muted);
+    font-size: 15px;
+    text-decoration: none;
+    line-height: 1.5;
+    margin: 0;
+    transition: color 0.2s ease;
+}
+
+.contact-row a:hover {
+    color: var(--primary-color);
+}
+
+/* Referenti Team */
+.team-list {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.team-member {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.member-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: rgba(var(--primary-rgb), 0.15);
+    border: 1px solid rgba(var(--primary-rgb), 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--primary-color);
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+.member-info h4 {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-light);
+    margin-bottom: 2px;
+}
+
+.member-info p {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin: 0;
+}
+
+/* Call to Action Prenotazione */
+.booking-cta {
+    background: linear-gradient(135deg, rgba(6, 18, 34, 0.8), rgba(var(--primary-rgb), 0.15));
+    border-color: rgba(var(--primary-rgb), 0.4);
+}
+
+.booking-cta h3 {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-light);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.booking-cta p {
+    font-size: 14px;
+    color: var(--text-muted);
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+
+.booking-cta .btn-primary-custom {
+    width: 100%;
+    justify-content: center;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Responsive Mobile */
+@media (max-width: 900px) {
+    .office-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .office-container {
+        padding: 120px 5% 50px 5%;
+    }
+    .office-header {
+        flex-direction: column-reverse;
+        align-items: flex-start;
+        gap: 15px;
+    }
+    .office-header-logo {
+        width: 65px;
+    }
+    .office-header h1 {
+        font-size: 28px;
+    }
+}

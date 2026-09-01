@@ -1,6 +1,6 @@
-/* =========================================
-   AUTH PAGES - PERFECT VERTICAL CENTERING & WIDE CARD
-   ========================================= */
+/* ==========================================================================
+   1. LAYOUT & GENERAL AUTH STRUCTURE
+   ================================================================---------- */
 
 .auth-page {
     min-height: 100vh;
@@ -9,13 +9,15 @@
     flex-direction: column;
     justify-content: space-between;
     align-items: center; 
-    padding-top: 90px; /* Spazio calibrato per la navbar fissa */
+    padding-top: 90px;
     background: linear-gradient(90deg, rgba(5, 13, 26, 0.92) 0%, rgba(5, 13, 26, 0.72) 45%, rgba(5, 13, 26, 0.45) 100%), var(--bg-image-main);
     background-size: cover;
     background-position: center;
     position: relative;
     font-family: var(--font-main);
     overflow-x: hidden;
+    will-change: transform, opacity;
+    transform: translateZ(0);
 }
 
 .auth-wrapper {
@@ -25,14 +27,13 @@
     justify-content: center;
     align-items: center;
     z-index: 2;
-    flex: 1; /* Forzato a occupare tutto lo spazio disponibile per centrare la card geometricamente */
+    flex: 1; 
     padding: 30px 6%;
 }
 
-/* Card Liquid Glass larga, bilanciata e spaziosa */
 .auth-card {
     width: 100%;
-    max-width: 820px; /* Riportata a una larghezza ampia e panoramica */
+    max-width: 820px; 
     display: flex;
     flex-direction: column;
     background: rgba(6, 18, 34, 0.68); 
@@ -50,7 +51,6 @@
     border-color: rgba(61, 139, 255, 0.5); 
 }
 
-/* Header della card con Titolo a sinistra e Logo a destra */
 .auth-card-header {
     display: flex;
     justify-content: space-between;
@@ -94,7 +94,11 @@
     display: block;
 }
 
-/* Form e Campi di Input */
+
+/* ==========================================================================
+   2. FORM CONTROLS & INPUT GROUPS (General)
+   ================================================================---------- */
+
 .auth-form {
     display: flex;
     flex-direction: column;
@@ -105,7 +109,7 @@
     font-size: 13px;
     font-weight: 700;
     color: rgba(255, 255, 255, 0.9);
-    margin-bottom: -5px;
+    margin-bottom: 6px; 
 }
 
 .input-group-custom {
@@ -114,12 +118,15 @@
     align-items: center;
 }
 
-.input-group-custom i {
+/* Icona principale a sinistra nell'input */
+.input-group-custom > i:first-child {
     position: absolute;
     left: 14px;
     color: rgba(255, 255, 255, 0.5);
     font-size: 15px;
     transition: color 0.3s ease;
+    pointer-events: none; 
+    z-index: 5;
 }
 
 .input-group-custom input {
@@ -134,6 +141,16 @@
     transition: all 0.3s ease;
 }
 
+/* Padding dinamici a destra per icone multiple */
+.input-group-custom input[type="email"],
+.input-group-custom input[name="conferma_password"] {
+    padding-right: 42px !important;
+}
+
+.input-group-custom input[name="password"] {
+    padding-right: 70px !important;
+}
+
 .input-group-custom input::placeholder {
     color: rgba(255, 255, 255, 0.3);
 }
@@ -144,25 +161,32 @@
     box-shadow: 0 0 0 4px rgba(var(--primary-rgb), 0.15);
 }
 
-.input-group-custom input:focus + i,
-.input-group-custom:focus-within i {
-    color: var(--primary-color);
+.input-group-custom:focus-within > i:first-child {
+    color: var(--primary-color) !important;
+}
+
+.input-group-custom:not(:focus-within):has(input:not(:placeholder-shown)) > i:first-child,
+.input-group-custom:not(:focus-within):has(select:valid) > i:first-child {
+    color: #ffffff;
 }
 
 .eye-icon {
     position: absolute;
     right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
     left: auto !important;
     cursor: pointer;
     color: rgba(255, 255, 255, 0.5);
     transition: color 0.3s ease;
+    z-index: 5;
+    margin: 0;
 }
 
 .eye-icon:hover {
     color: #ffffff;
 }
 
-/* Opzioni (Ricordami / Password dimenticata) */
 .auth-options {
     display: flex;
     justify-content: space-between;
@@ -196,7 +220,11 @@
     opacity: 0.8;
 }
 
-/* Pulsante principale di accesso */
+
+/* ==========================================================================
+   3. BUTTONS & DIVIDERS (General)
+   ================================================================---------- */
+
 .auth-submit {
     width: 100%;
     padding: 13px;
@@ -220,7 +248,6 @@
     transform: translateY(-1px);
 }
 
-/* Divisore "oppure" */
 .divider {
     display: flex;
     align-items: center;
@@ -241,7 +268,13 @@
     font-weight: 600;
 }
 
-/* Pulsante Google */
+.auth-icon-img {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+    display: block;
+}
+
 .google-btn {
     width: 100%;
     padding: 13px;
@@ -255,7 +288,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 10px;
+    gap: 12px;
     transition: background 0.2s, transform 0.2s;
 }
 
@@ -264,12 +297,6 @@
     transform: translateY(-1px);
 }
 
-.google-btn i {
-    color: #ea4335;
-    font-size: 16px;
-}
-
-/* Pulsante SPID / CIE */
 .spid-btn {
     width: 100%;
     padding: 13px;
@@ -283,7 +310,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 10px;
+    gap: 12px;
     transition: all 0.2s ease;
     margin-top: 10px;
 }
@@ -294,17 +321,6 @@
     transform: translateY(-1px);
 }
 
-.spid-badge {
-    background: #0284c7;
-    color: #ffffff;
-    font-size: 10px;
-    font-weight: 900;
-    padding: 2px 6px;
-    border-radius: 4px;
-    letter-spacing: 0.5px;
-}
-
-/* Link di reindirizzamento alla registrazione */
 .auth-switch {
     text-align: center;
     font-size: 13px;
@@ -323,97 +339,12 @@
     opacity: 0.8;
 }
 
-/* Footer a piena larghezza */
-.footer-wrapper-full {
-    width: 100%;
-}
 
-.footer-wrapper-full footer,
-.footer-wrapper-full .footer-custom {
-    width: 100% !important;
-    max-width: 100% !important;
-}
-/* Stile comune per le immagini delle icone nei bottoni */
-.auth-icon-img {
-    width: 18px;
-    height: 18px;
-    object-fit: contain;
-    display: block;
-}
+/* ==========================================================================
+   4. PAGE-SPECIFIC STYLES (Register, Password, 2FA, Alerts)
+   ================================================================---------- */
 
-/* Pulsante Google */
-.google-btn {
-    width: 100%;
-    padding: 13px;
-    background: rgba(255, 255, 255, 0.95);
-    border: none;
-    border-radius: 10px;
-    color: #0f172a;
-    font-size: 14px;
-    font-weight: 700;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-    transition: background 0.2s, transform 0.2s;
-}
-
-.google-btn:hover {
-    background: #ffffff;
-    transform: translateY(-1px);
-}
-
-/* Pulsante SPID / CIE */
-.spid-btn {
-    width: 100%;
-    padding: 13px;
-    background: #0f172a;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 10px;
-    color: #ffffff;
-    font-size: 14px;
-    font-weight: 700;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-    transition: all 0.2s ease;
-    margin-top: 10px;
-}
-
-.spid-btn:hover {
-    background: #1e293b;
-    border-color: rgba(255, 255, 255, 0.4);
-    transform: translateY(-1px);
-}
-/* Responsive Media Queries */
-@media (max-width: 768px) {
-    .auth-wrapper {
-        padding: 20px 5%;
-    }
-    .auth-card {
-        padding: 35px 25px;
-    }
-    .auth-card-header {
-        flex-direction: column-reverse;
-        align-items: flex-start;
-        gap: 12px;
-    }
-    .auth-header-logo {
-        width: 65px;
-    }
-    .auth-card h1 {
-        font-size: 24px;
-    }
-}
-
-/* =========================================
-   REGISTER SPECIFIC STYLES
-   ========================================= */
-
-/* Layout a due colonne per Nome e Cognome */
+/* Register Form Grid & Rows */
 .form-row {
     display: flex;
     gap: 15px;
@@ -427,35 +358,48 @@
     gap: 6px;
 }
 
-/* Stile per il selettore (Select) del ruolo */
+/* Custom Glass Select Styling */
 .input-group-custom select {
     width: 100%;
-    padding: 13px 16px 13px 44px;
-    background: rgba(4, 11, 20, 0.5);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 10px;
+    padding: 13px 40px 13px 44px;
+    background-color: rgba(4, 11, 20, 0.5);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='rgba(255,255,255,0.8)' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 16px center;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 12px;
     color: #ffffff;
     font-size: 14px;
     font-family: var(--font-main);
+    font-weight: 500;
     outline: none;
     appearance: none;
     -webkit-appearance: none;
     cursor: pointer;
     transition: all 0.3s ease;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
-.input-group-custom select option {
-    background: #07111f;
-    color: #ffffff;
+.input-group-custom select:hover {
+    background-color: rgba(4, 11, 20, 0.65);
+    border-color: rgba(255, 255, 255, 0.25);
 }
 
 .input-group-custom select:focus {
     border-color: var(--primary-color);
-    background: rgba(4, 11, 20, 0.8);
-    box-shadow: 0 0 0 4px rgba(var(--primary-rgb), 0.15);
+    background-color: rgba(6, 18, 34, 0.85);
+    box-shadow: 0 0 0 4px rgba(var(--primary-rgb), 0.2), 0 8px 16px rgba(0, 0, 0, 0.4);
 }
 
-/* Checkbox per Termini e Condizioni */
+.input-group-custom select option {
+    background-color: #061222;
+    color: #ffffff;
+    padding: 12px;
+    font-size: 14px;
+}
+
 .terms-check {
     display: flex;
     align-items: center;
@@ -483,17 +427,6 @@
     opacity: 0.8;
 }
 
-/* Responsive per la griglia nome/cognome su smartphone */
-@media (max-width: 600px) {
-    .form-row {
-        flex-direction: column;
-        gap: 14px;
-    }
-}
-
-/* =========================================
-   DYNAMIC FIELDS STYLING
-   ========================================= */
 .dynamic-field {
     display: flex;
     flex-direction: column;
@@ -501,3 +434,380 @@
     animation: blurIn 0.3s ease forwards;
 }
 
+/* Asynchronous Validation Indicators (Email & Password) */
+.email-validation-group {
+    position: relative;
+}
+
+.email-status-icon, .pwd-status-icon {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 15px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    transition: all 0.2s ease;
+    margin: 0;
+    z-index: 5;
+}
+
+.email-status-icon {
+    right: 16px;
+}
+
+.pwd-status-icon {
+    right: 44px;
+}
+
+.pwd-status-icon.right-aligned {
+    right: 16px;
+}
+
+.email-status-icon i, .pwd-status-icon i {
+    position: static !important;
+    margin: 0 !important;
+}
+
+.email-status-icon.loading {
+    display: flex;
+    color: rgba(255, 255, 255, 0.5);
+}
+
+.email-status-icon.success, .pwd-status-icon.success {
+    display: flex;
+    color: #22c55e;
+}
+
+.email-status-icon.error, .pwd-status-icon.error {
+    display: flex;
+    color: #ef4444;
+}
+
+.email-feedback-msg, .feedback-msg {
+    display: none;
+    font-size: 12px;
+    margin-top: 4px;
+    margin-bottom: 4px;
+    line-height: 1.4;
+    color: #f87171;
+}
+
+.email-feedback-msg a, .feedback-msg a {
+    color: var(--primary-color);
+    text-decoration: underline;
+    font-weight: 700;
+    margin-left: 4px;
+}
+
+.email-feedback-msg a:hover, .feedback-msg a:hover {
+    color: #ffffff;
+}
+
+/* Auth Alerts & Flash Messages */
+.auth-alert {
+    padding: 12px 15px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    animation: blurIn 0.3s ease;
+    transition: opacity 0.3s ease;
+}
+
+.auth-alert.alert-danger {
+    background: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+}
+
+.auth-alert.alert-success {
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #bbf7d0;
+}
+
+.auth-alert.alert-info, .auth-alert.alert-warning {
+    background: #e0f2fe;
+    color: #075985;
+    border: 1px solid #bae6fd;
+}
+
+/* OTP Grid (2FA Verification) */
+.otp-grid {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin: 15px 0 25px 0;
+    direction: ltr;
+}
+
+.otp-box {
+    width: 48px;
+    height: 60px;
+    text-align: center;
+    font-size: 26px;
+    font-weight: 800;
+    background: rgba(4, 11, 20, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 10px;
+    color: #ffffff;
+    transition: all 0.3s ease;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
+    font-family: var(--font-main);
+}
+
+.otp-box:focus {
+    border-color: var(--primary-color);
+    background: rgba(4, 11, 20, 0.8);
+    box-shadow: 0 0 0 4px rgba(var(--primary-rgb), 0.2);
+    outline: none;
+    transform: translateY(-2px);
+}
+
+.otp-box::-webkit-outer-spin-button,
+.otp-box::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+
+/* ==========================================================================
+   5. FLATPICKR CUSTOM THEME (Liquid Glass)
+   ================================================================---------- */
+
+.flatpickr-calendar {
+    background: rgba(6, 18, 34, 0.85) !important;
+    backdrop-filter: blur(25px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(25px) saturate(180%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.15) !important;
+    border-radius: 12px !important;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6) !important;
+    font-family: var(--font-main) !important;
+    color: #ffffff !important;
+    width: 310px !important;
+}
+
+.flatpickr-calendar.arrowTop:before,
+.flatpickr-calendar.arrowTop:after,
+.flatpickr-calendar.arrowBottom:before,
+.flatpickr-calendar.arrowBottom:after {
+    display: none !important;
+}
+
+.flatpickr-months {
+    padding: 10px 0 !important;
+}
+
+.flatpickr-months .flatpickr-month {
+    background: transparent !important;
+    color: #ffffff !important;
+}
+
+.flatpickr-current-month {
+    padding-top: 0 !important;
+    color: #ffffff !important;
+}
+
+.flatpickr-current-month .flatpickr-monthDropdown-months {
+    font-size: 15px !important;
+    font-weight: 600 !important;
+    background: transparent !important;
+    border: none !important;
+    color: #ffffff !important;
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    outline: none !important;
+    cursor: pointer !important;
+    vertical-align: middle !important;
+}
+
+.flatpickr-current-month .flatpickr-monthDropdown-months .flatpickr-monthDropdown-month {
+    background: #061222 !important;
+    color: #ffffff !important;
+    font-size: 14px !important;
+}
+
+.flatpickr-current-month input.cur-year {
+    font-size: 16px !important;
+    font-weight: 800 !important;
+    color: var(--primary-color) !important;
+    background: transparent !important;
+    vertical-align: middle !important;
+}
+
+.flatpickr-current-month .numInputWrapper span.arrowUp:after {
+    border-bottom-color: var(--primary-color) !important;
+}
+.flatpickr-current-month .numInputWrapper span.arrowDown:after {
+    border-top-color: var(--primary-color) !important;
+}
+.flatpickr-current-month .numInputWrapper span:hover {
+    background: rgba(255, 255, 255, 0.05) !important;
+}
+
+.flatpickr-prev-month, .flatpickr-next-month {
+    fill: #ffffff !important;
+    color: #ffffff !important;
+}
+.flatpickr-prev-month:hover svg, .flatpickr-next-month:hover svg {
+    fill: var(--primary-color) !important;
+}
+
+.flatpickr-weekdays {
+    height: 35px !important;
+}
+span.flatpickr-weekday {
+    color: rgba(255, 255, 255, 0.4) !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+}
+
+.flatpickr-days {
+    width: 100% !important;
+}
+.dayContainer {
+    width: 100% !important;
+    min-width: 100% !important;
+    max-width: 100% !important;
+}
+.flatpickr-day {
+    color: #ffffff !important;
+    border-radius: 8px !important;
+    transition: all 0.2s ease !important;
+    border: 1px solid transparent !important;
+    font-size: 14px !important;
+    height: 36px !important;
+    line-height: 36px !important;
+}
+
+.flatpickr-day:hover, .flatpickr-day:focus {
+    background: rgba(255, 255, 255, 0.1) !important;
+    border-color: rgba(255, 255, 255, 0.2) !important;
+}
+
+.flatpickr-day.selected {
+    background: var(--primary-color) !important;
+    border-color: var(--primary-color) !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 10px rgba(var(--primary-rgb), 0.3) !important;
+    font-weight: bold !important;
+}
+
+.flatpickr-day.flatpickr-disabled, .flatpickr-day.prevMonthDay, .flatpickr-day.nextMonthDay {
+    color: rgba(255, 255, 255, 0.15) !important;
+}
+
+.flatpickr-day.today {
+    border-color: rgba(255, 255, 255, 0.3) !important;
+}
+
+
+/* ==========================================================================
+   6. UTILITY CLASSES (To replace inline styles across auth views)
+   ================================================================---------- */
+
+.auth-card-narrow {
+    max-width: 500px !important;
+}
+
+.auth-header-centered {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.auth-header-centered .auth-header-text {
+    align-items: center;
+}
+
+.subtitle-small {
+    font-size: 13px !important;
+}
+
+.logo-margin {
+    margin-bottom: 10px !important;
+}
+
+.flash-container {
+    margin-bottom: 1.5rem !important;
+}
+
+.flash-alert-center {
+    justify-content: center !important;
+    text-align: center !important;
+}
+
+.w-100 {
+    width: 100% !important;
+}
+
+.justify-center {
+    justify-content: center !important;
+}
+
+.cursor-pointer {
+    cursor: pointer !important;
+}
+
+.mt-10 {
+    margin-top: 10px !important;
+}
+
+.mt-15 {
+    margin-top: 15px !important;
+}
+
+.mt-25 {
+    margin-top: 25px !important;
+}
+
+.mr-5 {
+    margin-right: 5px !important;
+}
+
+.footer-wrapper-full {
+    width: 100%;
+}
+
+.footer-wrapper-full footer,
+.footer-wrapper-full .footer-custom {
+    width: 100% !important;
+    max-width: 100% !important;
+}
+
+
+/* ==========================================================================
+   7. RESPONSIVE MEDIA QUERIES
+   ================================================================---------- */
+
+@media (max-width: 768px) {
+    .auth-wrapper {
+        padding: 20px 5%;
+    }
+    .auth-card {
+        padding: 35px 25px;
+    }
+    .auth-card-header {
+        flex-direction: column-reverse;
+        align-items: flex-start;
+        gap: 12px;
+    }
+    .auth-header-logo {
+        width: 65px;
+    }
+    .auth-card h1 {
+        font-size: 24px;
+    }
+}
+
+@media (max-width: 600px) {
+    .form-row {
+        flex-direction: column;
+        gap: 14px;
+    }
+}
