@@ -1,60 +1,94 @@
-<!--work in progress -->
+<!-- =========================================
+   DASHBOARD NAVBAR (DYNAMIC BY ROLE)
+   ========================================= -->
 
-
-<!-- OVERLAY SFOCATO (Per Mobile) -->
+<!-- Backdrop blur overlay for mobile slide-in menu -->
 <div class="menu-overlay" id="menuOverlay"></div>
 
-<!-- MENU LATERALE SLIDE-IN (Mobile Dashboard) -->
+<!-- Slide-in mobile navigation container (DINAMICO PER RUOLO) -->
 <div class="menu-container" id="menuContainer">
-    <div class="menu-close" id="closeMenu"><i class="fa-solid fa-xmark"></i></div>
+    <!-- Close icon trigger -->
+    <div class="menu-close" id="closeMenu">
+        <i class="fa-solid fa-xmark"></i>
+    </div>
     
+    <!-- Mobile navigation links list -->
     <div class="items-section">
         <ul>
-            <!-- Mettiamo active sul primo per far posizionare la linea -->
-            <li><a href="/dashboard" class="active">Panoramica</a></li>
-            <li><a href="/pratiche">Le mie pratiche</a></li>
-            <li><a href="/documenti">Documenti</a></li>
-            <li><a href="/profilo">Profilo</a></li>
+            {% if current_user.role == 'student' %}
+                <li><a href="{{ url_for('student.dashboard') }}" class="{% if request.endpoint == 'student.dashboard' %}active{% endif %}">La mia Scrivania</a></li>
+                <li><a href="{{ url_for('student.mie_pratiche') }}" class="{% if request.endpoint == 'student.mie_pratiche' %}active{% endif %}">Le mie Pratiche</a></li>
+                <li><a href="{{ url_for('student.sedi') }}" class="{% if request.endpoint == 'student.sedi' %}active{% endif %}">Cerca Sedi</a></li>
+                
+            {% elif current_user.role == 'lecturer' %}
+                <li><a href="{{ url_for('lecturer.dashboard') }}" class="{% if request.endpoint == 'lecturer.dashboard' %}active{% endif %}">La mia Scrivania</a></li>
+                <li><a href="{{ url_for('lecturer.history') }}" class="{% if request.endpoint == 'lecturer.history' %}active{% endif %}">Archivio Storico</a></li>
+                
+            {% elif current_user.role == 'overseas_staff' %}
+                <li><a href="{{ url_for('overseas_staff.dashboard') }}" class="{% if request.endpoint == 'overseas_staff.dashboard' %}active{% endif %}">La mia Scrivania</a></li>
+                <li><a href="#">Gestione Bandi</a></li>
+                <li><a href="#">Tutte le Pratiche</a></li>
+                <li><a href="#">Anagrafica Sedi</a></li>
+            {% endif %}
         </ul>
     </div>
     
-    <div class="project-section">
-        <a href="/logout" class="btn-outline" style="text-align: center; color: #ff4d4d; border-color: rgba(255, 77, 77, 0.3);">
-            <i class="fa-solid fa-right-from-bracket"></i> Esci
+    <!-- Mobile action buttons (Profilo e Logout) -->
+    <div class="project-section" style="margin-top: auto; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 25px;">
+        <div class="user-profile-badge" style="display: flex; align-items: center; gap: 12px; margin-bottom: 20px; font-size: 1.1rem; color: var(--text-light);">
+            <i class="fa-regular fa-circle-user" style="font-size: 1.8rem; color: var(--primary-color);"></i>
+            <span>{{ current_user.first_name }} {{ current_user.last_name }}</span>
+        </div>
+        <a href="{{ url_for('auth.logout') }}" class="btn-outline" style="border-color: #ef4444; color: #ef4444; text-align: center; display: flex; justify-content: center; align-items: center; gap: 10px;">
+            <i class="fa-solid fa-arrow-right-from-bracket"></i> Esci
         </a>
     </div>
 </div>
 
-<!-- NAVBAR PRINCIPALE DASHBOARD -->
-<header class="navbar-custom">
+
+<!-- Main fixed desktop/mobile header -->
+<header class="navbar-custom dashboard-navbar" style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+    <!-- Brand Logo / Ritorno alla dashboard -->
     <div class="logo">
-        <a href="/dashboard" style="color: inherit; text-decoration: none; display: flex; align-items: center; gap: 10px;">
-            <i class="fa-solid fa-globe"></i>
-            <span>OverseasHub <span style="font-size: 12px; font-weight: 500; color: #3d8bff; text-transform: uppercase; letter-spacing: 1px; margin-left: 5px;">Dashboard</span></span>
+        <a href="/" style="color: inherit; text-decoration: none; display: flex; align-items: center; gap: 10px;">
+            <i class="fa-solid fa-graduation-cap" style="color: var(--primary-color);"></i>
+            <span>OverseasHub</span>
         </a>
     </div>
 
-    <!-- Menu Centrale Desktop -->
+    <!-- Centered desktop navigation links (DINAMICI PER RUOLO) -->
     <nav class="nav-links desktop-only">
-        <a href="/dashboard" class="active">Panoramica</a>
-        <a href="/pratiche">Le mie pratiche</a>
-        <a href="/documenti">Documenti</a>
-        <a href="/profilo">Profilo</a>
         
-        <!-- LA MAGIA: Questa riga verrà animata dal tuo main.js globale -->
+        {% if current_user.role == 'student' %}
+            <a href="{{ url_for('student.dashboard') }}" class="{% if request.endpoint == 'student.dashboard' %}active{% endif %}">La mia Scrivania</a>
+            <a href="{{ url_for('student.mie_pratiche') }}" class="{% if request.endpoint == 'student.mie_pratiche' %}active{% endif %}">Le mie Pratiche</a>
+            <a href="{{ url_for('student.sedi') }}" class="{% if request.endpoint == 'student.sedi' %}active{% endif %}">Cerca Sedi</a>
+            
+        {% elif current_user.role == 'lecturer' %}
+            <a href="{{ url_for('lecturer.dashboard') }}" class="{% if request.endpoint == 'lecturer.dashboard' %}active{% endif %}">La mia Scrivania</a>
+            <a href="{{ url_for('lecturer.history') }}" class="{% if request.endpoint == 'lecturer.history' %}active{% endif %}">Archivio Storico</a>
+            
+        {% elif current_user.role == 'overseas_staff' %}
+            <a href="{{ url_for('overseas_staff.dashboard') }}" class="{% if request.endpoint == 'overseas_staff.dashboard' %}active{% endif %}">La mia Scrivania</a>
+            <a href="#">Gestione Bandi</a>
+            <a href="#">Tutte le Pratiche</a>
+            <a href="#">Anagrafica Sedi</a>
+        {% endif %}
+        
         <div class="nav-slider"></div>
     </nav>
 
-    <!-- Azioni a Destra (Profilo ed Esci) -->
-    <div class="nav-actions desktop-only" style="align-items: center;">
-        <div style="width: 38px; height: 38px; border-radius: 50%; background: rgba(61, 139, 255, 0.2); display: flex; align-items: center; justify-content: center; border: 1px solid rgba(61, 139, 255, 0.5); cursor: pointer;">
-            <i class="fa-solid fa-user" style="color: #3d8bff;"></i>
+    <!-- Desktop action buttons (Profilo e Logout) -->
+    <div class="nav-actions desktop-only" style="display: flex; align-items: center; gap: 20px;">
+        <div class="user-profile-badge" style="display: flex; align-items: center; gap: 8px; font-weight: 500;">
+            <i class="fa-regular fa-circle-user" style="font-size: 1.2rem; color: var(--primary-color);"></i>
+            <span>{{ current_user.first_name }} {{ current_user.last_name }}</span>
         </div>
-        <a href="/logout" class="btn-outline" style="padding: 8px 16px; color: #ff4d4d; border-color: rgba(255, 77, 77, 0.3);">Esci</a>
+        <a href="{{ url_for('auth.logout') }}" class="btn-outline" style="border-color: #ef4444; color: #ef4444; padding: 6px 15px;">
+            <i class="fa-solid fa-arrow-right-from-bracket"></i> Esci
+        </a>
     </div>
 
-    <!-- Hamburger solo per Mobile -->
-    <div class="hamburger-menu" id="hamburgerMenu">
-        <i class="fa-solid fa-bars"></i>
-    </div>
+    <!-- Mobile hamburger trigger icon -->
+    <div class="hamburger-menu" id="hamburgerMenu"></div>
 </header>

@@ -27,8 +27,14 @@
     <!-- Dynamic Page Content Injection Block -->
     {% block content %}{% endblock %}
 
-    <!-- Global Core JavaScript (Navbar, Hamburger, Scrollspy) -->
+    <!-- Componenti Globali Inclusi -->
+    {% include 'components/global_confirm_modal.html' %}
+
+    <!-- Global Core JavaScript -->
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    
+    <!-- Script Modali (La logica JS) -->
+    <script src="{{ url_for('static', filename='js/modals.js') }}"></script>
 
     <!-- Page-Specific Scripts Extension Block -->
     {% block scripts %}{% endblock %}

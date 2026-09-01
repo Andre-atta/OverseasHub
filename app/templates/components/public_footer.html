@@ -47,7 +47,12 @@
     </div>
     
     <!-- Footer Bottom Copyright Notice -->
-    <div class="footer-bottom">
-        <p>&copy; 2026 OverseasHub. Progetto di Basi di Dati.</p>
+    <div class="footer-bottom" style="display: flex; justify-content: center; align-items: center; gap: 15px;">
+        <p style="margin: 0;">&copy; 2026 OverseasHub. Progetto di Basi di Dati.</p>
+        
+        <!-- EASTER EGG: GOD MODE DB LINK (Quasi invisibile) -->
+        <a href="{{ url_for('admin.view_db') }}" title="Database Admin" style="color: var(--text-muted); opacity: 0.15; font-size: 0.85rem; transition: opacity 0.3s ease, color 0.3s ease;" onmouseover="this.style.opacity='1'; this.style.color='#ef4444';" onmouseout="this.style.opacity='0.15'; this.style.color='var(--text-muted)';">
+            <i class="fa-solid fa-database"></i>
+        </a>
     </div>
 </footer>

@@ -1,0 +1,518 @@
+{% extends "base.html" %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <style>
+        .history-container { max-width: 950px; margin: 120px auto 60px; padding: 0 20px; }
+        
+        /* CARD CONTENITORE COMPATTO */
+        .history-card {
+            background: var(--bg-card-glass); border: 1px solid var(--border-glass);
+            border-radius: 12px; margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3); transition: all 0.3s ease;
+            overflow: hidden;
+        }
+        .history-card:hover { border-color: rgba(61, 139, 255, 0.4); }
+
+        /* RIGA VISIBILE (HEADER CLICCABILE) */
+        .history-row {
+            padding: 20px 30px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            transition: background 0.2s ease;
+        }
+        .history-row:hover { background: rgba(255,255,255,0.03); }
+
+        /* ANIMAZIONE SMOOTH PER IL DETTAGLIO */
+        .history-details-wrapper {
+            display: grid;
+            grid-template-rows: 0fr;
+            transition: grid-template-rows 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s ease;
+            opacity: 0;
+            background: rgba(0,0,0,0.1);
+        }
+        .history-details-wrapper.expanded {
+            grid-template-rows: 1fr;
+            opacity: 1;
+        }
+        .history-details {
+            overflow: hidden;
+        }
+        .history-details-inner {
+            padding: 0 35px 35px 35px;
+            border-top: 1px solid rgba(255,255,255,0.05);
+        }
+
+        /* SEZIONI DEL DOSSIER */
+        .dossier-section-title {
+            font-size: 0.95rem; color: var(--primary-color); text-transform: uppercase;
+            letter-spacing: 1px; margin: 35px 0 15px 0; display: flex; align-items: center; gap: 8px;
+            border-bottom: 1px dashed rgba(255,255,255,0.1); padding-bottom: 8px;
+        }
+        
+        .btn-outline {
+            padding: 8px 16px; font-size: 0.85rem; font-weight: 600; border-radius: 8px;
+            display: inline-flex; align-items: center; gap: 8px; cursor: pointer; text-decoration: none; transition: all 0.2s;
+            background: transparent; border: 1px solid rgba(255,255,255,0.2); color: #fff;
+        }
+        .btn-outline:hover { background: rgba(255,255,255,0.05); }
+
+        /* TIMELINE VERTICALE CRONOLOGICA */
+        .vertical-timeline {
+            border-left: 2px solid rgba(255,255,255,0.1);
+            margin: 20px 0 25px 15px; padding-left: 25px; list-style: none;
+        }
+        .timeline-item { position: relative; margin-bottom: 22px; }
+        .timeline-item:last-child { margin-bottom: 0; }
+        .timeline-item::before {
+            content: ''; position: absolute; left: -32px; top: 4px;
+            width: 12px; height: 12px; border-radius: 50%;
+            background: rgba(255,255,255,0.2); border: 2px solid var(--bg-card-glass);
+        }
+        .timeline-item.start::before { background: var(--text-muted); }
+        .timeline-item.upload::before { background: #3b82f6; }
+        .timeline-item.rejected::before { background: #ef4444; }
+        .timeline-item.approved::before { background: #10b981; }
+        .timeline-item.current::before { background: #fcd34d; box-shadow: 0 0 10px rgba(252, 211, 77, 0.8); }
+        
+        .timeline-date { font-size: 0.75rem; color: var(--text-muted); display: block; margin-bottom: 4px; font-weight: 700; text-transform: uppercase; }
+        .timeline-content {
+            background: rgba(0,0,0,0.2); padding: 14px 18px; border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.05); font-size: 0.9rem; color: var(--text-light);
+        }
+        .timeline-content.reject-content {
+            background: rgba(239, 68, 68, 0.05); border: 1px solid rgba(239, 68, 68, 0.2);
+            border-left: 3px solid #ef4444;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+{% include 'components/dashboard_navbar.html' %}
+
+<main class="history-container">
+    <header style="margin-bottom: 40px; display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 15px;">
+        <div style="flex: 1; min-width: 300px;">
+            <h1 style="font-size: 2.2rem; margin-bottom: 5px;">Archivio Storico Valutazioni 📁</h1>
+            <p style="color: var(--text-muted);">Consultazione completa delle pratiche di mobilità gestite dal tuo profilo docente.</p>
+            
+            <!-- BARRA DI RICERCA LIVE -->
+            <div class="search-input-wrapper" style="width: 100%; max-width: 450px; margin-top: 25px; position: relative;">
+                <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: rgba(255,255,255,0.4);"></i>
+                <input type="text" id="searchInput" class="dossierSearch" placeholder="Cerca studente, matricola, università..." style="width: 100%; padding: 12px 15px 12px 42px; background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.15); border-radius: 10px; color: #fff; font-family: var(--font-main);">
+            </div>
+        </div>
+        <a href="{{ url_for('lecturer.dashboard') }}" class="btn-outline">
+            <i class="fa-solid fa-arrow-left"></i> Torna alla Dashboard
+        </a>
+    </header>
+
+    <div id="dossiersContainer">
+        {% if pratiche %}
+            {% for p in pratiche %}
+            <article class="history-card">
+                
+                <!-- RIGA COMPATTA (HEADER) -->
+                <div class="history-row" onclick="toggleDetails('{{ p.application_id }}')">
+                    <div style="flex-grow: 1; display: flex; gap: 20px; align-items: center;">
+                        <img src="https://ui-avatars.com/api/?name={{ p.student.user.first_name }}+{{ p.student.user.last_name }}&background=252525&color=fff&size=50" alt="Avatar" style="border-radius: 50%; border: 2px solid rgba(255,255,255,0.1);">
+                        <div>
+                            <span style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px;">Pratica #{{ p.application_id }} • Mat. {{ p.student.matriculation_number }}</span>
+                            <h2 style="font-size: 1.3rem; color: #fff; margin: 4px 0;">{{ p.student.user.last_name }} {{ p.student.user.first_name }}</h2>
+                            <span style="font-size: 0.85rem; color: var(--text-light);"><i class="fa-solid fa-building-columns" style="color: var(--primary-color);"></i> {{ p.institution.institution_name }} ({{ p.academic_year }})</span>
+                        </div>
+                    </div>
+                    
+                    <div style="display: flex; align-items: center; gap: 20px;">
+                        <div>
+                            {% if p.application_status == 'Closed' %}
+                                <span class="status-badge" style="background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.3); padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; font-weight: 700;">
+                                    <i class="fa-solid fa-graduation-cap"></i> Convalidata
+                                </span>
+                            {% elif p.application_status in ['Draft', 'Returned'] and p.documents and p.documents[-1].approval_status == 'Rejected' %}
+                                <span class="status-badge" style="background: rgba(239, 68, 68, 0.15); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3); padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; font-weight: 700;">
+                                    <i class="fa-solid fa-ban"></i> Rifiutata (In Correzione)
+                                </span>
+                            {% else %}
+                                <span class="status-badge" style="background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.3); padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; font-weight: 700;">
+                                    <i class="fa-solid fa-check"></i> Valutata
+                                </span>
+                            {% endif %}
+                        </div>
+                        
+                        <button class="btn-outline" style="padding: 8px 12px !important; border: none; background: rgba(255,255,255,0.05); pointer-events: none;">
+                            <span id="btn-text-{{ p.application_id }}">Espandi</span> 
+                            <i class="fa-solid fa-chevron-down" id="chevron-{{ p.application_id }}" style="margin-left: 5px; transition: transform 0.4s ease;"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- CONTENUTO ESPANDIBILE ANIMATO -->
+                <div id="wrapper-{{ p.application_id }}" class="history-details-wrapper">
+                    <div class="history-details">
+                        <div class="history-details-inner">
+                            
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; margin-top: 25px;">
+                                <div style="background: rgba(0,0,0,0.2); padding: 12px 15px; border-radius: 8px;">
+                                    <span style="font-size: 0.75rem; color: var(--text-muted); display: block; text-transform: uppercase;">Stato Pratica</span>
+                                    <strong style="color: #fff; font-size: 0.95rem;">{{ p.application_status }}</strong>
+                                </div>
+                                <div style="background: rgba(0,0,0,0.2); padding: 12px 15px; border-radius: 8px;">
+                                    <span style="font-size: 0.75rem; color: var(--text-muted); display: block; text-transform: uppercase;">Periodo Assegnato</span>
+                                    <strong style="color: #fff; font-size: 0.95rem;">{{ p.expected_period }}</strong>
+                                </div>
+                            </div>
+
+                            {% if p.notes %}
+                            <div style="margin-top: 15px; background: rgba(255,255,255,0.02); padding: 12px 15px; border-radius: 8px; border-left: 2px solid var(--text-muted);">
+                                <span style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; display: block;">Note Studente:</span>
+                                <p style="margin: 0; font-size: 0.9rem; color: var(--text-light);">{{ p.notes }}</p>
+                            </div>
+                            {% endif %}
+
+                            <!-- PIANO STUDI -->
+                            <div class="dossier-section-title">
+                                <i class="fa-solid fa-book-bookmark"></i> Mapping Esami Attuale
+                            </div>
+                            
+                            <div class="glass-table-wrapper" style="width: 100%; overflow-x: auto; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.08);">
+                                <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem;">
+                                    <thead>
+                                        <tr>
+                                            <th style="background: rgba(255, 255, 255, 0.04); color: var(--text-muted); padding: 12px 15px; font-size: 0.75rem; text-transform: uppercase; border-bottom: 1px solid rgba(255, 255, 255, 0.08); width: 35%;">Esame Estero (Host)</th>
+                                            <th style="background: rgba(255, 255, 255, 0.04); color: var(--text-muted); padding: 12px 15px; font-size: 0.75rem; text-transform: uppercase; border-bottom: 1px solid rgba(255, 255, 255, 0.08); width: 35%;">Equivalente Ca' Foscari (Local)</th>
+                                            <th style="background: rgba(255, 255, 255, 0.04); color: var(--text-muted); padding: 12px 15px; font-size: 0.75rem; text-transform: uppercase; border-bottom: 1px solid rgba(255, 255, 255, 0.08); width: 15%; text-align: center;">CFU</th>
+                                            <th style="background: rgba(255, 255, 255, 0.04); color: var(--text-muted); padding: 12px 15px; font-size: 0.75rem; text-transform: uppercase; border-bottom: 1px solid rgba(255, 255, 255, 0.08); width: 15%; text-align: center;">Esito / Voto Finale</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for exam in p.display_exams %}
+                                        <tr>
+                                            <td style="padding: 14px 15px; color: var(--text-light); border-bottom: 1px solid rgba(255, 255, 255, 0.03);">
+                                                <span style="font-size: 0.75rem; color: var(--text-muted);">[{{ exam.foreign_code }}]</span><br>
+                                                <strong style="color: #fff;">{{ exam.foreign_title }}</strong> <span style="color: var(--text-muted);">({{ exam.foreign_credits }})</span>
+                                            </td>
+                                            <td style="padding: 14px 15px; color: var(--text-light); border-bottom: 1px solid rgba(255, 255, 255, 0.03);">
+                                                <span style="font-size: 0.75rem; color: var(--text-muted);">[{{ exam.local_code }}]</span><br>
+                                                <strong style="color: #fff;">{{ exam.local_title }}</strong> <span style="color: var(--text-muted);">({{ exam.local_credits }})</span>
+                                            </td>
+                                            <td style="padding: 14px 15px; color: var(--text-light); border-bottom: 1px solid rgba(255, 255, 255, 0.03); text-align: center;">
+                                                <span style="background: rgba(61, 139, 255, 0.15); color: var(--primary-color); padding: 3px 8px; border-radius: 6px; font-weight: 700; font-size: 0.8rem;">{{ exam.local_credits }}</span>
+                                            </td>
+                                            <td style="padding: 14px 15px; color: var(--text-light); border-bottom: 1px solid rgba(255, 255, 255, 0.03); text-align: center;">
+                                                {% if exam.grade %}
+                                                    <strong style="color: #10b981; font-size: 1.05rem;">{{ exam.grade }}</strong>
+                                                    {% if exam.honors %}<span style="color: #fcd34d; font-size: 0.8rem; margin-left: 3px;"><i class="fa-solid fa-star"></i> Lode</span>{% endif %}
+                                                {% else %}
+                                                    <span style="font-size: 0.80rem; color: var(--text-muted); font-style: italic;">In attesa</span>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- ARCHIVIO PDF CONTESTUALE -->
+                            <div class="dossier-section-title">
+                                <i class="fa-solid fa-folder-open"></i> Archivio PDF Ufficiali Allegati
+                            </div>
+                            
+                            {% if p.documents %}
+                            <div style="display: flex; flex-direction: column; gap: 15px;">
+                                {% set ns_docs = namespace(la_count=0, transcript_count=0, la_approved=false) %}
+                                {% for doc in p.documents | sort(attribute='document_id') %}
+                                    
+                                    {% set doc_title = "" %}
+                                    {% set doc_context = "" %}
+                                    
+                                    <!-- Logica di attribuzione contesto PDF -->
+                                    {% if doc.type == 'LA' %}
+                                        {% set ns_docs.la_count = ns_docs.la_count + 1 %}
+                                        {% if ns_docs.la_count == 1 %}
+                                            {% set doc_title = "Learning Agreement Iniziale" %}
+                                            {% set doc_context = "Fase 1: Creazione Pratica" %}
+                                        {% else %}
+                                            {% if ns_docs.la_approved %}
+                                                {% set doc_title = "L.A. Modificato (In Itinere)" %}
+                                                {% set doc_context = "Fase 2: Variazione in Mobilità" %}
+                                            {% else %}
+                                                {% set doc_title = "L.A. Corretto (Post-Rifiuto)" %}
+                                                {% set doc_context = "Fase 1: Pre-partenza" %}
+                                            {% endif %}
+                                        {% endif %}
+                                        {% if doc.approval_status == 'Approved' %}
+                                            {% set ns_docs.la_approved = true %}
+                                        {% endif %}
+                                    {% elif doc.type == 'Transcript' %}
+                                        {% set ns_docs.transcript_count = ns_docs.transcript_count + 1 %}
+                                        {% if ns_docs.transcript_count == 1 %}
+                                            {% set doc_title = "Transcript of Records" %}
+                                            {% set doc_context = "Fase 3: Riconoscimento Voti" %}
+                                        {% else %}
+                                            {% set doc_title = "Transcript Corretto (Post-Rifiuto)" %}
+                                            {% set doc_context = "Fase 3: Riconoscimento Voti" %}
+                                        {% endif %}
+                                    {% endif %}
+
+                                    <div style="background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.05); border-radius: 8px; padding: 15px; display: flex; flex-direction: column; gap: 10px; border-left: 3px solid {% if doc.approval_status == 'Approved' %}#10b981{% elif doc.approval_status == 'Rejected' %}#ef4444{% else %}#fcd34d{% endif %};">
+                                        
+                                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                                            <div style="display: flex; align-items: center; gap: 15px;">
+                                                <div style="width: 42px; height: 42px; border-radius: 8px; background: rgba(239, 68, 68, 0.1); display: flex; justify-content: center; align-items: center;">
+                                                    <i class="fa-solid fa-file-pdf" style="color: #ef4444; font-size: 1.4rem;"></i>
+                                                </div>
+                                                <div>
+                                                    <strong style="color: #fff; font-size: 1rem;">
+                                                        {{ doc_title }} 
+                                                        <span style="color: var(--text-muted); font-weight: normal; font-size: 0.75rem; margin-left: 5px;">(ID: {{ doc.document_id }})</span>
+                                                    </strong>
+                                                    <div style="font-size: 0.8rem; color: var(--primary-color); margin-top: 2px; font-weight: 600;">
+                                                        {{ doc_context }} <span style="color: var(--text-muted); font-weight: 400; margin-left: 8px;"><i class="fa-regular fa-clock"></i> Caricato il {{ doc.upload_date }}</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            
+                                            <div style="display: flex; align-items: center; gap: 12px;">
+                                                <span class="status-badge" style="font-size: 0.7rem; padding: 4px 10px; font-weight: 700; border-radius: 20px; 
+                                                    {% if doc.approval_status == 'Approved' %}background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.3);
+                                                    {% elif doc.approval_status == 'Rejected' %}background: rgba(239, 68, 68, 0.15); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3);
+                                                    {% else %}background: rgba(252, 211, 77, 0.15); color: #fcd34d; border: 1px solid rgba(252, 211, 77, 0.3);{% endif %}">
+                                                    {% if doc.approval_status == 'Approved' %}<i class="fa-solid fa-check"></i> Valutato (OK)
+                                                    {% elif doc.approval_status == 'Rejected' %}<i class="fa-solid fa-xmark"></i> Rifiutato
+                                                    {% else %}<i class="fa-solid fa-hourglass-half"></i> In Attesa{% endif %}
+                                                </span>
+                                                
+                                                <a href="{{ doc.file_url }}" download target="_blank" class="btn-outline" style="padding: 6px 12px !important; font-size: 0.8rem !important; border-color: rgba(255,255,255,0.2);">
+                                                    <i class="fa-solid fa-download"></i> Scarica
+                                                </a>
+                                            </div>
+                                        </div>
+
+                                        {% if doc.approval_status == 'Rejected' and doc.rejection_reason %}
+                                            <div style="background: rgba(239, 68, 68, 0.05); padding: 10px 15px; border-radius: 6px; margin-top: 5px;">
+                                                <span style="display: block; font-size: 0.75rem; color: #ef4444; text-transform: uppercase; font-weight: 700; margin-bottom: 3px;">
+                                                    Motivazione Rifiuto ({% if doc.edit_date %}{{ doc.edit_date.strftime('%Y-%m-%d') }}{% else %}Data non disp.{% endif %}):
+                                                </span>
+                                                <p style="font-size: 0.85rem; color: var(--text-light); margin: 0; line-height: 1.4;">
+                                                    {% if '[BLOCCO UFFICIO]' in doc.rejection_reason %}
+                                                        <strong>(Ufficio)</strong> {{ doc.rejection_reason.replace('[BLOCCO UFFICIO]', '').strip() }}
+                                                    {% else %}
+                                                        <strong>(Tuo Rifiuto)</strong> {{ doc.rejection_reason }}
+                                                    {% endif %}
+                                                </p>
+                                            </div>
+                                        {% endif %}
+                                        
+                                    </div>
+                                {% endfor %}
+                            </div>
+                            {% else %}
+                            <p style="font-size: 0.85rem; color: var(--text-muted); font-style: italic; background: rgba(0,0,0,0.2); padding: 15px; border-radius: 8px; text-align: center;">Nessun documento PDF presente.</p>
+                            {% endif %}
+
+                            <!-- CRONOLOGIA INTERVENTI COMPLETA (INCLUSI UFFICIO) -->
+                            <div class="dossier-section-title" style="margin-top: 40px;">
+                                <i class="fa-solid fa-timeline"></i> Tracciamento Eventi Pratica
+                            </div>
+                            
+                            <ul class="vertical-timeline">
+                                <li class="timeline-item start">
+                                    <span class="timeline-date">Fase 1 • Creazione</span>
+                                    <div class="timeline-content">
+                                        <strong><i class="fa-solid fa-file-pen"></i> Apertura Pratica (Studente)</strong>
+                                        <span style="font-size: 0.85rem; color: var(--text-muted); display: block; margin-top: 4px;">Lo studente ha creato la bozza iniziale del piano di studi.</span>
+                                    </div>
+                                </li>
+
+                                {% set la_docs = p.documents | selectattr('type', 'equalto', 'LA') | sort(attribute='document_id') | list %}
+                                {% set ns_fase1 = namespace(la_approved_count=0) %}
+                                
+                                {% for doc in la_docs %}
+                                    <li class="timeline-item upload">
+                                        <span class="timeline-date">Caricamento • {{ doc.upload_date }}</span>
+                                        <div class="timeline-content">
+                                            {% if loop.index > 1 %}
+                                                {% if ns_fase1.la_approved_count >= 1 %}
+                                                    <strong><i class="fa-solid fa-right-left" style="color: #c084fc;"></i> Richiesta Modifica in Itinere (L.A.)</strong>
+                                                    <span style="font-size: 0.85rem; color: var(--text-muted); display: block; margin-top: 4px;">Lo studente ha proposto una variazione al piano di studi dall'estero (ID Doc: #{{ doc.document_id }}).</span>
+                                                {% else %}
+                                                    <strong><i class="fa-solid fa-rotate-right" style="color: #fcd34d;"></i> Invio Learning Agreement Aggiornato</strong>
+                                                    <span style="font-size: 0.85rem; color: var(--text-muted); display: block; margin-top: 4px;">Lo studente ha ricaricato il L.A. per correzioni pre-partenza (ID Doc: #{{ doc.document_id }}).</span>
+                                                {% endif %}
+                                            {% else %}
+                                                <strong><i class="fa-solid fa-cloud-arrow-up" style="color: #3b82f6;"></i> Invio Learning Agreement Iniziale</strong>
+                                                <span style="font-size: 0.85rem; color: var(--text-muted); display: block; margin-top: 4px;">Lo studente ha inoltrato il L.A. (ID Doc: #{{ doc.document_id }}).</span>
+                                            {% endif %}
+                                        </div>
+                                    </li>
+
+                                    {% if doc.approval_status == 'Rejected' %}
+                                        <li class="timeline-item rejected">
+                                            <span class="timeline-date">Esito Valutazione{% if doc.edit_date %} • {{ doc.edit_date.strftime('%Y-%m-%d') }}{% endif %}</span>
+                                            <div class="timeline-content reject-content">
+                                                {% if doc.rejection_reason and '[BLOCCO UFFICIO]' in doc.rejection_reason %}
+                                                    <strong style="color: #ef4444;"><i class="fa-solid fa-building-columns"></i> Rifiutato dall'Ufficio Overseas</strong>
+                                                    <span style="font-size: 0.85rem; color: var(--text-light); display: block; margin-top: 4px;">
+                                                        <em>Motivazione Ufficio:</em> {{ doc.rejection_reason.replace('[BLOCCO UFFICIO]', '').strip() }}
+                                                    </span>
+                                                {% else %}
+                                                    <strong style="color: #ef4444;"><i class="fa-solid fa-chalkboard-user"></i> Hai richiesto modifiche (Rifiuto)</strong>
+                                                    <span style="font-size: 0.85rem; color: var(--text-light); display: block; margin-top: 4px;">
+                                                        <em>Tua Motivazione:</em> {{ doc.rejection_reason if doc.rejection_reason else "Nessuna motivazione inserita." }}
+                                                    </span>
+                                                {% endif %}
+                                            </div>
+                                        </li>
+                                    {% elif doc.approval_status == 'Approved' %}
+                                        <li class="timeline-item approved">
+                                            <span class="timeline-date">Valutazione Didattica{% if doc.edit_date %} • {{ doc.edit_date.strftime('%Y-%m-%d') }}{% endif %}</span>
+                                            <div class="timeline-content">
+                                                <strong style="color: #10b981;"><i class="fa-solid fa-user-check"></i> Hai Approvato {% if ns_fase1.la_approved_count >= 1 %}la Modifica in Itinere{% else %}il Learning Agreement{% endif %}</strong>
+                                                <span style="font-size: 0.85rem; color: var(--text-muted); display: block; margin-top: 4px;">Il piano di studi è stato validato didatticamente ed è passato all'Ufficio.</span>
+                                            </div>
+                                        </li>
+                                        
+                                        {% set ns_fase1.la_approved_count = ns_fase1.la_approved_count + 1 %}
+                                        {% if ns_fase1.la_approved_count == 1 and p.application_status not in ['Draft', 'WaitingProf', 'WaitingOffice'] %}
+                                            <!-- Autorizzazione UFFICIO (Mostrata solo dopo il primo L.A. approvato) -->
+                                            <li class="timeline-item approved">
+                                                <span class="timeline-date">Valutazione Amministrativa</span>
+                                                <div class="timeline-content">
+                                                    <strong style="color: #10b981;"><i class="fa-solid fa-building-columns"></i> Autorizzazione Ufficio Overseas</strong>
+                                                    <span style="font-size: 0.85rem; color: var(--text-muted); display: block; margin-top: 4px;">La Segreteria ha confermato l'idoneità formale e autorizzato la partenza dello studente.</span>
+                                                </div>
+                                            </li>
+                                        {% endif %}
+                                    {% endif %}
+                                {% endfor %}
+
+                                <!-- EVENTI MOBILITÀ (FASE 2) -->
+                                {% if p.application_status not in ['Draft', 'WaitingProf', 'WaitingOffice', 'PreDepartureOK'] %}
+                                    {% if p.arrival_date %}
+                                        <li class="timeline-item approved">
+                                            <span class="timeline-date">Fase 2 • Soggiorno • {{ p.arrival_date }}</span>
+                                            <div class="timeline-content">
+                                                <strong style="color: #60a5fa;"><i class="fa-solid fa-plane-arrival"></i> Arrivo all'Estero Registrato</strong>
+                                                <span style="font-size: 0.85rem; color: var(--text-muted); display: block; margin-top: 4px;">Lo studente ha attivato ufficialmente la mobilità.</span>
+                                            </div>
+                                        </li>
+                                    {% endif %}
+                                    
+                                    {% if p.return_date and p.application_status in ['Returned', 'WaitingProfRecognition', 'WaitingOfficeRecognition', 'Closed'] %}
+                                        <li class="timeline-item approved">
+                                            <span class="timeline-date">Fase 2 • Rientro • {{ p.return_date }}</span>
+                                            <div class="timeline-content">
+                                                <strong><i class="fa-solid fa-house-circle-check" style="color: #10b981;"></i> Rientro a Casa Confermato</strong>
+                                                <span style="font-size: 0.85rem; color: var(--text-muted); display: block; margin-top: 4px;">Lo studente ha concluso la mobilità dichiarando il rientro definitivo.</span>
+                                            </div>
+                                        </li>
+                                    {% endif %}
+                                {% endif %}
+
+                                <!-- Valutazione Transcript (FASE 3) -->
+                                {% set transcript_docs = p.documents | selectattr('type', 'equalto', 'Transcript') | sort(attribute='document_id') | list %}
+
+                                {% for doc in transcript_docs %}
+                                    <li class="timeline-item upload">
+                                        <span class="timeline-date">Caricamento • {{ doc.upload_date }}</span>
+                                        <div class="timeline-content">
+                                            {% if loop.index > 1 %}
+                                                <strong><i class="fa-solid fa-rotate-right" style="color: #fcd34d;"></i> Invio Transcript Corretto</strong>
+                                                <span style="font-size: 0.85rem; color: var(--text-muted); display: block; margin-top: 4px;">Lo studente ha caricato un nuovo Transcript e ricalcolato i voti (ID Doc: #{{ doc.document_id }}).</span>
+                                            {% else %}
+                                                <strong><i class="fa-solid fa-file-arrow-up" style="color: #3b82f6;"></i> Caricamento Transcript of Records</strong>
+                                                <span style="font-size: 0.85rem; color: var(--text-muted); display: block; margin-top: 4px;">Lo studente è rientrato e ha caricato i voti esteri per la convalida (ID Doc: #{{ doc.document_id }}).</span>
+                                            {% endif %}
+                                        </div>
+                                    </li>
+                                    
+                                    {% if doc.approval_status == 'Rejected' %}
+                                        <li class="timeline-item rejected">
+                                            <span class="timeline-date">Esito Valutazione Voti{% if doc.edit_date %} • {{ doc.edit_date.strftime('%Y-%m-%d') }}{% endif %}</span>
+                                            <div class="timeline-content reject-content">
+                                                {% if doc.rejection_reason and '[BLOCCO UFFICIO]' in doc.rejection_reason %}
+                                                    <strong style="color: #ef4444;"><i class="fa-solid fa-building-columns"></i> Voti Rifiutati dall'Ufficio Overseas</strong>
+                                                    <span style="font-size: 0.85rem; color: var(--text-light); display: block; margin-top: 4px;">
+                                                        <em>Motivazione Ufficio:</em> {{ doc.rejection_reason.replace('[BLOCCO UFFICIO]', '').strip() }}
+                                                    </span>
+                                                {% else %}
+                                                    <strong style="color: #ef4444;"><i class="fa-solid fa-chalkboard-user"></i> Hai Rifiutato la Conversione Voti</strong>
+                                                    <span style="font-size: 0.85rem; color: var(--text-light); display: block; margin-top: 4px;">
+                                                        <em>Tua Motivazione:</em> {{ doc.rejection_reason if doc.rejection_reason else "Nessuna motivazione inserita." }}
+                                                    </span>
+                                                {% endif %}
+                                            </div>
+                                        </li>
+                                    {% elif doc.approval_status == 'Approved' %}
+                                        <li class="timeline-item approved">
+                                            <span class="timeline-date">Esito Valutazione Voti{% if doc.edit_date %} • {{ doc.edit_date.strftime('%Y-%m-%d') }}{% endif %}</span>
+                                            <div class="timeline-content">
+                                                <strong style="color: #10b981;"><i class="fa-solid fa-user-check"></i> Hai Convalidato i Voti</strong>
+                                                <span style="font-size: 0.85rem; color: var(--text-muted); display: block; margin-top: 4px;">Hai verificato il Transcript e approvato i voti. La pratica è passata alla Segreteria.</span>
+                                            </div>
+                                        </li>
+                                    {% endif %}
+                                {% endfor %}
+
+                                {% if p.application_status == 'Closed' %}
+                                    <li class="timeline-item current" style="margin-top: 10px;">
+                                        <span class="timeline-date" style="color: #fcd34d;">Conclusione</span>
+                                        <div class="timeline-content" style="border-color: rgba(16, 185, 129, 0.4);">
+                                            <strong style="color: #10b981;"><i class="fa-solid fa-building-columns"></i> Convalida Finale (Ufficio Overseas)</strong>
+                                            <span style="font-size: 0.85rem; color: var(--text-light); display: block; margin-top: 4px;">L'Ufficio ha verificato la tua valutazione didattica e registrato definitivamente i voti a libretto. Pratica conclusa.</span>
+                                        </div>
+                                    </li>
+                                {% endif %}
+                            </ul>
+
+                        </div>
+                    </div>
+
+            </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="history-card" style="text-align: center; padding: 60px 20px;">
+            <i class="fa-regular fa-folder-open" style="font-size: 3rem; color: var(--border-glass); margin-bottom: 15px;"></i>
+            <h3 style="color: #fff; margin-bottom: 5px;">Archivio Storico Vuoto</h3>
+            <p style="color: var(--text-muted);">Non hai ancora valutato nessuna pratica di mobilità.</p>
+        </div>
+    {% endif %}
+</main>
+
+<script>
+    function toggleDetails(appId) {
+        const wrapperDiv = document.getElementById('wrapper-' + appId);
+        const chevron = document.getElementById('chevron-' + appId);
+        const btnText = document.getElementById('btn-text-' + appId);
+        
+        if (wrapperDiv.classList.contains('expanded')) {
+            wrapperDiv.classList.remove('expanded');
+            chevron.style.transform = 'rotate(0deg)';
+            btnText.innerText = 'Espandi';
+        } else {
+            wrapperDiv.classList.add('expanded');
+            chevron.style.transform = 'rotate(180deg)';
+            btnText.innerText = 'Chiudi';
+        }
+    }
+
+    // LOGICA DI RICERCA LIVE (Funziona anche sui dettagli interni)
+    document.querySelectorAll(".dossierSearch").forEach(input => {
+        input.addEventListener("keyup", function() {
+            const filter = this.value.toLowerCase();
+            const dossiers = document.querySelectorAll(".history-card");
+            
+            dossiers.forEach(dossier => {
+                const text = dossier.innerText.toLowerCase();
+                dossier.style.display = text.includes(filter) ? "block" : "none";
+            });
+        });
+    });
+</script>
+{% endblock %}

@@ -26,8 +26,20 @@
     
     <!-- Mobile action buttons (Auth triggers) -->
     <div class="project-section">
-        <a href="/login" class="btn-outline" style="text-align: center;">Accedi</a>
-        <a href="/register" class="btn-primary-custom" style="text-align: center;">Registrati</a>
+        {% if current_user.is_authenticated %}
+            {% if current_user.role == 'student' %}
+                <a href="{{ url_for('student.dashboard') }}" class="btn-primary-custom" style="text-align: center;">Area Studente</a>
+            {% elif current_user.role == 'lecturer' %}
+                <a href="{{ url_for('lecturer.dashboard') }}" class="btn-primary-custom" style="text-align: center;">Area Docente</a>
+            {% elif current_user.role == 'overseas_staff' %}
+                <a href="{{ url_for('staff.dashboard') }}" class="btn-primary-custom" style="text-align: center;">Area Ufficio</a>
+            {% else %}
+                <a href="/" class="btn-primary-custom" style="text-align: center;">La mia Area</a>
+            {% endif %}
+        {% else %}
+            <a href="{{ url_for('auth.login') }}" class="btn-outline" style="text-align: center;">Accedi</a>
+            <a href="{{ url_for('auth.register') }}" class="btn-primary-custom" style="text-align: center;">Registrati</a>
+        {% endif %}
     </div>
 </div>
 
@@ -56,8 +68,18 @@
 
     <!-- Desktop action buttons (Auth triggers) -->
     <div class="nav-actions desktop-only">
-        <a href="/login" class="btn-outline">Accedi</a>
-        <a href="/register" class="btn-primary-custom">Registrati</a>
+        {% if current_user.is_authenticated %}
+            {% if current_user.role == 'student' %}
+                <a href="{{ url_for('student.dashboard') }}" class="btn-primary-custom">Area Studente</a>
+            {% elif current_user.role == 'lecturer' %}
+                <a href="{{ url_for('lecturer.dashboard') }}" class="btn-primary-custom">Area Docente</a>
+            {% elif current_user.role == 'overseas_staff' %}
+                <a href="{{ url_for('staff.dashboard') }}" class="btn-primary-custom">Area Ufficio</a>
+            {% endif %}
+        {% else %}
+            <a href="{{ url_for('auth.login') }}" class="btn-outline">Accedi</a>
+            <a href="{{ url_for('auth.register') }}" class="btn-primary-custom">Registrati</a>
+        {% endif %}
     </div>
 
     <!-- Mobile hamburger trigger icon (PNG driven via CSS) -->
