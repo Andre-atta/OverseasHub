@@ -28,7 +28,8 @@ def upsert_user(email, **kwargs):
 
 def upsert_profile(model_class, user_id, **kwargs):
     """Inserts or updates a user role profile (Student, Lecturer, Staff)."""
-    profile = model_class.query.get(user_id)
+    # Fixato il warning di SQLAlchemy 2.0 (da query.get a db.session.get)
+    profile = db.session.get(model_class, user_id)
     if profile:
         for key, value in kwargs.items():
             setattr(profile, key, value)
@@ -82,27 +83,40 @@ def populate_database():
             upsert_profile(Student, s3.user_id, matriculation_number="893333", study_course="Intelligenza Artificiale")
 
             # -----------------------------------------------------------------
-            # 2. UPSERT HOST INSTITUTIONS
+            # 2. UPSERT HOST INSTITUTIONS (16 UNIVERSITIES)
             # -----------------------------------------------------------------
-            print("[INFO] Upserting host institutions...")
-            inst_tokyo = upsert_institution("Waseda University", country="Giappone", city="Tokyo", is_active=True)
-            inst_melbourne = upsert_institution("University of Melbourne", country="Australia", city="Melbourne", is_active=True)
-            inst_boston = upsert_institution("MIT", country="Stati Uniti", city="Boston", is_active=True)
+            print("[INFO] Upserting host institutions with logos and coordinates...")
+            
+            inst_mit = upsert_institution("Massachusetts Institute of Technology (MIT)", country="United States", city="Cambridge", latitude=42.3601, longitude=-71.0942, website="https://web.mit.edu/", university_logo="/static/images/logo/1.png", is_active=True)
+            inst_imperial = upsert_institution("Imperial College London", country="United Kingdom", city="London", latitude=51.4988, longitude=-0.1749, website="https://www.imperial.ac.uk/", university_logo="/static/images/logo/2.png", is_active=True)
+            inst_stanford = upsert_institution("Stanford University", country="United States", city="Stanford", latitude=37.4275, longitude=-122.1697, website="https://www.stanford.edu/", university_logo="/static/images/logo/3.png", is_active=True)
+            inst_eth = upsert_institution("ETH Zurich", country="Switzerland", city="Zürich", latitude=47.3763, longitude=8.5481, website="https://ethz.ch/de.html", university_logo="/static/images/logo/4.png", is_active=True)
+            inst_hku = upsert_institution("The University of Hong Kong", country="Hong Kong SAR", city="Hong Kong", latitude=22.2830, longitude=114.1371, website="https://www.hku.hk/en", university_logo="/static/images/logo/5.png", is_active=True)
+            inst_sydney = upsert_institution("The University of Sydney", country="Australia", city="Sydney", latitude=-33.8886, longitude=151.1873, website="https://www.sydney.edu.au/", university_logo="/static/images/logo/6.png", is_active=True)
+            inst_mcgill = upsert_institution("McGill University", country="Canada", city="Montreal", latitude=45.5048, longitude=-73.5772, website="https://www.mcgill.ca/", university_logo="/static/images/logo/7.png", is_active=True)
+            inst_ipparis = upsert_institution("Institut Polytechnique de Paris", country="France", city="Paris (Palaiseau)", latitude=48.7131, longitude=2.2100, website="https://www.ip-paris.fr/", university_logo="/static/images/logo/8.png", is_active=True)
+            inst_ucla = upsert_institution("University of California, Los Angeles (UCLA)", country="United States", city="Los Angeles", latitude=34.0689, longitude=-118.4452, website="https://www.ucla.edu/", university_logo="/static/images/logo/9.png", is_active=True)
+            inst_korea = upsert_institution("Korea University", country="South Korea", city="Seoul", latitude=37.5894, longitude=127.0324, website="https://www.korea.ac.kr/sites/ko/index.do", university_logo="/static/images/logo/10.png", is_active=True)
+            inst_nyu = upsert_institution("New York University (NYU)", country="United States", city="New York City", latitude=40.7295, longitude=-73.9965, website="https://www.nyu.edu/", university_logo="/static/images/logo/11.png", is_active=True)
+            inst_kfupm = upsert_institution("KFUPM", country="Saudi Arabia", city="Dhahran", latitude=26.3128, longitude=50.1444, website="https://www.kfupm.edu.sa/", university_logo="/static/images/logo/12.png", is_active=True)
+            inst_kyoto = upsert_institution("Kyoto University", country="Japan", city="Kyoto", latitude=35.0262, longitude=135.7808, website="https://www.kyoto-u.ac.jp/en", university_logo="/static/images/logo/13.png", is_active=True)
+            inst_uba = upsert_institution("Universidad de Buenos Aires (UBA)", country="Argentina", city="Ciudad Autónoma de Bs. A.", latitude=-34.5997, longitude=-58.3731, website="https://www.uba.ar/", university_logo="/static/images/logo/14.png", is_active=True)
+            inst_bu = upsert_institution("Boston University", country="United States", city="Boston", latitude=42.3505, longitude=-71.1054, website="https://www.bu.edu/", university_logo="/static/images/logo/15.png", is_active=True)
+            inst_iitb = upsert_institution("Indian Institute of Technology Bombay (IITB)", country="India", city="Mumbai", latitude=19.1334, longitude=72.9133, website="https://www.iitb.ac.in/", university_logo="/static/images/logo/16.png", is_active=True)
 
             # -----------------------------------------------------------------
-            # 3. REBUILD TEST APPLICATIONS
+            # 3. REBUILD TEST APPLICATIONS (USING CORRECT ENUM STATUSES)
             # -----------------------------------------------------------------
             print("[INFO] Rebuilding mobility applications for test users...")
             
-            # Remove existing applications for these specific test users to prevent duplication
             test_student_ids = [s1.user_id, s2.user_id, s3.user_id]
             apps_to_delete = MobilityApplication.query.filter(MobilityApplication.student_id.in_(test_student_ids)).all()
             for app_record in apps_to_delete:
                 db.session.delete(app_record)
             db.session.flush()
 
-            # Insert fresh applications
-            app1 = MobilityApplication(student_id=s1.user_id, lecturer_id=user_lecturer.user_id, institution_id=inst_tokyo.institution_id, academic_year="2026/2027", expected_period="FirstSemester", application_status="WaitingLA")
+            # Status corretti: "WaitingProf" (invece di WaitingLA), "InMobility" (invece di InProgress), "Draft" (invece di Created)
+            app1 = MobilityApplication(student_id=s1.user_id, lecturer_id=user_lecturer.user_id, institution_id=inst_mit.institution_id, academic_year="2026/2027", expected_period="FirstSemester", application_status="WaitingProf")
             db.session.add(app1)
             db.session.flush()
             
@@ -112,7 +126,7 @@ def populate_database():
             ])
             db.session.add(Document(application_id=app1.application_id, type="LA", file_url="/static/uploads/la_fake1.pdf", approval_status="Pending"))
 
-            app2 = MobilityApplication(student_id=s2.user_id, lecturer_id=user_lecturer.user_id, institution_id=inst_boston.institution_id, academic_year="2026/2027", expected_period="FullYear", application_status="WaitingLA")
+            app2 = MobilityApplication(student_id=s2.user_id, lecturer_id=user_lecturer.user_id, institution_id=inst_eth.institution_id, academic_year="2026/2027", expected_period="FullYear", application_status="WaitingProf")
             db.session.add(app2)
             db.session.flush()
             
@@ -121,7 +135,7 @@ def populate_database():
             ])
             db.session.add(Document(application_id=app2.application_id, type="LA", file_url="/static/uploads/la_fake2.pdf", approval_status="Pending"))
 
-            app3 = MobilityApplication(student_id=s3.user_id, lecturer_id=user_lecturer.user_id, institution_id=inst_melbourne.institution_id, academic_year="2025/2026", expected_period="SecondSemester", application_status="InProgress")
+            app3 = MobilityApplication(student_id=s3.user_id, lecturer_id=user_lecturer.user_id, institution_id=inst_sydney.institution_id, academic_year="2025/2026", expected_period="SecondSemester", application_status="InMobility")
             db.session.add(app3)
             db.session.flush()
             
@@ -130,7 +144,7 @@ def populate_database():
             ])
             db.session.add(Document(application_id=app3.application_id, type="LA", file_url="/static/uploads/la_fake3.pdf", approval_status="Approved"))
 
-            app4 = MobilityApplication(student_id=s1.user_id, lecturer_id=user_lecturer.user_id, institution_id=inst_melbourne.institution_id, academic_year="2027/2028", expected_period="FirstSemester", application_status="Created")
+            app4 = MobilityApplication(student_id=s1.user_id, lecturer_id=user_lecturer.user_id, institution_id=inst_kyoto.institution_id, academic_year="2027/2028", expected_period="FirstSemester", application_status="Draft")
             db.session.add(app4)
 
             # -----------------------------------------------------------------

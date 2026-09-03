@@ -1,0 +1,68 @@
+<!-- =========================================
+   DASHBOARD FOOTER (DYNAMIC BY ROLE)
+   ========================================= -->
+
+<footer class="footer-custom" style="margin-top: 60px; padding: 40px 6% 20px;">
+    <div class="footer-container" style="margin-bottom: 25px;">
+        
+        <!-- Brand & Institutional Logos Section -->
+        <div class="footer-brand" style="max-width: 300px;">
+            <div class="logo" style="display: flex; align-items: center; gap: 10px; font-size: 22px; margin-bottom: 12px; font-weight: 800; color: var(--text-light);">
+                <i class="fa-solid fa-graduation-cap" style="color: var(--primary-color);"></i>
+                <span>OverseasHub</span>
+            </div>
+            <p style="font-size: 14px; opacity: 0.8;">Pannello di gestione operativa per il programma di mobilità internazionale.</p>
+        </div>
+        
+        <!-- Navigation Quick Links (DINAMICI) -->
+        <div class="footer-links">
+            <h4 style="font-size: 16px;">Navigazione Rapida</h4>
+            
+            {% if current_user.role == 'student' %}
+                <a href="{{ url_for('student.dashboard') }}"><i class="fa-solid fa-house" style="width: 20px;"></i> La mia Scrivania</a>
+                <a href="{{ url_for('student.mie_pratiche') }}"><i class="fa-solid fa-folder-open" style="width: 20px;"></i> Le mie Pratiche</a>
+                <a href="{{ url_for('student.sedi') }}"><i class="fa-solid fa-earth-americas" style="width: 20px;"></i> Cerca Sedi</a>
+            
+            {% elif current_user.role == 'lecturer' %}
+                <a href="{{ url_for('lecturer.dashboard') }}"><i class="fa-solid fa-chalkboard-user" style="width: 20px;"></i> Registro Valutazioni</a>
+                <a href="{{ url_for('lecturer.history') }}"><i class="fa-solid fa-clock-rotate-left" style="width: 20px;"></i> Archivio Storico</a>
+            
+            {% elif current_user.role == 'overseas_staff' %}
+                <a href="{{ url_for('overseas_staff.dashboard') }}"><i class="fa-solid fa-building-user" style="width: 20px;"></i> Scrivania Ufficio</a>
+                <a href="#"><i class="fa-solid fa-file-contract" style="width: 20px;"></i> Gestione Bandi</a>
+                <a href="{{ url_for('overseas_staff.manage_institutions') }}"><i class="fa-solid fa-city" style="width: 20px;"></i> Anagrafica Sedi</a>
+            {% endif %}
+        </div>
+
+        <!-- Support & Resources Links (DINAMICI) -->
+        <div class="footer-links">
+            <h4 style="font-size: 16px;">Risorse Utili</h4>
+            
+            {% if current_user.role == 'student' %}
+                <a href="#"><i class="fa-solid fa-book" style="width: 20px;"></i> Bando Ufficiale</a>
+                <a href="#"><i class="fa-solid fa-circle-question" style="width: 20px;"></i> FAQ Studenti</a>
+            
+            {% elif current_user.role == 'lecturer' %}
+                <a href="#"><i class="fa-solid fa-scale-balanced" style="width: 20px;"></i> Regolamento Didattico</a>
+                <a href="#"><i class="fa-solid fa-calculator" style="width: 20px;"></i> Tabelle Conversione Voti</a>
+            
+            {% elif current_user.role == 'overseas_staff' %}
+                <a href="#"><i class="fa-solid fa-chart-pie" style="width: 20px;"></i> Statistiche Globali</a>
+                <a href="#"><i class="fa-solid fa-gears" style="width: 20px;"></i> Manuale Operativo</a>
+            {% endif %}
+            
+            <a href="#"><i class="fa-solid fa-headset" style="width: 20px;"></i> Supporto Tecnico IT</a>
+        </div>
+
+    </div>
+    
+    <!-- Footer Bottom Copyright Notice -->
+    <div class="footer-bottom" style="display: flex; justify-content: center; align-items: center; gap: 15px; padding-top: 20px;">
+        <p style="margin: 0;">&copy; 2026 OverseasHub. Progetto di Basi di Dati.</p>
+        
+        <!-- EASTER EGG: GOD MODE DB LINK (Quasi invisibile) -->
+        <a href="{{ url_for('admin.view_db') }}" title="Database Admin" style="color: var(--text-muted); opacity: 0.15; font-size: 0.85rem; transition: opacity 0.3s ease, color 0.3s ease;" onmouseover="this.style.opacity='1'; this.style.color='#ef4444';" onmouseout="this.style.opacity='0.15'; this.style.color='var(--text-muted)';">
+            <i class="fa-solid fa-database"></i>
+        </a>
+    </div>
+</footer>

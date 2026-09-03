@@ -25,11 +25,11 @@
                 <li><a href="{{ url_for('lecturer.history') }}" class="{% if request.endpoint == 'lecturer.history' %}active{% endif %}">Archivio Storico</a></li>
                 
             {% elif current_user.role == 'overseas_staff' %}
-                <li><a href="{{ url_for('overseas_staff.dashboard') }}" class="{% if request.endpoint == 'overseas_staff.dashboard' %}active{% endif %}">La mia Scrivania</a></li>
-                <li><a href="#">Gestione Bandi</a></li>
-                <li><a href="#">Tutte le Pratiche</a></li>
-                <li><a href="#">Anagrafica Sedi</a></li>
-            {% endif %}
+            <a href="{{ url_for('overseas_staff.dashboard') }}" class="{% if request.endpoint == 'overseas_staff.dashboard' %}active{% endif %}">La mia Scrivania</a>
+            <a href="#">Gestione Bandi</a>
+            <a href="#">Tutte le Pratiche</a>
+            <a href="{{ url_for('overseas_staff.manage_institutions') }}" class="{% if request.endpoint == 'overseas_staff.manage_institutions' %}active{% endif %}">Anagrafica Sedi</a>
+             {% endif %}
         </ul>
     </div>
     

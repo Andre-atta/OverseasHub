@@ -1,0 +1,527 @@
+{% extends "base.html" %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <style>
+        /* ==========================================
+           PREMIUM GLASSMORPHISM (Apple Style)
+           ========================================== */
+        :root {
+            --apple-glass-bg: rgba(20, 24, 34, 0.65);
+            --apple-glass-border: rgba(255, 255, 255, 0.08);
+            --apple-shadow-soft: 0 10px 40px -10px rgba(0, 0, 0, 0.3);
+            --apple-shadow-deep: 0 30px 60px -15px rgba(0, 0, 0, 0.6);
+            --apple-radius: 20px;
+            --focus-ring: 0 0 0 4px rgba(61, 139, 255, 0.15);
+        }
+
+        .admin-container {
+            max-width: 1400px;
+            margin: 110px auto 60px;
+            padding: 0 20px;
+            animation: appleFadeScale 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes appleFadeScale {
+            0% { opacity: 0; transform: translateY(20px) scale(0.98); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .header-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 35px;
+            padding-bottom: 25px;
+            border-bottom: 1px solid var(--apple-glass-border);
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .header-actions h1 {
+            font-size: 2.4rem;
+            color: #ffffff;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            margin: 0 0 8px 0;
+        }
+
+        /* ==========================================
+           TABELLA & COMPONENTI
+           ========================================== */
+        .glass-table-wrapper {
+            background: var(--apple-glass-bg);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border-radius: var(--apple-radius);
+            border: 1px solid var(--apple-glass-border);
+            overflow-x: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+            box-shadow: var(--apple-shadow-soft);
+        }
+
+        .glass-table-wrapper::-webkit-scrollbar { height: 8px; }
+        .glass-table-wrapper::-webkit-scrollbar-track { background: transparent; }
+        .glass-table-wrapper::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); border-radius: 10px; }
+
+        .admin-table {
+            width: 100%; border-collapse: collapse;
+        }
+        
+        .admin-table th {
+            text-align: left; padding: 20px 25px;
+            background: rgba(255, 255, 255, 0.02); color: rgba(255, 255, 255, 0.5);
+            font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1.5px;
+            font-weight: 700; border-bottom: 1px solid var(--apple-glass-border);
+            position: sticky; top: 0; backdrop-filter: blur(20px); z-index: 10;
+        }
+        
+        .admin-table td {
+            padding: 22px 25px; color: rgba(255,255,255,0.85);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            vertical-align: middle; font-size: 0.95rem;
+            transition: background 0.2s ease;
+        }
+
+        .admin-table tbody tr:hover td { background: rgba(255, 255, 255, 0.03); }
+        .admin-table tbody tr:last-child td { border-bottom: none; }
+
+        /* Badge arrotondati a pillola */
+        .status-badge {
+            white-space: nowrap; display: inline-flex; align-items: center; gap: 6px;
+            padding: 6px 14px; font-size: 0.75rem; font-weight: 700; border-radius: 20px;
+            letter-spacing: 0.5px; text-transform: uppercase;
+        }
+
+        /* ==========================================
+           MODALI (FORM & CONFERME)
+           ========================================== */
+        .glass-modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            z-index: 10000; display: none; align-items: center; justify-content: center;
+            opacity: 0; transition: opacity 0.4s ease;
+        }
+        .glass-modal.active { display: flex; opacity: 1; }
+        
+        .modal-content {
+            width: 90%; max-width: 550px; max-height: 90vh; overflow-y: auto;
+            transform: translateY(40px) scale(0.97); transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            background: rgba(24, 28, 40, 0.85); border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 28px; padding: 45px; box-shadow: var(--apple-shadow-deep);
+            scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+        }
+        .glass-modal.active .modal-content { transform: translateY(0) scale(1); }
+        
+        .modal-content::-webkit-scrollbar { width: 6px; }
+        .modal-content::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); border-radius: 10px; }
+
+        .form-group { margin-bottom: 22px; text-align: left; }
+        .form-group label {
+            display: block; font-size: 0.8rem; color: rgba(255,255,255,0.6);
+            text-transform: uppercase; font-weight: 700; margin-bottom: 8px; letter-spacing: 0.5px;
+        }
+        .form-group input {
+            width: 100%; padding: 15px 20px; background: rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(255,255,255,0.08); border-radius: 14px;
+            color: #fff; font-family: inherit; font-size: 1rem; transition: all 0.3s ease;
+        }
+        .form-group input::placeholder { color: rgba(255,255,255,0.2); }
+        .form-group input:focus { 
+            background: rgba(0,0,0,0.4); 
+            border-color: var(--primary-color); 
+            outline: none; 
+            box-shadow: var(--focus-ring); 
+        }
+        
+        .form-row { display: flex; gap: 15px; }
+        .form-row .form-group { flex: 1; }
+
+        /* ==========================================
+           BOTTONI E SEARCH (Apple Style)
+           ========================================== */
+        .btn-outline, .btn-primary-custom, .btn-danger-outline {
+            padding: 12px 24px; font-size: 0.95rem; font-weight: 600; border-radius: 14px;
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px; 
+            cursor: pointer; transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); border: 1px solid transparent;
+        }
+        .btn-outline { background: rgba(255,255,255,0.04); border-color: rgba(255,255,255,0.1); color: #fff; }
+        .btn-outline:hover { background: rgba(255,255,255,0.08); transform: translateY(-2px); }
+        
+        .btn-primary-custom { background: var(--primary-color); color: #fff; box-shadow: 0 8px 20px rgba(61,139,255,0.25); }
+        .btn-primary-custom:hover { background: #4f96ff; transform: translateY(-2px); box-shadow: 0 12px 25px rgba(61,139,255,0.4); }
+        
+        .btn-danger-outline { border-color: rgba(239,68,68,0.3); color: #ef4444; background: rgba(239,68,68,0.05); }
+        .btn-danger-outline:hover { background: #ef4444; color: #fff; box-shadow: 0 8px 20px rgba(239,68,68,0.25); transform: translateY(-2px); }
+
+        .search-input-wrapper { position: relative; width: 100%; max-width: 320px; }
+        .search-input-wrapper i { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); color: rgba(255, 255, 255, 0.4); font-size: 1rem; transition: color 0.3s;}
+        .search-input-wrapper input { 
+            width: 100%; padding: 14px 15px 14px 45px; background: rgba(0,0,0,0.25); 
+            border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; 
+            color: #fff; font-size: 0.95rem; transition: all 0.3s ease; 
+        }
+        .search-input-wrapper input::placeholder { color: rgba(255,255,255,0.3); }
+        .search-input-wrapper input:focus { border-color: var(--primary-color); outline: none; box-shadow: var(--focus-ring); background: rgba(0,0,0,0.4); }
+        .search-input-wrapper:focus-within i { color: var(--primary-color); }
+        
+        .global-confirm-icon { width: 90px; height: 90px; border-radius: 50%; margin: 0 auto 25px; display: flex; align-items: center; justify-content: center; font-size: 3rem; }
+    </style>
+{% endblock %}
+
+{% block content %}
+{% include 'components/dashboard_navbar.html' %}
+
+<main class="admin-container">
+    
+    <div class="header-actions">
+        <div>
+            <a href="{{ url_for('overseas_staff.dashboard') }}" class="btn-outline" style="padding: 8px 16px; font-size: 0.85rem; margin-bottom: 20px; border-radius: 10px;">
+                <i class="fa-solid fa-arrow-left"></i> Torna alla Dashboard
+            </a>
+            <h1>Anagrafica Istituzioni</h1>
+            <p style="color: rgba(255,255,255,0.6); margin: 0; font-size: 1.05rem;">Gestisci le università partner, aggiorna i dati e abilita le sedi.</p>
+        </div>
+        
+        <div style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap;">
+            <div class="search-input-wrapper">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="tableSearch" placeholder="Cerca sede, città, nazione...">
+            </div>
+            <button class="btn-primary-custom" onclick="openInstitutionModal()">
+                <i class="fa-solid fa-plus"></i> Nuova Sede
+            </button>
+        </div>
+    </div>
+
+    <!-- BANNER MSG -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div style="margin-bottom: 30px; display: flex; flex-direction: column; gap: 12px;">
+                {% for category, msg in messages %}
+                    <div style="padding: 16px 20px; border-radius: 14px; font-weight: 600; display: flex; align-items: center; gap: 12px; backdrop-filter: blur(10px);
+                        {% if category == 'danger' %} background: rgba(239,68,68,0.1); color: #ef4444; border: 1px solid rgba(239,68,68,0.2);
+                        {% elif category == 'success' %} background: rgba(16,185,129,0.1); color: #10b981; border: 1px solid rgba(16,185,129,0.2);
+                        {% else %} background: rgba(61,139,255,0.1); color: var(--primary-color); border: 1px solid rgba(61,139,255,0.2); {% endif %}">
+                        <i class="fa-solid {% if category == 'success' %}fa-check-circle{% elif category == 'danger' %}fa-triangle-exclamation{% else %}fa-circle-info{% endif %}" style="font-size: 1.2rem;"></i> 
+                        {{ msg }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <div class="glass-table-wrapper">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Logo</th>
+                    <th>Istituzione</th>
+                    <th>Nazione & Città</th>
+                    <th>Website</th>
+                    <th>Stato</th>
+                    <th style="text-align: center;">Azioni</th>
+                </tr>
+            </thead>
+            <tbody id="institutionsTableBody">
+                {% for inst in institutions %}
+                <tr class="search-row">
+                    <!-- Logo Apple Style (Squirkle simulation) -->
+                    <td style="width: 90px;">
+                        <div style="width: 55px; height: 55px; background: rgba(255,255,255,0.03); border-radius: 14px; display: flex; align-items: center; justify-content: center; overflow: hidden; border: 1px solid rgba(255,255,255,0.08); box-shadow: inset 0 2px 10px rgba(255,255,255,0.05);">
+                            {% if inst.university_logo %}
+                                <img src="{{ inst.university_logo }}" alt="Logo" style="width: 100%; height: 100%; object-fit: cover;">
+                            {% else %}
+                                <i class="fa-solid fa-building-columns" style="color: rgba(255,255,255,0.15); font-size: 1.5rem;"></i>
+                            {% endif %}
+                        </div>
+                    </td>
+                    
+                    <!-- Dati Base -->
+                    <td>
+                        <strong style="color: #ffffff; font-size: 1.1rem; letter-spacing: 0.2px;">{{ inst.institution_name }}</strong>
+                        <div style="font-size: 0.8rem; color: rgba(255,255,255,0.4); margin-top: 5px;">Codice ID: {{ inst.institution_id }}</div>
+                    </td>
+                    
+                    <!-- Luogo -->
+                    <td>
+                        <span style="color: rgba(255,255,255,0.9); font-weight: 500;"><i class="fa-solid fa-location-dot" style="color: var(--primary-color); margin-right: 6px;"></i>{{ inst.country }}</span><br>
+                        <span style="font-size: 0.85rem; color: rgba(255,255,255,0.5); margin-left: 18px; display: inline-block; margin-top: 4px;">{{ inst.city }}</span>
+                    </td>
+                    
+                    <!-- Website -->
+                    <td>
+                        {% if inst.website %}
+                            <a href="{{ inst.website }}" target="_blank" style="color: var(--primary-color); text-decoration: none; font-size: 0.9rem; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: rgba(61,139,255,0.1); border-radius: 8px; transition: background 0.2s;">
+                                <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.8rem;"></i> Visita
+                            </a>
+                        {% else %}
+                            <span style="color: rgba(255,255,255,0.2); font-size: 0.9rem; font-style: italic;">Nessun link</span>
+                        {% endif %}
+                    </td>
+                    
+                    <!-- Status -->
+                    <td>
+                        {% if inst.is_active %}
+                            <span class="status-badge" style="background: rgba(16, 185, 129, 0.1); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.25);">
+                                <div style="width: 6px; height: 6px; background: #10b981; border-radius: 50%;"></div> Attiva
+                            </span>
+                        {% else %}
+                            <span class="status-badge" style="background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.25);">
+                                <div style="width: 6px; height: 6px; background: #ef4444; border-radius: 50%;"></div> Disabilitata
+                            </span>
+                        {% endif %}
+                    </td>
+                    
+                    <!-- Azioni -->
+                    <td style="text-align: center;">
+                        <div style="display: flex; gap: 12px; justify-content: center;">
+                            <!-- Bottone Edit -->
+                            <button class="btn-outline" style="padding: 10px 14px !important; border-radius: 10px;" title="Modifica Sede" onclick="openInstitutionModal({{ inst.institution_id }}, '{{ inst.institution_name|replace("'", "\\'") }}', '{{ inst.country|replace("'", "\\'") }}', '{{ inst.city|replace("'", "\\'") }}', '{{ inst.website or '' }}', '{{ inst.latitude or '' }}', '{{ inst.longitude or '' }}', '{{ inst.university_logo or '' }}')">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                            
+                            <!-- Toggle Status Form -->
+                            <form action="{{ url_for('overseas_staff.toggle_institution', inst_id=inst.institution_id) }}" method="POST" style="margin: 0;" onsubmit="askConfirm(event, '{% if inst.is_active %}Disabilita Sede{% else %}Abilita Sede{% endif %}', 'Sei sicuro di voler {% if inst.is_active %}disabilitare{% else %}abilitare{% endif %} l\'istituto <strong style=\'color:#fff;\'>{{ inst.institution_name|escape }}</strong>? {% if inst.is_active %}<br><br><span style=\'color: var(--text-muted); font-size:0.9rem;\'>Gli studenti non potranno più sceglierla per le nuove pratiche.</span>{% endif %}', this, '{% if inst.is_active %}danger{% else %}success{% endif %}', '<i class=\'fa-solid fa-power-off\'></i>')">
+                                {% if inst.is_active %}
+                                    <button type="submit" class="btn-danger-outline" style="padding: 10px 14px !important; border-radius: 10px;" title="Disabilita Istituzione"><i class="fa-solid fa-ban"></i></button>
+                                {% else %}
+                                    <button type="submit" class="btn-primary-custom" style="padding: 10px 14px !important; background: #10b981 !important; box-shadow: 0 4px 15px rgba(16,185,129,0.2) !important; border-radius: 10px;" title="Abilita Istituzione"><i class="fa-solid fa-check"></i></button>
+                                {% endif %}
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" style="text-align: center; padding: 80px 20px; color: rgba(255,255,255,0.4);">
+                        <i class="fa-solid fa-building-columns" style="font-size: 3.5rem; opacity: 0.15; margin-bottom: 20px; display: block;"></i>
+                        <span style="font-size: 1.1rem; font-weight: 500;">Nessuna istituzione partner configurata.</span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<!-- MODALE INSERIMENTO / MODIFICA ISTITUZIONE -->
+<div id="institutionModal" class="glass-modal">
+    <div class="modal-content">
+        <button type="button" onclick="closeInstitutionModal()" style="position: absolute; top: 25px; right: 25px; background: none; border: none; color: rgba(255,255,255,0.4); font-size: 1.5rem; cursor: pointer; transition: color 0.3s;">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+
+        <h2 id="modalTitle" style="font-size: 1.8rem; color: #ffffff; margin-bottom: 30px; display: flex; align-items: center; gap: 15px; font-weight: 700;">
+            <div style="background: rgba(61, 139, 255, 0.1); width: 50px; height: 50px; border-radius: 14px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(61,139,255,0.2);">
+                <i class="fa-solid fa-building-columns" style="color: var(--primary-color); font-size: 1.3rem;"></i> 
+            </div>
+            <span>Nuova Istituzione</span>
+        </h2>
+        
+        <form id="institutionForm" method="POST" action="{{ url_for('overseas_staff.save_institution') }}">
+            <input type="hidden" name="institution_id" id="inst_id" value="">
+            
+            <!-- Box Errori Frontend -->
+            <div id="modalError" style="display: none; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); color: #ef4444; padding: 15px 20px; border-radius: 12px; margin-bottom: 25px; font-size: 0.9rem; font-weight: 600; align-items: center; gap: 10px;">
+            </div>
+
+            <div class="form-group">
+                <label>Nome Università *</label>
+                <input type="text" name="institution_name" id="inst_name" placeholder="Es. Waseda University" minlength="2" required>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Nazione *</label>
+                    <input type="text" name="country" id="inst_country" placeholder="Es. Giappone" minlength="2" required>
+                </div>
+                <div class="form-group">
+                    <label>Città *</label>
+                    <input type="text" name="city" id="inst_city" placeholder="Es. Tokyo" minlength="2" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Sito Web URL</label>
+                <input type="url" name="website" id="inst_website" placeholder="https://www.waseda.jp/top/en">
+            </div>
+
+            <div class="form-group">
+                <label>URL Logo Università (Immagine)</label>
+                <input type="url" name="university_logo" id="inst_logo" placeholder="https://dominio.com/logo.png">
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Latitudine (Opzionale)</label>
+                    <input type="text" name="latitude" id="inst_lat" placeholder="Es. 35.7089">
+                </div>
+                <div class="form-group">
+                    <label>Longitudine (Opzionale)</label>
+                    <input type="text" name="longitude" id="inst_lng" placeholder="Es. 139.7186">
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 15px; justify-content: flex-end; margin-top: 30px; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 25px;">
+                <button type="button" class="btn-outline" onclick="closeInstitutionModal()" style="width: 45%;">Annulla</button>
+                <button type="submit" class="btn-primary-custom" id="modalSubmitBtn" style="width: 55%;">
+                    Salva Istituzione
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODALE CONFERMA GLOBALE -->
+<div id="global-confirm-modal" class="glass-modal">
+    <div class="modal-content" style="text-align: center; max-width: 450px; padding: 45px 30px;">
+        <div id="global-confirm-icon" class="global-confirm-icon"></div>
+        <h2 id="global-confirm-title" style="margin-bottom: 15px; font-size: 1.8rem; color: #fff; font-weight: 700; letter-spacing: -0.5px;"></h2>
+        <div id="global-confirm-text" style="color: rgba(255,255,255,0.7); font-size: 1rem; margin-bottom: 35px; line-height: 1.6;"></div>
+        
+        <form id="global-confirm-form" method="POST" action="">
+            <div style="display: flex; gap: 15px; justify-content: center;">
+                <button type="button" class="btn-outline" onclick="document.getElementById('global-confirm-modal').classList.remove('active')" style="width: 45%;">Annulla</button>
+                <button type="submit" class="btn-primary-custom" id="global-confirm-submit" style="width: 45%;">Conferma</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% include 'components/dashboard_footer.html' %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // ==========================================
+    // LOGICA MODALE ISTITUZIONE (Add / Edit)
+    // ==========================================
+    function openInstitutionModal(id = '', name = '', country = '', city = '', website = '', lat = '', lng = '', logo = '') {
+        const modal = document.getElementById('institutionModal');
+        
+        // Reset Error Box
+        const errorDiv = document.getElementById('modalError');
+        if(errorDiv) {
+            errorDiv.style.display = 'none';
+            errorDiv.innerHTML = '';
+        }
+        
+        // Imposta Titolo
+        document.getElementById('modalTitle').querySelector('span').innerText = id ? 'Modifica Istituzione' : 'Nuova Istituzione';
+        document.getElementById('modalSubmitBtn').innerText = id ? 'Aggiorna Dati' : 'Salva Istituzione';
+
+        // Popola Form
+        document.getElementById('inst_id').value = id;
+        document.getElementById('inst_name').value = name;
+        document.getElementById('inst_country').value = country;
+        document.getElementById('inst_city').value = city;
+        document.getElementById('inst_website').value = website;
+        document.getElementById('inst_lat').value = lat;
+        document.getElementById('inst_lng').value = lng;
+        document.getElementById('inst_logo').value = logo;
+
+        modal.classList.add('active');
+    }
+
+    function closeInstitutionModal() {
+        document.getElementById('institutionModal').classList.remove('active');
+        const errorDiv = document.getElementById('modalError');
+        if(errorDiv) {
+            errorDiv.style.display = 'none';
+            errorDiv.innerHTML = '';
+        }
+    }
+
+    // ==========================================
+    // LOGICA MODALE DI CONFERMA GLOBALE
+    // ==========================================
+    function askConfirm(event, title, text, formObj, iconClass, iconHtml) {
+        event.preventDefault(); 
+        
+        document.getElementById('global-confirm-title').innerText = title;
+        document.getElementById('global-confirm-text').innerHTML = text; 
+        
+        const iconDiv = document.getElementById('global-confirm-icon');
+        if(iconDiv) {
+            iconDiv.className = `global-confirm-icon ${iconClass}`;
+            iconDiv.innerHTML = iconHtml;
+            // Aggiungiamo bordi coordinati all'icona
+            if(iconClass === 'danger') iconDiv.style.border = "1px solid rgba(239,68,68,0.2)";
+            else if(iconClass === 'success') iconDiv.style.border = "1px solid rgba(16,185,129,0.2)";
+            else iconDiv.style.border = "1px solid rgba(61,139,255,0.2)";
+        }
+
+        const submitBtn = document.getElementById('global-confirm-submit');
+        if(iconClass === 'danger') {
+            submitBtn.style.background = '#ef4444';
+            submitBtn.style.boxShadow = '0 8px 20px rgba(239,68,68,0.25)';
+        } else if(iconClass === 'success') {
+            submitBtn.style.background = '#10b981';
+            submitBtn.style.boxShadow = '0 8px 20px rgba(16,185,129,0.25)';
+        } else {
+            submitBtn.style.background = 'var(--primary-color)';
+            submitBtn.style.boxShadow = '0 8px 20px rgba(61,139,255,0.25)';
+        }
+        
+        const modalForm = document.getElementById('global-confirm-form');
+        if(modalForm) {
+            modalForm.action = formObj.getAttribute('action');
+        }
+        
+        document.getElementById('global-confirm-modal').classList.add('active');
+    }
+
+    // ==========================================
+    // RICERCA LIVE IN TABELLA
+    // ==========================================
+    document.getElementById('tableSearch').addEventListener('keyup', function() {
+        const filter = this.value.toLowerCase();
+        const rows = document.querySelectorAll('#institutionsTableBody .search-row');
+        
+        rows.forEach(row => {
+            const text = row.innerText.toLowerCase();
+            row.style.display = text.includes(filter) ? "" : "none";
+        });
+    });
+
+    // ==========================================
+    // VALIDAZIONE FRONTEND DEL FORM
+    // ==========================================
+    document.getElementById('institutionForm').addEventListener('submit', function(event) {
+        const errorDiv = document.getElementById('modalError');
+        errorDiv.style.display = 'none';
+        errorDiv.innerHTML = '';
+
+        const name = document.getElementById('inst_name').value.trim();
+        const country = document.getElementById('inst_country').value.trim();
+        const city = document.getElementById('inst_city').value.trim();
+        const lat = document.getElementById('inst_lat').value.trim();
+        const lng = document.getElementById('inst_lng').value.trim();
+
+        if (name.length < 2 || country.length < 2 || city.length < 2) {
+            event.preventDefault();
+            errorDiv.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Nome, Nazione e Città devono avere almeno 2 caratteri.';
+            errorDiv.style.display = 'flex';
+            return;
+        }
+
+        const floatRegex = /^-?\d*(\.\d+)?$/;
+
+        if (lat && !floatRegex.test(lat)) {
+            event.preventDefault();
+            errorDiv.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Latitudine non valida. Usa i numeri e il punto per i decimali (es. 45.123).';
+            errorDiv.style.display = 'flex';
+            return;
+        }
+
+        if (lng && !floatRegex.test(lng)) {
+            event.preventDefault();
+            errorDiv.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Longitudine non valida. Usa i numeri e il punto per i decimali (es. 12.456).';
+            errorDiv.style.display = 'flex';
+            return;
+        }
+    });
+</script>
+{% endblock %}

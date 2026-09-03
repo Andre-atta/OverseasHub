@@ -14,7 +14,7 @@
     }
 
     .admin-container {
-        max-width: 96%; /* Sfruttiamo lo schermo per le tabelle dati */
+        max-width: 98%; 
         margin: 110px auto 60px;
         padding: 0 20px;
     }
@@ -65,6 +65,12 @@
         align-items: center;
     }
 
+    .db-table-header .title-wrapper {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
     .db-table-header h3 {
         color: #fff;
         margin: 0;
@@ -76,6 +82,30 @@
         gap: 10px;
     }
 
+    /* BOTTONE SVUOTA TABELLA */
+    .btn-clear-all {
+        background: rgba(239, 68, 68, 0.1);
+        border: 1px solid rgba(239, 68, 68, 0.4);
+        color: #ef4444;
+        padding: 8px 16px;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-clear-all:hover {
+        background: rgba(239, 68, 68, 0.25);
+        border-color: #ef4444;
+        color: #fff;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.2);
+    }
+
     /* SCROLLBAR & TABLE */
     .table-responsive {
         width: 100%;
@@ -84,8 +114,9 @@
         scrollbar-color: rgba(255,255,255,0.2) transparent;
     }
 
-    .table-responsive::-webkit-scrollbar { height: 8px; }
+    .table-responsive::-webkit-scrollbar { height: 10px; }
     .table-responsive::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 10px; }
+    .table-responsive::-webkit-scrollbar-track { background: rgba(0,0,0,0.1); }
 
     .admin-table {
         width: 100%;
@@ -116,7 +147,7 @@
 
     /* UTILS TABLE */
     .truncate-cell {
-        max-width: 180px;
+        max-width: 150px;
         overflow: hidden;
         text-overflow: ellipsis;
         color: var(--text-muted);
@@ -130,7 +161,7 @@
 
     .pk-cell { font-weight: 700; color: #fff; }
 
-    /* BOTTONE ELIMINA MINIMALE */
+    /* BOTTONE ELIMINA SINGOLO */
     .btn-delete-micro {
         background: rgba(239, 68, 68, 0.05);
         border: 1px solid transparent;
@@ -188,8 +219,13 @@
     <!-- ========================================== -->
     <div class="db-table-section">
         <div class="db-table-header">
-            <h3><i class="fa-solid fa-users" style="color: var(--text-muted); margin-right: 5px;"></i> 1. Users</h3>
-            <span class="status-badge" style="background: rgba(255,255,255,0.1); font-size: 0.75rem; padding: 4px 10px;">Tabella Superclasse</span>
+            <div class="title-wrapper">
+                <h3><i class="fa-solid fa-users" style="color: var(--text-muted); margin-right: 5px;"></i> 1. Users</h3>
+                <span class="status-badge" style="background: rgba(255,255,255,0.1); font-size: 0.75rem; padding: 4px 10px; border-radius: 6px;">Tabella Superclasse</span>
+            </div>
+            <button class="btn-clear-all" onclick="openGlobalConfirm('{{ url_for('admin.clear_table', table_name='User') }}', 'Svuota Tabella USERS', 'ATTENZIONE: Svuotare la tabella Users eliminerà a cascata TUTTI gli studenti, docenti, staff e le loro pratiche. L\'azione è irreversibile.', 'Elimina Tutto', 'danger')">
+                <i class="fa-solid fa-dumpster-fire"></i> Svuota Tabella
+            </button>
         </div>
         <div class="table-responsive">
             <table class="admin-table">
@@ -218,7 +254,7 @@
                         <td class="truncate-cell" title="{{ u.password_hash }}">{{ u.password_hash }}</td>
                         <td>{{ u.first_name }}</td>
                         <td>{{ u.last_name }}</td>
-                        <td>{{ u.birth_date }}</td>
+                        <td>{{ u.birth_date or '<span class="null-value">NULL</span>'|safe }}</td>
                         <td>{{ u.street or '<span class="null-value">NULL</span>'|safe }}</td>
                         <td>{{ u.city or '<span class="null-value">NULL</span>'|safe }}</td>
                         <td>{{ u.zip_code or '<span class="null-value">NULL</span>'|safe }}</td>
@@ -226,7 +262,7 @@
                         <td>{{ u.personal_phone or '<span class="null-value">NULL</span>'|safe }}</td>
                         <td style="color: #c084fc; font-weight: 600;">{{ u.role }}</td>
                         <td>
-                            <button class="btn-delete-micro" title="Elimina User" onclick="openGlobalConfirm('{{ url_for('admin.delete_record', table_name='User', record_id=u.user_id) }}', 'Elimina Utente', 'L\'eliminazione di questo User comporterà l\'eliminazione a cascata del suo profilo (Studente/Docente/Staff). L\'azione è irreversibile.', 'Elimina Definitivamente', 'danger')">
+                            <button class="btn-delete-micro" onclick="openGlobalConfirm('{{ url_for('admin.delete_record', table_name='User', record_id=u.user_id) }}', 'Elimina Utente', 'L\'eliminazione comporterà la rimozione a cascata del profilo collegato.', 'Elimina', 'danger')">
                                 <i class="fa-solid fa-trash-can"></i>
                             </button>
                         </td>
@@ -242,7 +278,12 @@
     <!-- ========================================== -->
     <div class="db-table-section">
         <div class="db-table-header">
-            <h3><i class="fa-solid fa-user-graduate" style="color: var(--text-muted); margin-right: 5px;"></i> 2. Students</h3>
+            <div class="title-wrapper">
+                <h3><i class="fa-solid fa-user-graduate" style="color: var(--text-muted); margin-right: 5px;"></i> 2. Students</h3>
+            </div>
+            <button class="btn-clear-all" onclick="openGlobalConfirm('{{ url_for('admin.clear_table', table_name='Student') }}', 'Svuota Tabella STUDENTS', 'Verranno eliminati tutti i record studente e a cascata le loro pratiche di mobilità.', 'Svuota Tabella', 'danger')">
+                <i class="fa-solid fa-trash-can-arrow-up"></i> Svuota Tabella
+            </button>
         </div>
         <div class="table-responsive">
             <table class="admin-table">
@@ -261,7 +302,7 @@
                         <td><strong style="color: var(--primary-color);">{{ s.matriculation_number }}</strong></td>
                         <td>{{ s.study_course }}</td>
                         <td>
-                            <button class="btn-delete-micro" title="Elimina Studente" onclick="openGlobalConfirm('{{ url_for('admin.delete_record', table_name='Student', record_id=s.user_id) }}', 'Elimina Profilo Studente', 'Vuoi scollegare questo record di Studente?', 'Elimina', 'danger')">
+                            <button class="btn-delete-micro" onclick="openGlobalConfirm('{{ url_for('admin.delete_record', table_name='Student', record_id=s.user_id) }}', 'Elimina Profilo Studente', 'Vuoi scollegare questo record di Studente?', 'Elimina', 'danger')">
                                 <i class="fa-solid fa-trash-can"></i>
                             </button>
                         </td>
@@ -277,7 +318,12 @@
     <!-- ========================================== -->
     <div class="db-table-section">
         <div class="db-table-header">
-            <h3><i class="fa-solid fa-chalkboard-user" style="color: var(--text-muted); margin-right: 5px;"></i> 3. Lecturers</h3>
+            <div class="title-wrapper">
+                <h3><i class="fa-solid fa-chalkboard-user" style="color: var(--text-muted); margin-right: 5px;"></i> 3. Lecturers</h3>
+            </div>
+            <button class="btn-clear-all" onclick="openGlobalConfirm('{{ url_for('admin.clear_table', table_name='Lecturer') }}', 'Svuota Tabella LECTURERS', 'Verranno rimossi tutti i docenti. Attenzione ai vincoli con le pratiche esistenti.', 'Svuota Tabella', 'danger')">
+                <i class="fa-solid fa-trash-can-arrow-up"></i> Svuota Tabella
+            </button>
         </div>
         <div class="table-responsive">
             <table class="admin-table">
@@ -296,7 +342,7 @@
                         <td>{{ l.department }}</td>
                         <td>{{ l.office_number or '<span class="null-value">NULL</span>'|safe }}</td>
                         <td>
-                            <button class="btn-delete-micro" title="Elimina Docente" onclick="openGlobalConfirm('{{ url_for('admin.delete_record', table_name='Lecturer', record_id=l.user_id) }}', 'Elimina Profilo Docente', 'Vuoi scollegare questo record di Docente?', 'Elimina', 'danger')">
+                            <button class="btn-delete-micro" onclick="openGlobalConfirm('{{ url_for('admin.delete_record', table_name='Lecturer', record_id=l.user_id) }}', 'Elimina Profilo Docente', 'Vuoi scollegare questo record di Docente?', 'Elimina', 'danger')">
                                 <i class="fa-solid fa-trash-can"></i>
                             </button>
                         </td>
@@ -312,7 +358,12 @@
     <!-- ========================================== -->
     <div class="db-table-section">
         <div class="db-table-header">
-            <h3><i class="fa-solid fa-user-tie" style="color: var(--text-muted); margin-right: 5px;"></i> 4. Overseas_Staff</h3>
+            <div class="title-wrapper">
+                <h3><i class="fa-solid fa-user-tie" style="color: var(--text-muted); margin-right: 5px;"></i> 4. Overseas_Staff</h3>
+            </div>
+            <button class="btn-clear-all" onclick="openGlobalConfirm('{{ url_for('admin.clear_table', table_name='OverseasStaff') }}', 'Svuota Tabella STAFF', 'Verranno eliminati tutti i record dell\'ufficio estero.', 'Svuota Tabella', 'danger')">
+                <i class="fa-solid fa-trash-can-arrow-up"></i> Svuota Tabella
+            </button>
         </div>
         <div class="table-responsive">
             <table class="admin-table">
@@ -329,7 +380,7 @@
                         <td class="pk-cell">{{ st.user_id }}</td>
                         <td>{{ st.staff_code }}</td>
                         <td>
-                            <button class="btn-delete-micro" title="Elimina Staff" onclick="openGlobalConfirm('{{ url_for('admin.delete_record', table_name='OverseasStaff', record_id=st.user_id) }}', 'Elimina Profilo Staff', 'Vuoi scollegare questo record di Staff?', 'Elimina', 'danger')">
+                            <button class="btn-delete-micro" onclick="openGlobalConfirm('{{ url_for('admin.delete_record', table_name='OverseasStaff', record_id=st.user_id) }}', 'Elimina Profilo Staff', 'Vuoi scollegare questo record di Staff?', 'Elimina', 'danger')">
                                 <i class="fa-solid fa-trash-can"></i>
                             </button>
                         </td>
@@ -345,7 +396,12 @@
     <!-- ========================================== -->
     <div class="db-table-section">
         <div class="db-table-header">
-            <h3><i class="fa-solid fa-building-columns" style="color: var(--text-muted); margin-right: 5px;"></i> 5. Host_Institutions</h3>
+            <div class="title-wrapper">
+                <h3><i class="fa-solid fa-building-columns" style="color: var(--text-muted); margin-right: 5px;"></i> 5. Host_Institutions</h3>
+            </div>
+            <button class="btn-clear-all" onclick="openGlobalConfirm('{{ url_for('admin.clear_table', table_name='HostInstitution') }}', 'Svuota Tabella ISTITUZIONI', 'Se ci sono pratiche associate a queste università, l\'operazione potrebbe essere bloccata dai vincoli di sistema.', 'Svuota Tabella', 'danger')">
+                <i class="fa-solid fa-trash-can-arrow-up"></i> Svuota Tabella
+            </button>
         </div>
         <div class="table-responsive">
             <table class="admin-table">
@@ -382,7 +438,7 @@
                         </td>
                         <td class="truncate-cell" title="{{ inst.university_logo }}">{{ inst.university_logo or '<span class="null-value">NULL</span>'|safe }}</td>
                         <td>
-                            <button class="btn-delete-micro" title="Elimina Istituzione" onclick="openGlobalConfirm('{{ url_for('admin.delete_record', table_name='HostInstitution', record_id=inst.institution_id) }}', 'Elimina Università', 'Attenzione ai vincoli RESTRICT se questa università è associata a pratiche attive.', 'Elimina', 'danger')">
+                            <button class="btn-delete-micro" onclick="openGlobalConfirm('{{ url_for('admin.delete_record', table_name='HostInstitution', record_id=inst.institution_id) }}', 'Elimina Università', 'Attenzione ai vincoli RESTRICT se questa università è associata a pratiche attive.', 'Elimina', 'danger')">
                                 <i class="fa-solid fa-trash-can"></i>
                             </button>
                         </td>
@@ -398,7 +454,12 @@
     <!-- ========================================== -->
     <div class="db-table-section">
         <div class="db-table-header">
-            <h3><i class="fa-solid fa-plane" style="color: var(--text-muted); margin-right: 5px;"></i> 6. Mobility_Applications</h3>
+            <div class="title-wrapper">
+                <h3><i class="fa-solid fa-plane" style="color: var(--text-muted); margin-right: 5px;"></i> 6. Mobility_Applications</h3>
+            </div>
+            <button class="btn-clear-all" onclick="openGlobalConfirm('{{ url_for('admin.clear_table', table_name='MobilityApplication') }}', 'Svuota Tabella PRATICHE', 'Eliminando tutte le pratiche verranno rimossi a cascata anche TUTTI gli esami mappati e i documenti caricati.', 'Svuota Tabella', 'danger')">
+                <i class="fa-solid fa-trash-can-arrow-up"></i> Svuota Tabella
+            </button>
         </div>
         <div class="table-responsive">
             <table class="admin-table">
@@ -431,7 +492,7 @@
                         <td>{{ app.return_date or '<span class="null-value">NULL</span>'|safe }}</td>
                         <td class="truncate-cell" title="{{ app.notes }}">{{ app.notes or '<span class="null-value">NULL</span>'|safe }}</td>
                         <td>
-                            <button class="btn-delete-micro" title="Elimina Pratica" onclick="openGlobalConfirm('{{ url_for('admin.delete_record', table_name='MobilityApplication', record_id=app.application_id) }}', 'Elimina Pratica', 'Eliminando la pratica verranno rimossi a cascata gli esami mappati e i documenti collegati.', 'Elimina', 'danger')">
+                            <button class="btn-delete-micro" onclick="openGlobalConfirm('{{ url_for('admin.delete_record', table_name='MobilityApplication', record_id=app.application_id) }}', 'Elimina Pratica', 'Verranno rimossi a cascata gli esami mappati e i documenti collegati.', 'Elimina', 'danger')">
                                 <i class="fa-solid fa-trash-can"></i>
                             </button>
                         </td>
@@ -447,7 +508,12 @@
     <!-- ========================================== -->
     <div class="db-table-section">
         <div class="db-table-header">
-            <h3><i class="fa-solid fa-file-pdf" style="color: var(--text-muted); margin-right: 5px;"></i> 7. Documents</h3>
+            <div class="title-wrapper">
+                <h3><i class="fa-solid fa-file-pdf" style="color: var(--text-muted); margin-right: 5px;"></i> 7. Documents</h3>
+            </div>
+            <button class="btn-clear-all" onclick="openGlobalConfirm('{{ url_for('admin.clear_table', table_name='Document') }}', 'Svuota Tabella DOCUMENTI', 'Verranno eliminati dal database tutti i record dei file caricati (LA e Transcript).', 'Svuota Tabella', 'danger')">
+                <i class="fa-solid fa-trash-can-arrow-up"></i> Svuota Tabella
+            </button>
         </div>
         <div class="table-responsive">
             <table class="admin-table">
@@ -483,7 +549,7 @@
                         </td>
                         <td class="truncate-cell" title="{{ doc.rejection_reason }}">{{ doc.rejection_reason or '<span class="null-value">NULL</span>'|safe }}</td>
                         <td>
-                            <button class="btn-delete-micro" title="Elimina Documento" onclick="openGlobalConfirm('{{ url_for('admin.delete_record', table_name='Document', record_id=doc.document_id) }}', 'Elimina Documento', 'Confermi di voler eliminare questo documento dal Database?', 'Elimina', 'danger')">
+                            <button class="btn-delete-micro" onclick="openGlobalConfirm('{{ url_for('admin.delete_record', table_name='Document', record_id=doc.document_id) }}', 'Elimina Documento', 'Confermi di voler eliminare questo documento dal Database?', 'Elimina', 'danger')">
                                 <i class="fa-solid fa-trash-can"></i>
                             </button>
                         </td>
@@ -499,7 +565,12 @@
     <!-- ========================================== -->
     <div class="db-table-section">
         <div class="db-table-header">
-            <h3><i class="fa-solid fa-book-open" style="color: var(--text-muted); margin-right: 5px;"></i> 8. Mapped_Exams</h3>
+            <div class="title-wrapper">
+                <h3><i class="fa-solid fa-book-open" style="color: var(--text-muted); margin-right: 5px;"></i> 8. Mapped_Exams</h3>
+            </div>
+            <button class="btn-clear-all" onclick="openGlobalConfirm('{{ url_for('admin.clear_table', table_name='MappedExam') }}', 'Svuota Tabella ESAMI MAPPATI', 'Verranno eliminati tutti gli esami inseriti dagli studenti nei Learning Agreement.', 'Svuota Tabella', 'danger')">
+                <i class="fa-solid fa-trash-can-arrow-up"></i> Svuota Tabella
+            </button>
         </div>
         <div class="table-responsive">
             <table class="admin-table">
@@ -526,16 +597,14 @@
                     <tr>
                         <td class="pk-cell">{{ exam.mapping_id }}</td>
                         <td>{{ exam.application_id }}</td>
-                        <td style="color: #fff;">{{ exam.foreign_code }}</td>
+                        <td>{{ exam.foreign_code }}</td>
                         <td class="truncate-cell" title="{{ exam.foreign_title }}">{{ exam.foreign_title }}</td>
                         <td>{{ exam.foreign_credits }}</td>
                         <td style="color: var(--primary-color);">{{ exam.local_code }}</td>
                         <td class="truncate-cell" title="{{ exam.local_title }}">{{ exam.local_title }}</td>
                         <td>{{ exam.local_credits }}</td>
                         <td><strong style="color: #10b981;">{{ exam.grade or '<span class="null-value">NULL</span>'|safe }}</strong></td>
-                        <td>
-                            {% if exam.honors %}<span style="color: #fcd34d;"><i class="fa-solid fa-star"></i> True</span>{% else %}False{% endif %}
-                        </td>
+                        <td>{% if exam.honors %}<span style="color: #fcd34d;"><i class="fa-solid fa-star"></i> True</span>{% else %}False{% endif %}</td>
                         <td>{{ exam.exam_date or '<span class="null-value">NULL</span>'|safe }}</td>
                         <td>{{ exam.status }}</td>
                         <td>
@@ -546,7 +615,7 @@
                             {% endif %}
                         </td>
                         <td>
-                            <button class="btn-delete-micro" title="Elimina Esame" onclick="openGlobalConfirm('{{ url_for('admin.delete_record', table_name='MappedExam', record_id=exam.mapping_id) }}', 'Elimina Esame', 'Vuoi rimuovere questo esame mappato dal database?', 'Elimina', 'danger')">
+                            <button class="btn-delete-micro" onclick="openGlobalConfirm('{{ url_for('admin.delete_record', table_name='MappedExam', record_id=exam.mapping_id) }}', 'Elimina Esame', 'Vuoi rimuovere questo esame mappato dal database?', 'Elimina', 'danger')">
                                 <i class="fa-solid fa-trash-can"></i>
                             </button>
                         </td>
