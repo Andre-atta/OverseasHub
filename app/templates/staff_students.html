@@ -1,0 +1,1155 @@
+{% extends "base.html" %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <style>
+        /* ==========================================
+           PREMIUM APPLE GLASSMORPHISM ENGINE
+           ========================================== */
+        :root {
+            --glass-surface: rgba(18, 24, 38, 0.75);
+            --glass-card: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --glass-border-hover: rgba(61, 139, 255, 0.35);
+            --glass-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+            --primary-accent: #3d8bff;
+            --emerald-accent: #10b981;
+            --amber-accent: #f59e0b;
+            --amber-glow: rgba(245, 158, 11, 0.25);
+            --purple-accent: #a855f7;
+            --danger-accent: #ef4444;
+        }
+
+        .hide-scrollbar { 
+            scrollbar-width: none; 
+            -ms-overflow-style: none; 
+        }
+        .hide-scrollbar::-webkit-scrollbar { 
+            display: none; 
+        }
+
+        .admin-container {
+            max-width: 1440px;
+            margin: 105px auto 60px;
+            padding: 0 24px;
+            min-height: calc(100vh - 220px);
+            animation: appleFadeUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes appleFadeUp {
+            0% { opacity: 0; transform: translateY(16px) scale(0.99); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* ==========================================
+           HEADER & CONTROLS TOOLBAR
+           ========================================== */
+        .students-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 35px;
+            padding-bottom: 25px;
+            border-bottom: 1px solid var(--glass-border);
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .header-title-area h1 {
+            font-size: 2.3rem;
+            color: #ffffff;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin: 0 0 6px 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-title-area p {
+            color: var(--text-muted);
+            font-size: 1rem;
+            margin: 0;
+        }
+
+        .controls-toolbar {
+            display: flex;
+            gap: 14px;
+            align-items: center;
+            flex-wrap: wrap;
+            width: 100%;
+            justify-content: space-between;
+            margin-top: 10px;
+        }
+
+        .search-spotlight-wrapper {
+            position: relative;
+            flex: 1;
+            min-width: 280px;
+            max-width: 480px;
+        }
+
+        .search-spotlight-wrapper i {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(255, 255, 255, 0.35);
+            font-size: 0.95rem;
+            transition: color 0.3s ease;
+        }
+
+        .search-spotlight-input {
+            width: 100%;
+            padding: 13px 95px 13px 48px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--glass-border);
+            border-radius: 14px;
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 0.9rem;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            backdrop-filter: blur(10px);
+        }
+
+        .search-spotlight-input::placeholder { color: rgba(255, 255, 255, 0.35); }
+        .search-spotlight-input:focus {
+            background: rgba(0, 0, 0, 0.5);
+            border-color: var(--amber-accent);
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.18);
+            outline: none;
+        }
+
+        .search-spotlight-wrapper:focus-within i { color: var(--amber-accent); }
+
+        .results-pill-counter {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            background: rgba(255, 255, 255, 0.08);
+            padding: 4px 10px;
+            border-radius: 8px;
+            pointer-events: none;
+        }
+
+        /* SORT DROPDOWN */
+        .sort-wrapper {
+            position: relative;
+            min-width: 250px;
+        }
+
+        .sort-wrapper i.fa-arrow-down-wide-short {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 0.9rem;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .sort-wrapper select {
+            width: 100%;
+            padding: 13px 40px 13px 44px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--glass-border);
+            border-radius: 14px;
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 0.88rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            appearance: none;
+            cursor: pointer;
+        }
+
+        .sort-wrapper select:focus {
+            border-color: var(--amber-accent);
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15);
+            outline: none;
+        }
+
+        .sort-wrapper::after {
+            content: '\f078';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(255, 255, 255, 0.35);
+            pointer-events: none;
+            font-size: 0.75rem;
+        }
+
+        /* BUTTONS */
+        .btn-glass-nav {
+            padding: 10px 20px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            border-radius: 12px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.25s ease;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--glass-border);
+            color: #ffffff;
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-glass-nav:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.25);
+            transform: translateY(-2px);
+        }
+
+        /* ==========================================
+           TABELLA ANAGRAFICA STUDENTI
+           ========================================== */
+        .glass-table-container {
+            background: var(--glass-surface);
+            border: 1px solid var(--glass-border);
+            border-radius: 22px;
+            overflow: hidden;
+            box-shadow: var(--glass-shadow);
+            backdrop-filter: blur(28px);
+            -webkit-backdrop-filter: blur(28px);
+        }
+
+        .admin-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        .admin-table th {
+            text-align: left;
+            padding: 18px 24px;
+            background: rgba(15, 20, 32, 0.94);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            color: var(--text-muted);
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            font-weight: 700;
+            border-bottom: 1px solid var(--glass-border);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .admin-table td {
+            padding: 18px 24px;
+            color: var(--text-light);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.035);
+            vertical-align: middle;
+            font-size: 0.92rem;
+            transition: background 0.2s ease;
+        }
+
+        .admin-table tbody tr:hover td {
+            background: rgba(255, 255, 255, 0.035);
+        }
+
+        .admin-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* AVATAR STUDENTE (TEMA AMBRA/GOLD) */
+        .student-avatar-badge {
+            width: 46px;
+            height: 46px;
+            border-radius: 13px;
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.22) 0%, rgba(251, 191, 36, 0.12) 100%);
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            color: #fcd34d;
+            font-size: 1.05rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+            letter-spacing: 0.05em;
+        }
+
+        .id-badge-code {
+            background: rgba(245, 158, 11, 0.12);
+            border: 1px solid rgba(245, 158, 11, 0.28);
+            color: #fbbf24;
+            padding: 2px 7px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 0.78rem;
+            letter-spacing: 0.02em;
+        }
+
+        .matricula-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--glass-border);
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 0.86rem;
+            letter-spacing: 0.02em;
+        }
+
+        .app-count-pill {
+            display: inline-block;
+            font-size: 0.95rem;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 10px;
+            background: rgba(245, 158, 11, 0.12);
+            border: 1px solid rgba(245, 158, 11, 0.28);
+            color: #fbbf24;
+        }
+
+        .app-count-pill.empty {
+            background: rgba(255, 255, 255, 0.04);
+            border-color: var(--glass-border);
+            color: var(--text-muted);
+            opacity: 0.6;
+        }
+
+        .action-icon-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            border: 1px solid var(--glass-border);
+            background: rgba(255, 255, 255, 0.04);
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+
+        .action-icon-btn:hover {
+            background: rgba(245, 158, 11, 0.15);
+            border-color: var(--amber-accent);
+            color: #ffffff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25);
+        }
+
+        .btn-inspect-dossier {
+            padding: 8px 15px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            border-radius: 10px;
+            background: rgba(245, 158, 11, 0.12);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            color: #fbbf24;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-inspect-dossier:hover {
+            background: var(--amber-accent);
+            color: #000000;
+            box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
+            transform: translateY(-2px);
+            font-weight: 700;
+        }
+
+        /* ==========================================
+           MODALE PRATICHE STUDENTE (STACKING FIXED)
+           ========================================== */
+        .glass-modal {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            right: 0 !important;
+            bottom: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            background: rgba(4, 8, 16, 0.82) !important;
+            backdrop-filter: blur(18px) !important;
+            -webkit-backdrop-filter: blur(18px) !important;
+            z-index: 9999999 !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.28s ease, visibility 0.28s ease;
+            padding: 24px;
+            box-sizing: border-box;
+            overscroll-behavior: contain !important;
+        }
+
+        .glass-modal.active {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            width: 100%;
+            max-width: 1050px;
+            max-height: 88vh;
+            margin: auto;
+            transform: translateY(24px) scale(0.98);
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            background: var(--glass-surface);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 24px;
+            padding: 36px 40px;
+            box-shadow: 0 35px 75px rgba(0, 0, 0, 0.65);
+            overflow-y: auto;
+            position: relative;
+            overscroll-behavior: contain !important;
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+        }
+
+        .glass-modal.active .modal-content {
+            transform: translateY(0) scale(1);
+        }
+
+        body.modal-open {
+            overflow: hidden !important;
+            height: 100vh !important;
+            touch-action: none;
+        }
+
+        .modal-close-btn {
+            position: absolute;
+            top: 24px;
+            right: 28px;
+            background: rgba(255, 255, 255, 0.05);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 1px solid var(--glass-border);
+            color: #cbd5e1;
+            font-size: 1.15rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 20;
+        }
+
+        .modal-close-btn:hover {
+            background: rgba(239, 68, 68, 0.15);
+            border-color: rgba(239, 68, 68, 0.4);
+            color: #ef4444;
+            transform: rotate(90deg);
+        }
+
+        .modal-banner-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 20px;
+            margin-bottom: 25px;
+            border-bottom: 1px solid var(--glass-border);
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .modal-banner-title h2 {
+            font-size: 1.45rem;
+            color: #ffffff;
+            margin: 0 0 4px 0;
+            font-weight: 700;
+        }
+
+        .modal-banner-title p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        /* MODAL INNER TABLES */
+        .modal-table-wrapper {
+            background: rgba(0, 0, 0, 0.22);
+            border-radius: 14px;
+            border: 1px solid var(--glass-border);
+            overflow: hidden;
+        }
+
+        .modal-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        .modal-table th {
+            padding: 12px 18px;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            border-bottom: 1px solid var(--glass-border);
+            background: rgba(255, 255, 255, 0.02);
+            font-weight: 700;
+        }
+
+        .modal-table td {
+            padding: 14px 18px;
+            font-size: 0.88rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+            vertical-align: middle;
+            color: var(--text-light);
+        }
+
+        .modal-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* ACCORDION DETTAGLIO PRATICA */
+        .history-details-wrapper {
+            display: grid;
+            grid-template-rows: 0fr;
+            transition: grid-template-rows 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease;
+            opacity: 0;
+            background: rgba(0, 0, 0, 0.35);
+            border-radius: 0 0 12px 12px;
+        }
+
+        .history-details-wrapper.expanded {
+            grid-template-rows: 1fr;
+            opacity: 1;
+            margin-bottom: 15px;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .history-details { overflow: hidden; }
+        .history-details-inner {
+            padding: 20px 24px 24px 24px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .dossier-section-title {
+            font-size: 0.82rem;
+            color: var(--amber-accent);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin: 22px 0 12px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px dashed var(--glass-border);
+            padding-bottom: 6px;
+            font-weight: 700;
+        }
+
+        .dossier-section-title:first-child { margin-top: 0; }
+
+        .cfu-badge {
+            background: rgba(255, 255, 255, 0.06);
+            padding: 2px 7px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 0.72rem;
+            border: 1px solid var(--glass-border);
+            color: #cbd5e1;
+        }
+
+        /* STATUS BADGES */
+        .status-badge {
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            border-radius: 20px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .status-badge.draft { background: rgba(255, 255, 255, 0.05); color: #cbd5e1; border: 1px dashed rgba(255, 255, 255, 0.25); }
+        .status-badge.waiting-prof { background: rgba(61, 139, 255, 0.12); color: #60a5fa; border: 1px solid rgba(61, 139, 255, 0.35); }
+        .status-badge.waiting-office { background: rgba(245, 158, 11, 0.14); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.38); }
+        .status-badge.closed { background: rgba(16, 185, 129, 0.14); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); }
+        .status-badge.other { background: rgba(168, 85, 247, 0.14); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.35); }
+
+        /* TIMELINE IN MODALE */
+        .vertical-timeline {
+            border-left: 2px solid rgba(255, 255, 255, 0.1);
+            margin: 12px 0 16px 12px;
+            padding-left: 24px;
+            list-style: none;
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 18px;
+        }
+
+        .timeline-item:last-child { margin-bottom: 0; }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -31px;
+            top: 4px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.25);
+            border: 2px solid #141822;
+        }
+
+        .timeline-item.upload::before { background: var(--primary-accent); }
+
+        .timeline-date {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            display: block;
+            margin-bottom: 4px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .timeline-content {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 12px 16px;
+            border-radius: 12px;
+            border: 1px solid var(--glass-border);
+            font-size: 0.88rem;
+            color: var(--text-light);
+        }
+
+        .btn-doc-download {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border-radius: 8px;
+            background: rgba(61, 139, 255, 0.12);
+            border: 1px solid rgba(61, 139, 255, 0.28);
+            color: #60a5fa;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .btn-doc-download:hover {
+            background: var(--primary-accent);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(61, 139, 255, 0.35);
+        }
+
+        .table-responsive {
+            max-height: calc(100vh - 340px);
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+        }
+
+        .table-responsive::-webkit-scrollbar { width: 7px; }
+        .table-responsive::-webkit-scrollbar-track { background: transparent; }
+        .table-responsive::-webkit-scrollbar-thumb { 
+            background: rgba(255, 255, 255, 0.18); 
+            border-radius: 8px; 
+        }
+        .table-responsive::-webkit-scrollbar-thumb:hover { 
+            background: rgba(255, 255, 255, 0.35); 
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+{% include 'components/dashboard_navbar.html' %}
+
+<main class="admin-container">
+    
+    <!-- HEADER ANAGRAFICA STUDENTI -->
+    <header class="students-header">
+        <div class="header-title-area" style="flex: 1; min-width: 320px;">
+            <div style="margin-bottom: 12px;">
+                <a href="{{ url_for('overseas_staff.dashboard') }}" class="btn-glass-nav" style="padding: 7px 14px; font-size: 0.8rem;">
+                    <i class="fa-solid fa-arrow-left"></i> Torna alla Dashboard
+                </a>
+            </div>
+            <h1>
+                <span>Anagrafica Studenti</span>
+                <span style="font-size: 1.5rem;">🎓</span>
+            </h1>
+            <p>Consultazione dei profili studenti immatricolati e monitoraggio storico delle candidature estere.</p>
+        </div>
+    </header>
+
+    <!-- TOOLBAR CONTROLLI -->
+    <div class="controls-toolbar" style="margin-bottom: 28px;">
+        <div class="search-spotlight-wrapper">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="tableSearch" class="search-spotlight-input" placeholder="Cerca per cognome, nome, matricola, corso...">
+            <span id="resultsCounter" class="results-pill-counter">{{ students|length }} studenti</span>
+        </div>
+
+        <div class="sort-wrapper">
+            <i class="fa-solid fa-arrow-down-wide-short"></i>
+            <select id="tableSort">
+                <option value="name_asc">Studente (A-Z)</option>
+                <option value="name_desc">Studente (Z-A)</option>
+                <option value="course_asc">Corso di Studi (A-Z)</option>
+                <option value="pratiche_desc">Più Pratiche Attive</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- FLASH MESSAGES -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div style="margin-bottom: 25px;">
+                {% for category, msg in messages %}
+                    <div style="padding: 14px 18px; border-radius: 12px; font-weight: 600; display: flex; align-items: center; gap: 10px; font-size: 0.92rem;
+                        {% if category == 'danger' %} background: rgba(239,68,68,0.1); color: #ef4444; border: 1px solid rgba(239,68,68,0.25);
+                        {% else %} background: rgba(16,185,129,0.1); color: #10b981; border: 1px solid rgba(16,185,129,0.25); {% endif %}">
+                        <i class="fa-solid {% if category == 'danger' %}fa-triangle-exclamation{% else %}fa-check-circle{% endif %}"></i> 
+                        {{ msg }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- TABELLA STUDENTI -->
+    <div class="glass-table-container">
+        <div class="table-responsive hide-scrollbar">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th style="width: 70px; text-align: center;">Profilo</th>
+                        <th style="width: 25%;">Studente</th>
+                        <th style="width: 24%;">Corso di Studi</th>
+                        <th style="width: 14%;">Matricola</th>
+                        <th style="width: 18%;">Recapiti</th>
+                        <th style="width: 7%; text-align: center;">Pratiche</th>
+                        <th style="width: 12%; text-align: center;">Azioni</th>
+                    </tr>
+                </thead>
+                <tbody id="studentsTableBody">
+                    {% for student in students %}
+                    <tr class="search-row">
+                        <!-- AVATAR -->
+                        <td style="text-align: center;">
+                            <div class="student-avatar-badge" style="margin: 0 auto;">
+                                {{ student.user.first_name[0] }}{{ student.user.last_name[0] }}
+                            </div>
+                        </td>
+
+                        <!-- NOME & ID -->
+                        <td>
+                            <strong class="student-name" style="color: #ffffff; font-size: 1.05rem; display: block; line-height: 1.25;">
+                                {{ student.user.last_name }} {{ student.user.first_name }}
+                            </strong>
+                            <span style="font-size: 0.78rem; color: var(--text-muted); font-family: monospace;">
+                                Account ID: <span class="id-badge-code">#{{ student.user_id }}</span>
+                            </span>
+                        </td>
+
+                        <!-- CORSO DI STUDI -->
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 7px;">
+                                <i class="fa-solid fa-graduation-cap" style="color: var(--amber-accent); font-size: 0.85rem;"></i>
+                                <span class="student-course" style="color: #ffffff; font-weight: 500;">{{ student.study_course }}</span>
+                            </div>
+                        </td>
+
+                        <!-- MATRICOLA -->
+                        <td>
+                            <span class="matricula-pill">
+                                <i class="fa-regular fa-id-card" style="color: var(--text-muted);"></i>
+                                <span>{{ student.matriculation_number }}</span>
+                            </span>
+                        </td>
+
+                        <!-- RECAPITI -->
+                        <td>
+                            <div style="font-size: 0.85rem; margin-bottom: 3px;">
+                                <a href="mailto:{{ student.user.email }}" style="color: #e2e8f0; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
+                                    <i class="fa-regular fa-envelope" style="color: var(--amber-accent);"></i> {{ student.user.email }}
+                                </a>
+                            </div>
+                            <div style="font-size: 0.8rem; color: var(--text-muted); display: flex; align-items: center; gap: 6px;">
+                                <i class="fa-solid fa-phone" style="font-size: 0.75rem;"></i>
+                                <span>{{ student.user.personal_phone or 'Non inserito' }}</span>
+                            </div>
+                        </td>
+
+                        <!-- CONTEGGIO PRATICHE -->
+                        <td style="text-align: center;">
+                            <span class="app-count-pill {% if student.applications|length == 0 %}empty{% endif %} pratiche-count">
+                                {{ student.applications|length }}
+                            </span>
+                        </td>
+
+                        <!-- AZIONI -->
+                        <td style="text-align: center;">
+                            <div style="display: flex; gap: 8px; justify-content: center; align-items: center;">
+                                <a href="mailto:{{ student.user.email }}" class="action-icon-btn" title="Invia Email allo studente">
+                                    <i class="fa-solid fa-paper-plane"></i>
+                                </a>
+                                
+                                <button class="btn-inspect-dossier" onclick="openApplicationsModal({{ student.user_id }}, '{{ student.user.first_name|replace("'", "\\'") }} {{ student.user.last_name|replace("'", "\\'") }}')" title="Visualizza pratiche associate">
+                                    <i class="fa-solid fa-folder-open"></i> Pratiche
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" style="text-align: center; padding: 80px 20px; color: var(--text-muted);">
+                            <i class="fa-solid fa-user-graduate" style="font-size: 3rem; opacity: 0.15; margin-bottom: 16px; display: block;"></i>
+                            <span style="font-size: 1.05rem;">Nessuno studente registrato a sistema.</span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- DATI NASCOSTI DELLE PRATICHE PER OGNI STUDENTE -->
+    <div id="hidden-applications-data" style="display: none;">
+        {% for student in students %}
+            <div id="apps-student-{{ student.user_id }}">
+                {% if student.applications|length > 0 %}
+                    <div class="modal-table-wrapper">
+                        <table class="modal-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 12%;">Pratica</th>
+                                    <th style="width: 33%;">Destinazione Host</th>
+                                    <th style="width: 25%;">Docente Referente</th>
+                                    <th style="width: 20%;">Stato Pratica</th>
+                                    <th style="width: 10%; text-align: center;">Dettagli</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for p in student.applications %}
+                                <tr style="background: rgba(255,255,255,0.01);">
+                                    <td>
+                                        <strong style="color: var(--amber-accent); font-size: 0.92rem;">#{{ p.application_id }}</strong>
+                                        <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 2px;">{{ p.academic_year }}</div>
+                                    </td>
+                                    <td>
+                                        <strong style="color: #ffffff; display: block;">
+                                            <i class="fa-solid fa-location-dot" style="color: var(--primary-accent); margin-right: 5px;"></i>
+                                            {{ p.institution.institution_name }}
+                                        </strong>
+                                    </td>
+                                    <td>
+                                        <span style="color: var(--text-light); font-size: 0.88rem;">
+                                            <i class="fa-solid fa-chalkboard-user" style="color: rgba(255,255,255,0.35); margin-right: 5px;"></i>
+                                            Prof. {{ p.lecturer.user.last_name }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if p.application_status in ['WaitingProf', 'WaitingProfRecognition', 'MobilityModificationPending'] %}
+                                            <span class="status-badge waiting-prof"><i class="fa-solid fa-hourglass-half"></i> In Valutazione Prof.</span>
+                                        {% elif p.application_status in ['WaitingOffice', 'WaitingOfficeRecognition'] %}
+                                            <span class="status-badge waiting-office"><i class="fa-solid fa-building-user"></i> Controllo Ufficio</span>
+                                        {% elif p.application_status == 'Draft' %}
+                                            <span class="status-badge draft"><i class="fa-solid fa-pen-ruler"></i> Bozza Studente</span>
+                                        {% elif p.application_status == 'Closed' %}
+                                            <span class="status-badge closed"><i class="fa-solid fa-lock"></i> Conclusa</span>
+                                        {% else %}
+                                            <span class="status-badge other">{{ p.application_status }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td style="text-align: center;">
+                                        <button type="button" class="btn-glass-nav" style="padding: 5px 11px; font-size: 0.78rem; border-radius: 8px;" onclick="toggleDetailsInModal(this)">
+                                            <span>Dettagli</span> 
+                                            <i class="fa-solid fa-chevron-down" style="transition: transform 0.3s ease; margin-left: 4px; font-size: 0.7rem;"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+
+                                <!-- RIGA DETTAGLIO ESPANDIBILE DELLA PRATICA -->
+                                <tr>
+                                    <td colspan="5" style="padding: 0; border: none;">
+                                        <div class="history-details-wrapper">
+                                            <div class="history-details">
+                                                <div class="history-details-inner">
+                                                    
+                                                    <!-- TILES INFO -->
+                                                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-top: 14px;">
+                                                        <div style="background: rgba(255,255,255,0.02); padding: 12px 16px; border-radius: 10px; border: 1px solid var(--glass-border);">
+                                                            <span style="font-size: 0.7rem; color: var(--text-muted); display: block; text-transform: uppercase; font-weight: 700; letter-spacing: 0.05em;">Date Soggiorno</span>
+                                                            <strong style="color: #ffffff; font-size: 0.9rem; margin-top: 3px; display: block;">
+                                                                {% if p.arrival_date and p.return_date and p.application_status not in ['WaitingProf', 'WaitingOffice', 'PreDepartureOK'] %}
+                                                                    <span style="color: #34d399;"><i class="fa-regular fa-calendar-check" style="margin-right: 4px;"></i>{{ p.arrival_date }} ➔ {{ p.return_date }}</span>
+                                                                {% else %}
+                                                                    <span style="color: var(--text-muted); font-style: italic;"><i class="fa-regular fa-calendar-xmark" style="margin-right: 4px;"></i>Non ancora definite</span>
+                                                                {% endif %}
+                                                            </strong>
+                                                        </div>
+                                                    </div>
+
+                                                    {% if p.notes %}
+                                                    <div style="margin-top: 14px; background: rgba(61, 139, 255, 0.05); padding: 12px 16px; border-radius: 10px; border-left: 3px solid var(--primary-accent); border-top: 1px solid rgba(61,139,255,0.1); border-right: 1px solid rgba(61,139,255,0.1); border-bottom: 1px solid rgba(61,139,255,0.1);">
+                                                        <span style="font-size: 0.7rem; color: var(--primary-accent); text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 3px;">Note dello Studente:</span>
+                                                        <p style="margin: 0; font-size: 0.88rem; color: var(--text-light); line-height: 1.45;">{{ p.notes }}</p>
+                                                    </div>
+                                                    {% endif %}
+
+                                                    <!-- PIANO STUDI -->
+                                                    <div class="dossier-section-title">
+                                                        <i class="fa-solid fa-book-bookmark"></i> Mapping Learning Agreement
+                                                    </div>
+                                                    <div class="modal-table-wrapper" style="border: 1px solid rgba(255,255,255,0.06);">
+                                                        <table class="modal-table">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th style="width: 42%;">Esame Estero (Host)</th>
+                                                                    <th style="width: 42%;">Equivalente Ca' Foscari (Local)</th>
+                                                                    <th style="width: 16%; text-align: center;">Esito</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                {% for exam in p.mapped_exams %}
+                                                                <tr>
+                                                                    <td>
+                                                                        <span style="font-size: 0.72rem; color: var(--text-muted); font-family: monospace;">[{{ exam.foreign_code }}]</span><br>
+                                                                        <strong style="color: #ffffff; font-size: 0.88rem;">{{ exam.foreign_title }}</strong> 
+                                                                        <span class="cfu-badge" style="margin-left: 4px;">{{ exam.foreign_credits }} CFU</span>
+                                                                    </td>
+                                                                    <td>
+                                                                        <span style="font-size: 0.72rem; color: var(--text-muted); font-family: monospace;">[{{ exam.local_code }}]</span><br>
+                                                                        <strong style="color: #ffffff; font-size: 0.88rem;">{{ exam.local_title }}</strong> 
+                                                                        <span class="cfu-badge" style="margin-left: 4px;">{{ exam.local_credits }} CFU</span>
+                                                                    </td>
+                                                                    <td style="text-align: center;">
+                                                                        {% if exam.grade %}
+                                                                            <strong style="color: var(--emerald-accent); font-size: 1rem;">{{ exam.grade }}</strong>
+                                                                            {% if exam.honors %}<span style="color: var(--amber-accent); font-size: 0.75rem; margin-left: 3px;"><i class="fa-solid fa-star"></i>L</span>{% endif %}
+                                                                        {% else %}
+                                                                            <span style="font-size: 0.78rem; color: var(--text-muted); font-style: italic;">In attesa</span>
+                                                                        {% endif %}
+                                                                    </td>
+                                                                </tr>
+                                                                {% endfor %}
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+
+                                                    <!-- CRONOLOGIA DOCUMENTI -->
+                                                    <div class="dossier-section-title">
+                                                        <i class="fa-solid fa-timeline"></i> Storico Caricamenti PDF
+                                                    </div>
+                                                    <ul class="vertical-timeline">
+                                                        {% for doc in p.documents | sort(attribute='document_id') %}
+                                                        <li class="timeline-item upload">
+                                                            <span class="timeline-date">{{ doc.upload_date.strftime('%d %b %Y') if doc.upload_date else 'Data N/D' }}</span>
+                                                            <div class="timeline-content" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                                                                <div>
+                                                                    <strong style="color: #60a5fa; display: flex; align-items: center; gap: 6px;">
+                                                                        <i class="fa-solid fa-file-pdf"></i>
+                                                                        {% if doc.type == 'LA' %}Learning Agreement{% else %}Transcript of Records{% endif %}
+                                                                    </strong>
+                                                                    <span style="font-size: 0.78rem; color: var(--text-muted); display: block; margin-top: 2px;">
+                                                                        Stato: 
+                                                                        {% if doc.approval_status == 'Approved' %}<span style="color: var(--emerald-accent); font-weight: 600;">Approvato</span>
+                                                                        {% elif doc.approval_status == 'Rejected' %}<span style="color: var(--danger-accent); font-weight: 600;">Rifiutato</span>
+                                                                        {% else %}<span style="color: var(--amber-accent); font-weight: 600;">In Valutazione</span>{% endif %}
+                                                                    </span>
+                                                                </div>
+                                                                
+                                                                <a href="{{ doc.file_url }}" download target="_blank" class="btn-doc-download">
+                                                                    <i class="fa-solid fa-download"></i> Scarica
+                                                                </a>
+                                                            </div>
+                                                        </li>
+                                                        {% endfor %}
+                                                    </ul>
+
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div style="text-align: center; padding: 50px 20px; background: rgba(0,0,0,0.2); border: 1px dashed var(--glass-border); border-radius: 14px;">
+                        <i class="fa-solid fa-folder-open" style="font-size: 2.5rem; color: rgba(255,255,255,0.12); margin-bottom: 14px; display: block;"></i>
+                        <p style="color: var(--text-muted); font-size: 0.95rem; margin: 0;">Nessuna pratica attiva associata a questo studente.</p>
+                    </div>
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+
+</main>
+
+<!-- =========================================================================
+     MODALE VISUALIZZAZIONE PRATICHE (ISOLATA DAL MAIN PER EVITARE CONFLITTI)
+     ========================================================================= -->
+<div id="applicationsModal" class="glass-modal">
+    <div class="modal-content hide-scrollbar">
+        <button type="button" class="modal-close-btn" onclick="closeApplicationsModal()" title="Chiudi finestra">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+
+        <div class="modal-banner-header">
+            <div class="modal-banner-title">
+                <h2>Fascicolo Mobilità Studente</h2>
+                <p>Candidato: <strong id="modal_student_name" style="color: var(--amber-accent);"></strong></p>
+            </div>
+        </div>
+        
+        <!-- Contenuto dinamico iniettato via JS -->
+        <div id="modal_applications_content" style="margin-bottom: 24px;">
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; border-top: 1px solid var(--glass-border); padding-top: 18px;">
+            <button type="button" class="btn-glass-nav" onclick="closeApplicationsModal()">Chiudi Visualizzazione</button>
+        </div>
+    </div>
+</div>
+
+{% include 'components/dashboard_footer.html' %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // --- GESTIONE MODALE PRATICHE E DETTAGLI ---
+    function openApplicationsModal(id, name) {
+        const modal = document.getElementById('applicationsModal');
+        document.getElementById('modal_student_name').innerText = name;
+        
+        const hiddenDataContainer = document.getElementById('apps-student-' + id);
+        if (hiddenDataContainer) {
+            document.getElementById('modal_applications_content').innerHTML = hiddenDataContainer.innerHTML;
+        } else {
+            document.getElementById('modal_applications_content').innerHTML = "<p style='color: var(--text-muted); text-align: center;'>Nessun dato disponibile.</p>";
+        }
+
+        // Garanzia: posiziona la modale come figlia diretta del <body> per evitare lo stacking context trap
+        if (modal.parentElement !== document.body) {
+            document.body.appendChild(modal);
+        }
+
+        modal.classList.add('active');
+        document.body.classList.add('modal-open');
+    }
+
+    function closeApplicationsModal() {
+        const modal = document.getElementById('applicationsModal');
+        if (modal) {
+            modal.classList.remove('active');
+            document.body.classList.remove('modal-open');
+            document.getElementById('modal_applications_content').innerHTML = '';
+        }
+    }
+
+    // Funzione per l'espansione dei dettagli dentro la modale usando DOM Traversal puro
+    function toggleDetailsInModal(btnElement) {
+        const mainRow = btnElement.closest('tr');
+        const detailsRow = mainRow.nextElementSibling;
+        const wrapperDiv = detailsRow.querySelector('.history-details-wrapper');
+        const chevron = btnElement.querySelector('.fa-chevron-down');
+        const btnText = btnElement.querySelector('span');
+        
+        if (wrapperDiv.classList.contains('expanded')) {
+            wrapperDiv.classList.remove('expanded');
+            chevron.style.transform = 'rotate(0deg)';
+            btnText.innerText = 'Dettagli';
+        } else {
+            wrapperDiv.classList.add('expanded');
+            chevron.style.transform = 'rotate(180deg)';
+            btnText.innerText = 'Chiudi';
+        }
+    }
+
+    // --- MOTORE DI RICERCA LIVE SPOTLIGHT ---
+    const searchInput = document.getElementById('tableSearch');
+    const resultsCounter = document.getElementById('resultsCounter');
+
+    if (searchInput) {
+        searchInput.addEventListener('keyup', function() {
+            const filter = this.value.toLowerCase().trim();
+            const rows = document.querySelectorAll('#studentsTableBody .search-row');
+            let visibleCount = 0;
+
+            rows.forEach(row => {
+                const text = row.innerText.toLowerCase();
+                if (text.includes(filter)) {
+                    row.style.display = "";
+                    visibleCount++;
+                } else {
+                    row.style.display = "none";
+                }
+            });
+
+            if (resultsCounter) {
+                resultsCounter.innerText = visibleCount + (visibleCount === 1 ? " studente" : " studenti");
+            }
+        });
+    }
+
+    // --- MOTORE DI ORDINAMENTO DINAMICO ---
+    document.getElementById('tableSort').addEventListener('change', function() {
+        const tbody = document.getElementById('studentsTableBody');
+        const rows = Array.from(tbody.querySelectorAll('.search-row'));
+        const sortType = this.value;
+
+        rows.sort((a, b) => {
+            if (sortType === 'name_asc') {
+                return a.querySelector('.student-name').innerText.localeCompare(b.querySelector('.student-name').innerText);
+            } else if (sortType === 'name_desc') {
+                return b.querySelector('.student-name').innerText.localeCompare(a.querySelector('.student-name').innerText);
+            } else if (sortType === 'course_asc') {
+                return a.querySelector('.student-course').innerText.localeCompare(b.querySelector('.student-course').innerText);
+            } else if (sortType === 'pratiche_desc') {
+                const valA = parseInt(a.querySelector('.pratiche-count').innerText) || 0;
+                const valB = parseInt(b.querySelector('.pratiche-count').innerText) || 0;
+                return valB - valA;
+            }
+        });
+
+        rows.forEach(row => tbody.appendChild(row));
+    });
+
+    // Chiusura con click esterno o tasto Escape
+    document.querySelectorAll('.glass-modal').forEach(modal => {
+        modal.addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeApplicationsModal();
+            }
+        });
+    });
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            const activeModal = document.querySelector('.glass-modal.active');
+            if (activeModal) {
+                closeApplicationsModal();
+            }
+        }
+    });
+</script>
+{% endblock %}

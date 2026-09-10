@@ -18,14 +18,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const rootStyles = getComputedStyle(document.documentElement);
     const brandColor = rootStyles.getPropertyValue('--primary-color').trim() || '#3d8bff';
 
-    // --- 2. DATASET ---
-    const universityMarks = [
-        { lat: 35.6762, lng: 139.6503, name: 'University of Tokyo', icon: 'fa-building-columns' },
-        { lat: 40.7128, lng: -74.0060, name: 'New York University', icon: 'fa-graduation-cap' },
-        { lat: -33.8688, lng: 151.2093, name: 'University of Sydney', icon: 'fa-book' },
-        { lat: -23.5596, lng: -46.7310, name: 'University of São Paulo', icon: 'fa-building-columns' },
-        { lat: -33.9573, lng: 18.4615, name: 'University of Cape Town', icon: 'fa-earth-africa' }
-    ];
+    // --- 2. DATASET DINAMICO DAL BACKEND ---
+    // Legge i dati iniettati dal database. Se per qualche motivo fallisce, usa array vuoto.
+    const universityMarks = window.GLOBE_DATA || [];
 
     // --- 3. GLOBE INITIALIZATION & STYLING ---
     const globeInstance = Globe()(globeContainer)
@@ -45,10 +40,16 @@ document.addEventListener('DOMContentLoaded', () => {
         .htmlElementsData(universityMarks)
         .htmlElement(d => {
             const el = document.createElement('div');
+            
+            // Condizione: Se c'è un logo usa l'immagine, altrimenti usa l'icona
+            const pinContent = d.logo 
+                ? `<img src="${d.logo}" alt="Logo">`
+                : `<i class="fa-solid ${d.icon || 'fa-building-columns'}"></i>`;
+
             el.innerHTML = `
                 <div class="marker-wrapper">
-                    <div class="marker-pin">
-                        <i class="fa-solid ${d.icon}"></i>
+                    <div class="marker-pin" style="display: flex; justify-content: center; align-items: center; overflow: hidden;">
+                        ${pinContent}
                     </div>
                     <div class="marker-tooltip">${d.name}</div>
                 </div>

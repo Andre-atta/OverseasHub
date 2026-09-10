@@ -1,219 +1,206 @@
 {% extends "base.html" %}
 
 {% block styles %}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
     
     <style>
         /* ==========================================
-           1. MODERN TABS (Academic Style)
+           PREMIUM APPLE GLASSMORPHISM & WIDESCREEN
+           ========================================== */
+        :root {
+            --glass-surface: rgba(18, 24, 38, 0.72);
+            --glass-card: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --glass-border-hover: rgba(61, 139, 255, 0.35);
+            --glass-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+            --primary-accent: #3d8bff;
+            --emerald-accent: #10b981;
+            --amber-accent: #f59e0b;
+            --purple-accent: #a855f7;
+            --danger-accent: #ef4444;
+        }
+
+        .hide-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+
+        .dash-container { 
+            max-width: 1440px; 
+            margin: 105px auto 60px; 
+            padding: 0 24px; 
+            min-height: calc(100vh - 220px);
+            animation: appleFadeUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes appleFadeUp {
+            0% { opacity: 0; transform: translateY(16px) scale(0.99); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* ==========================================
+           INTERACTIVE KPI CARDS
+           ========================================== */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 22px;
+            margin-bottom: 35px;
+        }
+        
+        .kpi-card-interactive {
+            background: var(--glass-surface);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 24px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--glass-shadow);
+        }
+        
+        .kpi-card-interactive:hover {
+            transform: translateY(-4px);
+            border-color: rgba(255, 255, 255, 0.16);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.45);
+        }
+
+        .kpi-card-interactive::after {
+            content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 4px;
+            transition: height 0.3s ease;
+        }
+        .kpi-card-interactive:hover::after { height: 6px; }
+
+        .kpi-card-interactive.kpi-yellow::after { background: var(--amber-accent); }
+        .kpi-card-interactive.kpi-purple::after { background: var(--purple-accent); }
+        .kpi-card-interactive.kpi-green::after { background: var(--emerald-accent); }
+
+        /* ==========================================
+           MODERN ACADEMIC TABS & SEARCH
            ========================================== */
         .academic-tabs-container {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-top: 40px;
-            margin-bottom: 30px;
-            border-bottom: 1px solid rgba(255,255,255,0.05);
-            padding-bottom: 20px;
-            gap: 15px;
-            flex-wrap: wrap;
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 30px; border-bottom: 1px solid var(--glass-border); padding-bottom: 20px; gap: 15px; flex-wrap: wrap;
         }
 
         .modern-tabs {
-            display: inline-flex;
-            background: rgba(0, 0, 0, 0.15);
-            border: 1px solid rgba(255, 255, 255, 0.04);
-            border-radius: 14px;
-            padding: 5px;
-            gap: 4px;
+            display: inline-flex; background: rgba(0, 0, 0, 0.25); border: 1px solid var(--glass-border);
+            border-radius: 14px; padding: 5px; gap: 4px; backdrop-filter: blur(10px);
         }
 
         .tab-btn {
-            background: transparent; 
-            border: none; 
-            color: var(--text-muted);
-            font-size: 0.85rem;          /* Testo più piccolo */
-            font-weight: 400;          /* Niente grassetto */
-            padding: 8px 18px;
-            cursor: pointer; 
-            border-radius: 10px; 
-            transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1); /* Transizione super morbida */
-            display: flex; 
-            align-items: center; 
-            gap: 8px;
+            background: transparent; border: none; color: var(--text-muted);
+            font-size: 0.85rem; font-weight: 600; padding: 10px 20px; cursor: pointer; border-radius: 10px; 
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); display: flex; align-items: center; gap: 8px;
         }
 
-        .tab-btn:hover { 
-            color: #ffffff; 
-            background: rgba(255, 255, 255, 0.05); 
-        }
-
+        .tab-btn:hover { color: #ffffff; background: rgba(255, 255, 255, 0.04); }
         .tab-btn.active {
-            color: #ffffff; 
-            background: rgba(61, 139, 255, 0.12); /* Sfondo blu molto leggero */
-            box-shadow: inset 0 0 0 1px rgba(61, 139, 255, 0.25), 0 4px 15px rgba(0, 0, 0, 0.15); /* Bordo interno e ombreggiatura leggera */
+            color: #ffffff; background: rgba(61, 139, 255, 0.16);
+            box-shadow: inset 0 0 0 1px rgba(61, 139, 255, 0.35), 0 4px 15px rgba(0, 0, 0, 0.2);
         }
 
-        /* Pillola contatore */
-        .tab-badge {
-            background: rgba(255, 255, 255, 0.08);
-            padding: 2px 8px;
-            border-radius: 12px;
-            font-size: 0.7rem;
-            transition: all 0.4s ease;
-        }
-
-        .tab-btn.active .tab-badge {
-            background: var(--primary-color);
-            color: white;
-            box-shadow: 0 2px 8px rgba(61, 139, 255, 0.4);
-        }
-        .tab-content { 
-            display: none; 
-        }
+        .tab-badge { background: rgba(255, 255, 255, 0.08); padding: 2px 8px; border-radius: 10px; font-size: 0.7rem; transition: all 0.3s ease; }
+        .tab-btn.active .tab-badge { background: var(--primary-accent); color: white; box-shadow: 0 2px 8px rgba(61, 139, 255, 0.45); }
         
-        .tab-content.active { 
-            display: block; 
-            animation: fadeUpTab 0.4s cubic-bezier(0.25, 1, 0.5, 1) forwards; 
-        }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeUpTab 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        @keyframes fadeUpTab { 0% { opacity: 0; transform: translateY(12px); } 100% { opacity: 1; transform: translateY(0); } }
 
-        @keyframes fadeUpTab { 
-            0% { opacity: 0; transform: translateY(15px); } 
-            100% { opacity: 1; transform: translateY(0); } 
-        }
-
-        /* Barra di ricerca in stile Apple Spotlight */
-        .search-input-wrapper {
-            position: relative;
-            width: 100%;
-            max-width: 320px;
-        }
-
-        .search-input-wrapper i {
-            position: absolute; 
-            left: 16px; 
-            top: 50%; 
-            transform: translateY(-50%); 
-            color: rgba(255, 255, 255, 0.3);
-            font-size: 0.9rem;
-            transition: color 0.4s ease;
-        }
-
+        .search-input-wrapper { position: relative; width: 100%; max-width: 320px; }
+        .search-input-wrapper i { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: rgba(255, 255, 255, 0.35); font-size: 0.9rem; transition: color 0.3s ease; }
         .search-input-wrapper input {
-            width: 100%; 
-            padding: 10px 15px 10px 42px; 
-            background: rgba(0, 0, 0, 0.15); 
-            border: 1px solid rgba(255, 255, 255, 0.08); 
-            border-radius: 12px; 
-            color: #fff; 
-            font-family: inherit;
-            font-size: 0.85rem; /* Testo più piccolo */
-            font-weight: 400; /* Niente grassetto */
-            transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+            width: 100%; padding: 12px 15px 12px 42px; background: rgba(0, 0, 0, 0.28); 
+            border: 1px solid var(--glass-border); border-radius: 12px; color: #fff; font-family: inherit; font-size: 0.88rem; 
+            transition: all 0.3s ease; backdrop-filter: blur(10px);
         }
+        .search-input-wrapper input:focus { background: rgba(0, 0, 0, 0.45); border-color: var(--primary-accent); box-shadow: 0 0 0 3px rgba(61, 139, 255, 0.15); outline: none; }
+        .search-input-wrapper:focus-within i { color: var(--primary-accent); }
 
-        .search-input-wrapper input::placeholder {
-            color: rgba(255, 255, 255, 0.3);
-        }
-
-        .search-input-wrapper input:focus {
-            background: rgba(0, 0, 0, 0.3);
-            border-color: rgba(61, 139, 255, 0.4);
-            box-shadow: 0 0 0 3px rgba(61, 139, 255, 0.1);
-            outline: none;
-        }
-
-        .search-input-wrapper:focus-within i {
-            color: var(--primary-color);
-        }
         /* ==========================================
-           2. ACADEMIC DOSSIER CARDS
+           ACADEMIC DOSSIER CARDS WIDESCREEN
            ========================================== */
         .prof-dossier-card {
-            background: linear-gradient(145deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0.01) 100%);
-            border: 1px solid rgba(255,255,255,0.08); border-radius: 16px;
-            margin-bottom: 30px; position: relative; overflow: hidden;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.15); transition: transform 0.3s ease;
+            background: var(--glass-surface);
+            border: 1px solid var(--glass-border); border-radius: 20px;
+            margin-bottom: 28px; position: relative; overflow: hidden;
+            box-shadow: var(--glass-shadow); backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px); transition: border-color 0.25s ease;
         }
-        .prof-dossier-card:hover { border-color: rgba(255,255,255,0.15); }
-        
+        .prof-dossier-card:hover { border-color: rgba(255,255,255,0.14); }
         .prof-dossier-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; }
-        .prof-dossier-card.task-la::before { background: #fcd34d; }
-        .prof-dossier-card.task-mod::before { background: #c084fc; }
-        .prof-dossier-card.task-voti::before { background: #10b981; }
-        .prof-dossier-card.task-student::before { background: #3b82f6; }
+        .prof-dossier-card.task-la::before { background: var(--amber-accent); box-shadow: 0 0 12px rgba(245,158,11,0.6); }
+        .prof-dossier-card.task-mod::before { background: var(--purple-accent); box-shadow: 0 0 12px rgba(168,85,247,0.6); }
+        .prof-dossier-card.task-voti::before { background: var(--emerald-accent); box-shadow: 0 0 12px rgba(16,185,129,0.6); }
+        .prof-dossier-card.task-student::before { background: var(--primary-accent); box-shadow: 0 0 12px rgba(61,139,255,0.6); }
 
-        .dossier-header-prof {
-            padding: 25px 30px; display: flex; justify-content: space-between; align-items: flex-start;
-            border-bottom: 1px solid rgba(255,255,255,0.05);
-        }
+        .dossier-header-prof { padding: 24px 30px; display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid var(--glass-border); flex-wrap: wrap; gap: 15px; }
+        .prof-info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; padding: 24px 30px; }
+        .prof-info-box { background: rgba(0,0,0,0.22); border: 1px solid var(--glass-border); padding: 16px 18px; border-radius: 14px; }
+        .dossier-footer-prof { background: rgba(0,0,0,0.28); padding: 18px 30px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--glass-border); flex-wrap: wrap; gap: 14px; }
 
-        .prof-info-grid {
-            display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 15px; padding: 25px 30px;
-        }
-        .prof-info-box {
-            background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.03);
-            padding: 18px 20px; border-radius: 12px;
-        }
-        
-        .dossier-footer-prof {
-            background: rgba(0,0,0,0.3); padding: 20px 30px;
-            display: flex; justify-content: space-between; align-items: center;
-            border-top: 1px solid rgba(255,255,255,0.05);
-        }
+        .glass-table-wrapper { background: rgba(0,0,0,0.22); border-radius: 14px; border: 1px solid var(--glass-border); overflow: hidden; }
+        .glass-table { width: 100%; border-collapse: collapse; text-align: left; }
+        .glass-table th { padding: 12px 18px; font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; border-bottom: 1px solid var(--glass-border); background: rgba(255,255,255,0.02); font-weight: 700; }
+        .glass-table td { padding: 14px 18px; font-size: 0.88rem; border-bottom: 1px solid rgba(255,255,255,0.03); vertical-align: middle; color: var(--text-light); }
+        .glass-table tr:last-child td { border-bottom: none; }
+        .cfu-badge { background: rgba(255,255,255,0.06); padding: 3px 8px; border-radius: 7px; font-weight: 700; border: 1px solid var(--glass-border); font-size: 0.75rem; color: #cbd5e1; }
 
-        /* GRIGLIA STUDENTI (Nuova Tab) */
-        .students-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-            gap: 20px;
-        }
-
-        /* ==========================================
-           3. BUTTONS, MODALS & UTILITIES
-           ========================================== */
+        /* BUTTONS & MODALS */
         .btn-outline, .btn-primary-custom, .btn-danger-outline {
-            padding: 10px 20px; font-size: 0.9rem; font-weight: 600; border-radius: 8px;
-            display: inline-flex; align-items: center; gap: 8px; cursor: pointer; text-decoration: none; transition: all 0.2s;
+            padding: 10px 20px; font-size: 0.88rem; font-weight: 600; border-radius: 12px;
+            display: inline-flex; align-items: center; gap: 8px; cursor: pointer; text-decoration: none; transition: all 0.2s ease;
         }
-        .btn-outline { background: transparent; border: 1px solid rgba(255,255,255,0.2); color: #fff; }
-        .btn-outline:hover { background: rgba(255,255,255,0.05); }
-        .btn-primary-custom { background: var(--primary-color); color: white; border: none; }
-        .btn-primary-custom:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(61,139,255,0.4); }
-        .btn-danger-outline { border: 1px solid rgba(239, 68, 68, 0.4); color: #ef4444; background: transparent; }
-        .btn-danger-outline:hover { background: rgba(239, 68, 68, 0.1); border-color: #ef4444; }
+        .btn-outline { background: rgba(255,255,255,0.04); border: 1px solid var(--glass-border); color: #fff; backdrop-filter: blur(10px); }
+        .btn-outline:hover { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.25); transform: translateY(-1px); }
+        .btn-primary-custom { background: var(--primary-accent); color: white; border: none; box-shadow: 0 4px 14px rgba(61,139,255,0.35); }
+        .btn-primary-custom:hover { background: #4f96ff; transform: translateY(-1px); box-shadow: 0 6px 18px rgba(61,139,255,0.45); }
+        .btn-danger-outline { border: 1px solid rgba(239, 68, 68, 0.4); color: #f87171; background: rgba(239, 68, 68, 0.05); }
+        .btn-danger-outline:hover { background: rgba(239, 68, 68, 0.15); border-color: #ef4444; color: #ef4444; transform: translateY(-1px); }
 
         .glass-modal {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.7); backdrop-filter: blur(10px);
-            z-index: 9999; display: none; align-items: center; justify-content: center;
-            opacity: 0; transition: opacity 0.3s ease;
+            position: fixed !important; top: 0 !important; left: 0 !important; right: 0 !important; bottom: 0 !important;
+            width: 100vw !important; height: 100vh !important; background: rgba(4, 8, 16, 0.82) !important;
+            backdrop-filter: blur(18px) !important; -webkit-backdrop-filter: blur(18px) !important;
+            z-index: 9999999 !important; display: flex !important; align-items: center !important; justify-content: center !important;
+            opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.28s ease, visibility 0.28s ease;
+            padding: 24px; box-sizing: border-box; overscroll-behavior: contain !important;
         }
-        .glass-modal.active { display: flex; opacity: 1; }
-        .modal-content {
-            width: 90%; max-width: 500px; transform: translateY(20px); transition: transform 0.3s ease;
-            background: var(--bg-card-glass); border: 1px solid var(--border-glass);
-            border-radius: 20px; padding: 35px; box-shadow: 0 20px 50px rgba(0,0,0,0.5);
-        }
-        .glass-modal.active .modal-content { transform: translateY(0); }
-        .modal-textarea {
-            width: 100%; height: 120px; background: rgba(0,0,0,0.3);
-            border: 1px solid rgba(255,255,255,0.15); border-radius: 10px;
-            color: #ffffff; padding: 15px; font-family: var(--font-main);
-            font-size: 0.95rem; resize: none; margin-bottom: 25px;
-        }
-        .modal-textarea:focus { outline: none; border-color: #ef4444; }
+        .glass-modal.active { opacity: 1; visibility: visible; pointer-events: auto; }
         
-        .global-confirm-icon {
-            width: 80px; height: 80px; border-radius: 50%; margin: 0 auto 20px; display: flex; align-items: center; justify-content: center; font-size: 2.5rem;
+        .modal-content {
+            width: 100%; max-width: 520px; max-height: 88vh; margin: auto;
+            transform: translateY(24px) scale(0.98); transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            background: var(--glass-surface); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 24px; padding: 36px;
+            box-shadow: 0 35px 75px rgba(0, 0, 0, 0.65); overflow-y: auto; position: relative;
+            overscroll-behavior: contain !important; backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px);
         }
-        .global-confirm-icon.primary { background: rgba(61,139,255,0.1); color: var(--primary-color); }
-        .global-confirm-icon.success { background: rgba(16,185,129,0.1); color: #10b981; }
+        .glass-modal.active .modal-content { transform: translateY(0) scale(1); }
+        body.modal-open { overflow: hidden !important; height: 100vh !important; touch-action: none; }
 
-        @keyframes blurIn {
-            0% { opacity: 0; filter: blur(10px); transform: translateY(10px); }
-            100% { opacity: 1; filter: blur(0); transform: translateY(0); }
+        .modal-textarea {
+            width: 100%; height: 120px; background: rgba(0,0,0,0.3); border: 1px solid var(--glass-border);
+            border-radius: 12px; color: #ffffff; padding: 14px; font-family: inherit; font-size: 0.92rem;
+            resize: none; margin-bottom: 24px; transition: border-color 0.25s ease; box-sizing: border-box;
+        }
+        .modal-textarea:focus { outline: none; border-color: var(--danger-accent); box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15); }
+        
+        .global-confirm-icon { width: 72px; height: 72px; border-radius: 50%; margin: 0 auto 18px; display: flex; align-items: center; justify-content: center; font-size: 2.2rem; }
+        .global-confirm-icon.primary { background: rgba(61,139,255,0.12); color: var(--primary-accent); border: 1px solid rgba(61,139,255,0.25); }
+        .global-confirm-icon.success { background: rgba(16,185,129,0.12); color: var(--emerald-accent); border: 1px solid rgba(16,185,129,0.25); }
+        .global-confirm-icon.danger { background: rgba(239,68,68,0.12); color: var(--danger-accent); border: 1px solid rgba(239,68,68,0.25); }
+
+        .status-badge { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; font-size: 0.72rem; font-weight: 700; border-radius: 20px; letter-spacing: 0.04em; text-transform: uppercase; }
+        
+        .empty-state-card {
+            text-align: center; padding: 80px 20px; background: var(--glass-surface); 
+            border: 1px dashed rgba(255,255,255,0.15); border-radius: 20px; margin-top: 10px; box-shadow: var(--glass-shadow);
         }
     </style>
 {% endblock %}
@@ -221,49 +208,58 @@
 {% block content %}
 {% include 'components/dashboard_navbar.html' %}
 
-<!-- Logica Jinja per dividere i dati in base alle Fasi -->
+<!-- Logica Jinja per Fasi -->
 {% set pratiche_fase1 = pratiche_in_attesa | selectattr('application_status', 'equalto', 'WaitingProf') | list %}
 {% set pratiche_fase2 = pratiche_in_attesa | selectattr('application_status', 'equalto', 'MobilityModificationPending') | list %}
 {% set pratiche_fase3 = pratiche_in_attesa | selectattr('application_status', 'equalto', 'WaitingProfRecognition') | list %}
-
-<!-- Uniamo tutte le pratiche (attese + storico) per popolare la tab Studenti -->
 {% set tutti_studenti = (pratiche_in_attesa|default([])) + (pratiche_storico|default([])) %}
 
 <main class="dash-container">
     
-    <header class="dash-header" style="margin-bottom: 20px;">
+    <header class="dash-header" style="margin-bottom: 25px; padding-bottom: 15px; border-bottom: 1px solid var(--glass-border);">
         <div class="user-info">
-            <h1>Registro Valutazioni Docente</h1>
-            <p style="font-size: 1rem; margin-top: 5px;">
-                <span style="color: var(--text-light);"><i class="fa-solid fa-chalkboard-user" style="color: var(--primary-color);"></i> Prof. <strong>{{ current_user.first_name }} {{ current_user.last_name }}</strong></span>
+            <h1 style="font-size: 2.4rem; color: #fff; font-weight: 700; letter-spacing: -0.5px;">Registro Valutazioni Docente</h1>
+            <p style="font-size: 1.05rem; margin-top: 8px;">
+                <span style="color: var(--text-light);"><i class="fa-solid fa-chalkboard-user" style="color: var(--primary-accent);"></i> Prof. <strong>{{ current_user.first_name }} {{ current_user.last_name }}</strong></span>
                 <span style="color: rgba(255,255,255,0.2); margin: 0 10px;">|</span>
                 <span style="color: var(--text-muted);"><i class="fa-solid fa-building-columns"></i> {{ current_user.lecturer.department if current_user.lecturer else 'Ateneo' }}</span>
             </p>
         </div>
     </header>
 
-    <!-- KPI DASHBOARD AGGIORNATA -->
+    <!-- KPI DASHBOARD INTERATTIVA (Quick Links) -->
     <div class="kpi-grid">
-        <div class="kpi-card" style="border-bottom: 3px solid #fcd34d;">
-            <div class="kpi-icon" style="background: rgba(245, 158, 11, 0.1); color: #fcd34d;"><i class="fa-solid fa-file-signature"></i></div>
-            <div class="kpi-data">
-                <span>L.A. Pre-partenza</span>
-                <h3>{{ pratiche_fase1|length }}</h3>
+        <div class="kpi-card-interactive kpi-yellow" onclick="switchTab('fase1')" title="Vai alle pratiche in Pre-partenza">
+            <div style="background: rgba(245, 158, 11, 0.12); color: var(--amber-accent); width: 58px; height: 58px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; border: 1px solid rgba(245,158,11,0.25);">
+                <i class="fa-solid fa-file-signature"></i>
             </div>
+            <div>
+                <span style="display: block; color: var(--text-muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; margin-bottom: 4px;">L.A. Pre-partenza</span>
+                <h3 style="color: #fff; font-size: 1.8rem; margin: 0; line-height: 1;">{{ pratiche_fase1|length }}</h3>
+            </div>
+            <i class="fa-solid fa-arrow-right" style="position: absolute; right: 25px; color: rgba(255,255,255,0.1); font-size: 1.3rem;"></i>
         </div>
-        <div class="kpi-card" style="border-bottom: 3px solid #c084fc;">
-            <div class="kpi-icon" style="background: rgba(192, 132, 252, 0.1); color: #c084fc;"><i class="fa-solid fa-plane-up"></i></div>
-            <div class="kpi-data">
-                <span>Modifiche in Itinere</span>
-                <h3>{{ pratiche_fase2|length }}</h3>
+        
+        <div class="kpi-card-interactive kpi-purple" onclick="switchTab('fase2')" title="Vai alle Modifiche in Itinere">
+            <div style="background: rgba(192, 132, 252, 0.12); color: var(--purple-accent); width: 58px; height: 58px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; border: 1px solid rgba(192,132,252,0.25);">
+                <i class="fa-solid fa-plane-up"></i>
             </div>
+            <div>
+                <span style="display: block; color: var(--text-muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; margin-bottom: 4px;">Modifiche in Itinere</span>
+                <h3 style="color: #fff; font-size: 1.8rem; margin: 0; line-height: 1;">{{ pratiche_fase2|length }}</h3>
+            </div>
+            <i class="fa-solid fa-arrow-right" style="position: absolute; right: 25px; color: rgba(255,255,255,0.1); font-size: 1.3rem;"></i>
         </div>
-        <div class="kpi-card" style="border-bottom: 3px solid #10b981;">
-            <div class="kpi-icon" style="background: rgba(16, 185, 129, 0.1); color: #10b981;"><i class="fa-solid fa-stamp"></i></div>
-            <div class="kpi-data">
-                <span>Convalida Voti</span>
-                <h3>{{ pratiche_fase3|length }}</h3>
+        
+        <div class="kpi-card-interactive kpi-green" onclick="switchTab('fase3')" title="Vai alle pratiche di Riconoscimento">
+            <div style="background: rgba(16, 185, 129, 0.12); color: var(--emerald-accent); width: 58px; height: 58px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; border: 1px solid rgba(16,185,129,0.25);">
+                <i class="fa-solid fa-stamp"></i>
             </div>
+            <div>
+                <span style="display: block; color: var(--text-muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; margin-bottom: 4px;">Convalida Voti</span>
+                <h3 style="color: #fff; font-size: 1.8rem; margin: 0; line-height: 1;">{{ pratiche_fase3|length }}</h3>
+            </div>
+            <i class="fa-solid fa-arrow-right" style="position: absolute; right: 25px; color: rgba(255,255,255,0.1); font-size: 1.3rem;"></i>
         </div>
     </div>
 
@@ -279,7 +275,6 @@
             <button class="tab-btn" onclick="switchTab('fase3')">
                 <i class="fa-solid fa-graduation-cap"></i> Riconoscimento <span class="tab-badge">{{ pratiche_fase3|length }}</span>
             </button>
-            <!-- TAB STUDENTI (Conta solo gli studenti fisici unici) -->
             <button class="tab-btn" onclick="switchTab('studenti')">
                 <i class="fa-solid fa-users"></i> I Miei Studenti <span class="tab-badge">{{ tutti_studenti | map(attribute='student_id') | unique | list | length }}</span>
             </button>
@@ -296,11 +291,11 @@
         {% if messages %}
             <div style="margin: 0 0 25px 0;">
                 {% for category, msg in messages %}
-                    <div style="padding: 15px 20px; border-radius: 8px; font-weight: 600; display: flex; align-items: center; gap: 10px;
+                    <div style="padding: 15px 20px; border-radius: 12px; font-weight: 600; display: flex; align-items: center; gap: 10px; font-size: 0.92rem;
                         {% if category == 'danger' %} background: rgba(239,68,68,0.1); color: #ef4444; border: 1px solid rgba(239,68,68,0.3);
                         {% elif category == 'success' %} background: rgba(16,185,129,0.1); color: #10b981; border: 1px solid rgba(16,185,129,0.3);
                         {% elif category == 'warning' %} background: rgba(252,211,77,0.1); color: #fcd34d; border: 1px solid rgba(252,211,77,0.3);
-                        {% else %} background: rgba(61,139,255,0.1); color: var(--primary-color); border: 1px solid rgba(61,139,255,0.3); {% endif %}">
+                        {% else %} background: rgba(61,139,255,0.1); color: var(--primary-accent); border: 1px solid rgba(61,139,255,0.3); {% endif %}">
                         <i class="fa-solid fa-circle-info"></i> {{ msg }}
                     </div>
                 {% endfor %}
@@ -316,47 +311,60 @@
         <div id="tab-fase1" class="tab-content active">
             {% if pratiche_fase1 %}
                 {% for p in pratiche_fase1 %}
-                <article class="prof-dossier-card task-la">
+                <article class="prof-dossier-card task-la dossier-wrapper">
                     <div class="dossier-header-prof">
-                        <div style="display: flex; align-items: center; gap: 20px;">
-                            <img src="https://ui-avatars.com/api/?name={{ p.student.user.first_name }}+{{ p.student.user.last_name }}&background=252525&color=fff&size=60" alt="Avatar" style="border-radius: 50%; border: 2px solid rgba(255,255,255,0.1);">
+                        <div style="display: flex; align-items: center; gap: 18px;">
+                            <img src="https://ui-avatars.com/api/?name={{ p.student.user.first_name }}+{{ p.student.user.last_name }}&background=1e2538&color=fff&size=56" alt="Avatar" style="border-radius: 50%; border: 2px solid rgba(255,255,255,0.15);">
                             <div>
-                                <h3 style="font-size: 1.3rem; color: #ffffff; margin: 0 0 5px 0;">{{ p.student.user.last_name }} {{ p.student.user.first_name }}</h3>
-                                <span style="font-size: 0.9rem; color: var(--text-muted);">
-                                    Mat. <strong>{{ p.student.matriculation_number }}</strong> <span style="margin:0 5px;">|</span> {{ p.student.study_course }}
+                                <h3 style="font-size: 1.3rem; color: #ffffff; margin: 0 0 4px 0; font-weight: 700;">{{ p.student.user.last_name }} {{ p.student.user.first_name }}</h3>
+                                <span style="font-size: 0.85rem; color: var(--text-muted);">
+                                    Mat. <strong style="color: #fff;">{{ p.student.matriculation_number }}</strong> <span style="margin:0 6px; opacity: 0.4;">|</span> {{ p.student.study_course }}
                                 </span>
                             </div>
                         </div>
-                        <div style="text-align: right;">
-                            <span class="status-badge" style="background: rgba(252, 211, 77, 0.15); color: #fcd34d; border: 1px solid rgba(252, 211, 77, 0.3); font-size: 0.85rem; padding: 6px 12px;"><i class="fa-solid fa-file-contract"></i> Nuovo Learning Agreement</span>
+                        <div>
+                            <span class="status-badge" style="background: rgba(245, 158, 11, 0.14); color: var(--amber-accent); border: 1px solid rgba(245, 158, 11, 0.35);"><i class="fa-solid fa-file-contract"></i> Nuovo Learning Agreement</span>
                         </div>
                     </div>
 
                     <div class="prof-info-grid">
                         <div class="prof-info-box">
-                            <span style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 5px;">Istituzione Ospitante</span>
-                            <strong style="color: white; font-size: 1rem;"><i class="fa-solid fa-building-columns" style="color: var(--primary-color); margin-right: 5px;"></i> {{ p.institution.institution_name }}</strong><br>
-                            <span style="font-size: 0.85rem; color: var(--text-muted);">{{ p.institution.city }}, {{ p.institution.country }}</span>
+                            <span style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 5px; letter-spacing: 0.05em;">Istituzione Ospitante</span>
+                            <strong style="color: white; font-size: 1rem;"><i class="fa-solid fa-building-columns" style="color: var(--primary-accent); margin-right: 5px;"></i> {{ p.institution.institution_name }}</strong><br>
+                            <span style="font-size: 0.82rem; color: var(--text-muted);">{{ p.institution.city }}, {{ p.institution.country }}</span>
                         </div>
-                        <div class="prof-info-box">
-                            <span style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 5px;">Periodo</span>
-                            <strong style="color: white; font-size: 1rem;">{{ p.expected_period }}</strong><br>
-                            <span style="font-size: 0.85rem; color: var(--text-muted);">A.A. {{ p.academic_year }}</span>
+                        <div class="prof-info-box" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+                            <div>
+                                <span style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 5px; letter-spacing: 0.05em;">Periodo Previsto</span>
+                                <strong style="color: white; font-size: 1rem;">
+                                    {% if p.expected_period == 'FirstSemester' %}Primo Semestre
+                                    {% elif p.expected_period == 'SecondSemester' %}Secondo Semestre
+                                    {% else %}Intero Anno{% endif %}
+                                </strong><br>
+                                <span style="font-size: 0.82rem; color: var(--text-muted);">A.A. {{ p.academic_year }}</span>
+                            </div>
+                            <div style="text-align: right;">
+                                <span style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 5px; letter-spacing: 0.05em;">Date Mobilità</span>
+                                <strong style="color: white; font-size: 0.95rem;">
+                                    <i class="fa-regular fa-calendar-check" style="color: var(--amber-accent); margin-right: 5px;"></i>
+                                    {{ p.arrival_date.strftime('%d/%m/%Y') if p.arrival_date else 'N/D' }} ➔ {{ p.return_date.strftime('%d/%m/%Y') if p.return_date else 'N/D' }}
+                                </strong>
+                            </div>
                         </div>
                     </div>
 
                     {% if p.notes %}
                     <div style="padding: 0 30px 10px 30px;">
-                        <div style="background: rgba(255,255,255,0.02); padding: 15px 20px; border-radius: 8px; border-left: 2px solid var(--primary-color);">
-                            <span style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 5px;"><i class="fa-solid fa-comment-dots"></i> Annotazioni Studente:</span>
-                            <p style="margin: 0; font-size: 0.9rem; color: var(--text-light); line-height: 1.5;">{{ p.notes }}</p>
+                        <div style="background: rgba(61,139,255,0.04); padding: 14px 18px; border-radius: 12px; border-left: 3px solid var(--primary-accent);">
+                            <span style="font-size: 0.72rem; color: var(--primary-accent); text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 4px;"><i class="fa-solid fa-message"></i> Note Studente:</span>
+                            <p style="margin: 0; font-size: 0.88rem; color: var(--text-light); line-height: 1.45;">{{ p.notes }}</p>
                         </div>
                     </div>
                     {% endif %}
 
                     <!-- Tabella Semplice Pre-Partenza -->
                     <div style="padding: 10px 30px 30px 30px;">
-                        <h4 style="color: var(--primary-color); font-size: 0.95rem; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px;">
+                        <h4 style="color: var(--primary-accent); font-size: 0.85rem; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700;">
                             <i class="fa-solid fa-file-contract"></i> Proposta Learning Agreement
                         </h4>
                         <div class="glass-table-wrapper">
@@ -372,9 +380,9 @@
                                 <tbody>
                                     {% for exam in p.display_exams %}
                                     <tr>
-                                        <td><span style="font-size: 0.75rem; color: var(--text-muted);">[{{ exam.foreign_code }}]</span><br><strong style="color:#fff;">{{ exam.foreign_title }}</strong></td>
+                                        <td><span style="font-size: 0.72rem; color: var(--text-muted); font-family: monospace;">[{{ exam.foreign_code }}]</span> <strong style="color:#fff; font-size: 0.95rem;">{{ exam.foreign_title }}</strong></td>
                                         <td style="text-align: center;"><span class="cfu-badge">{{ exam.foreign_credits }}</span></td>
-                                        <td><span style="font-size: 0.75rem; color: var(--text-muted);">[{{ exam.local_code }}]</span><br><strong style="color:#fff;">{{ exam.local_title }}</strong></td>
+                                        <td><span style="font-size: 0.72rem; color: var(--text-muted); font-family: monospace;">[{{ exam.local_code }}]</span> <strong style="color:#fff; font-size: 0.95rem;">{{ exam.local_title }}</strong></td>
                                         <td style="text-align: center;"><span class="cfu-badge">{{ exam.local_credits }}</span></td>
                                     </tr>
                                     {% endfor %}
@@ -384,22 +392,22 @@
                     </div>
 
                     <div class="dossier-footer-prof">
-                        {% set doc = p.documents | selectattr('type', 'equalto', 'LA') | first %}
+                        {% set doc = p.documents | selectattr('type', 'equalto', 'LA') | list | first %}
                         {% if doc %}
-                        <a href="{{ doc.file_url }}" download target="_blank" class="btn-outline" style="border-color: rgba(255,255,255,0.3); font-size: 0.85rem !important;">
+                        <a href="{{ doc.file_url }}" download target="_blank" class="btn-outline">
                             <i class="fa-solid fa-file-pdf" style="color: #ef4444;"></i> Scarica PDF Proposta
                         </a>
                         {% else %}
-                        <span style="color: #ef4444; font-size: 0.85rem;"><i class="fa-solid fa-triangle-exclamation"></i> Nessun PDF allegato</span>
+                        <span style="color: var(--danger-accent); font-size: 0.85rem;"><i class="fa-solid fa-triangle-exclamation"></i> Nessun PDF allegato</span>
                         {% endif %}
 
-                        <div style="display: flex; gap: 15px;">
+                        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
                             <button type="button" class="btn-danger-outline" onclick="openRejectModal({{ p.application_id }}, '{{ p.student.user.first_name }} {{ p.student.user.last_name }}', 'WaitingProf')">
                                 <i class="fa-solid fa-xmark"></i> Richiedi Modifiche
                             </button>
-                            <form action="{{ url_for('lecturer.evaluate_application', app_id=p.application_id) }}" method="POST" style="margin: 0;" onsubmit="askConfirm(event, 'Approva Learning Agreement', 'Stai per approvare il piano di studi iniziale per lo studente <strong style=\'color:#fff;\'>{{ p.student.user.first_name }} {{ p.student.user.last_name }}</strong>.<br><br>Il L.A. passerà all\'Ufficio Overseas per l\'autorizzazione definitiva alla partenza.', this, 'primary', '<i class=\'fa-solid fa-file-signature\'></i>')">
+                            <form action="{{ url_for('lecturer.evaluate_application', app_id=p.application_id) }}" method="POST" style="margin: 0;" onsubmit="askConfirm(event, 'Approva Learning Agreement', 'Stai per approvare il piano di studi iniziale per lo studente <strong style=\'color:#fff;\'>{{ p.student.user.first_name }} {{ p.student.user.last_name }}</strong>.<br><br>Il L.A. passerà all\'Ufficio Overseas per l\'autorizzazione definitiva alla partenza.', this, 'success', '<i class=\'fa-solid fa-file-signature\'></i>')">
                                 <input type="hidden" name="action" value="approve">
-                                <button type="submit" class="btn-primary-custom" style="padding: 10px 25px !important;">
+                                <button type="submit" class="btn-primary-custom" style="background: var(--emerald-accent) !important;">
                                     <i class="fa-solid fa-check"></i> Approva Proposta
                                 </button>
                             </form>
@@ -408,10 +416,12 @@
                 </article>
                 {% endfor %}
             {% else %}
-                <div style="text-align: center; padding: 60px 20px; background: rgba(0,0,0,0.15); border: 1px dashed rgba(255,255,255,0.1); border-radius: 16px;">
-                    <i class="fa-regular fa-folder-open" style="font-size: 3rem; color: var(--border-glass); margin-bottom: 15px;"></i>
-                    <h3 style="color: #fff; margin-bottom: 5px;">Nessuna pratica in Pre-partenza</h3>
-                    <p style="color: var(--text-muted);">Tutti i Learning Agreement iniziali sono stati valutati.</p>
+                <div class="empty-state-card">
+                    <div style="background: rgba(245, 158, 11, 0.08); width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
+                        <i class="fa-solid fa-file-contract" style="font-size: 2.5rem; color: var(--amber-accent);"></i>
+                    </div>
+                    <h3 style="color: #fff; font-size: 1.4rem; margin-bottom: 8px;">Nessuna pratica in valutazione</h3>
+                    <p style="color: var(--text-muted); font-size: 1rem; margin: 0; max-width: 400px; margin: 0 auto;">Hai già valutato tutti i Learning Agreement degli studenti in partenza.</p>
                 </div>
             {% endif %}
         </div>
@@ -422,122 +432,155 @@
         <div id="tab-fase2" class="tab-content">
             {% if pratiche_fase2 %}
                 {% for p in pratiche_fase2 %}
-                <article class="prof-dossier-card task-mod">
+                <article class="prof-dossier-card task-mod dossier-wrapper">
                     <div class="dossier-header-prof">
-                        <div style="display: flex; align-items: center; gap: 20px;">
-                            <img src="https://ui-avatars.com/api/?name={{ p.student.user.first_name }}+{{ p.student.user.last_name }}&background=252525&color=fff&size=60" alt="Avatar" style="border-radius: 50%; border: 2px solid rgba(255,255,255,0.1);">
+                        <div style="display: flex; align-items: center; gap: 18px;">
+                            <img src="https://ui-avatars.com/api/?name={{ p.student.user.first_name }}+{{ p.student.user.last_name }}&background=1e2538&color=fff&size=56" alt="Avatar" style="border-radius: 50%; border: 2px solid rgba(255,255,255,0.15);">
                             <div>
-                                <h3 style="font-size: 1.3rem; color: #ffffff; margin: 0 0 5px 0;">{{ p.student.user.last_name }} {{ p.student.user.first_name }}</h3>
-                                <span style="font-size: 0.9rem; color: var(--text-muted);">
-                                    Mat. <strong>{{ p.student.matriculation_number }}</strong> <span style="margin:0 5px;">|</span> {{ p.student.study_course }}
+                                <h3 style="font-size: 1.3rem; color: #ffffff; margin: 0 0 4px 0; font-weight: 700;">{{ p.student.user.last_name }} {{ p.student.user.first_name }}</h3>
+                                <span style="font-size: 0.85rem; color: var(--text-muted);">
+                                    Mat. <strong style="color: #fff;">{{ p.student.matriculation_number }}</strong> <span style="margin:0 6px; opacity: 0.4;">|</span> {{ p.student.study_course }}
                                 </span>
                             </div>
                         </div>
-                        <div style="text-align: right;">
-                            <span class="status-badge" style="background: rgba(168, 85, 247, 0.15); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.3); font-size: 0.85rem; padding: 6px 12px;"><i class="fa-solid fa-plane-up"></i> Modifica in Itinere</span>
+                        <div>
+                            <span class="status-badge" style="background: rgba(168, 85, 247, 0.14); color: var(--purple-accent); border: 1px solid rgba(168, 85, 247, 0.35);"><i class="fa-solid fa-plane-up"></i> Modifica in Itinere</span>
                         </div>
                     </div>
 
                     <div class="prof-info-grid">
                         <div class="prof-info-box">
-                            <span style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 5px;">Istituzione Ospitante</span>
-                            <strong style="color: white; font-size: 1rem;"><i class="fa-solid fa-building-columns" style="color: var(--primary-color); margin-right: 5px;"></i> {{ p.institution.institution_name }}</strong><br>
-                            <span style="font-size: 0.85rem; color: var(--text-muted);">{{ p.institution.city }}, {{ p.institution.country }}</span>
+                            <span style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 5px; letter-spacing: 0.05em;">Istituzione Ospitante</span>
+                            <strong style="color: white; font-size: 1rem;"><i class="fa-solid fa-building-columns" style="color: var(--primary-accent); margin-right: 5px;"></i> {{ p.institution.institution_name }}</strong><br>
+                            <span style="font-size: 0.82rem; color: var(--text-muted);">{{ p.institution.city }}, {{ p.institution.country }}</span>
                         </div>
-                        <div class="prof-info-box" style="border-left: 3px solid var(--primary-color);">
-                            <span style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 5px;">Date Mobilità</span>
-                            <strong style="color: white; font-size: 0.95rem;">
-                                <i class="fa-regular fa-calendar-check" style="color: var(--primary-color); margin-right: 5px;"></i>
-                                {{ p.arrival_date or 'N/D' }} <i class="fa-solid fa-arrow-right" style="color: var(--text-muted); font-size: 0.8em; margin: 0 5px;"></i> {{ p.return_date or 'N/D' }}
-                            </strong>
+                        <div class="prof-info-box" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+                            <div>
+                                <span style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 5px; letter-spacing: 0.05em;">Periodo Accademico</span>
+                                <strong style="color: white; font-size: 1rem;">
+                                    {% if p.expected_period == 'FirstSemester' %}Primo Semestre
+                                    {% elif p.expected_period == 'SecondSemester' %}Secondo Semestre
+                                    {% else %}Intero Anno{% endif %}
+                                </strong><br>
+                                <span style="font-size: 0.82rem; color: var(--text-muted);">A.A. {{ p.academic_year }}</span>
+                            </div>
+                            <div style="text-align: right;">
+                                <span style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 5px; letter-spacing: 0.05em;">Date Mobilità Registrate</span>
+                                <strong style="color: white; font-size: 0.95rem;">
+                                    <i class="fa-regular fa-calendar-check" style="color: var(--purple-accent); margin-right: 5px;"></i>
+                                    {{ p.arrival_date.strftime('%d/%m/%Y') if p.arrival_date else 'N/D' }} ➔ {{ p.return_date.strftime('%d/%m/%Y') if p.return_date else 'N/D' }}
+                                </strong>
+                            </div>
                         </div>
                     </div>
 
                     {% if p.notes %}
                     <div style="padding: 0 30px 10px 30px;">
-                        <div style="background: rgba(255,255,255,0.02); padding: 15px 20px; border-radius: 8px; border-left: 2px solid #c084fc;">
-                            <span style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 5px;"><i class="fa-solid fa-comment-dots"></i> Annotazioni Studente:</span>
-                            <p style="margin: 0; font-size: 0.9rem; color: var(--text-light); line-height: 1.5;">{{ p.notes }}</p>
+                        <div style="background: rgba(168,85,247,0.04); padding: 14px 18px; border-radius: 12px; border-left: 3px solid var(--purple-accent);">
+                            <span style="font-size: 0.72rem; color: var(--purple-accent); text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 4px;"><i class="fa-solid fa-message"></i> Annotazioni Studente:</span>
+                            <p style="margin: 0; font-size: 0.88rem; color: var(--text-light); line-height: 1.45;">{{ p.notes }}</p>
                         </div>
                     </div>
                     {% endif %}
 
                     <!-- Tabella Confronto Modifica in Itinere -->
                     <div style="padding: 10px 30px 30px 30px;">
-                        <h4 style="color: #c084fc; font-size: 0.95rem; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px;">
+                        <h4 style="color: var(--purple-accent); font-size: 0.85rem; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700;">
                             <i class="fa-solid fa-right-left"></i> Confronto Modifica Piano Studi
                         </h4>
+                        
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
-                            <div style="opacity: 0.7;">
-                                <h5 style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 8px; text-transform: uppercase;">Attuale (Precedente)</h5>
+                            
+                            <!-- TABELLA SINISTRA: ATTUALE (PRECEDENTE) -->
+                            <div style="opacity: 0.75;">
+                                <h5 style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 8px; text-transform: uppercase; font-weight: 700;">Attuale (Precedente)</h5>
                                 <div class="glass-table-wrapper">
                                     <table class="glass-table">
                                         <thead>
                                             <tr>
-                                                <th style="width: 45%;">Esame Estero (Host)</th>
+                                                <th style="width: 40%;">Esame Estero (Host)</th>
                                                 <th style="width: 10%; text-align: center;">CFU</th>
-                                                <th style="width: 45%;">Esame Ca' Foscari (Local)</th>
+                                                <th style="width: 40%;">Esame Ca' Foscari (Local)</th>
                                                 <th style="width: 10%; text-align: center;">CFU</th>
                                             </tr>
                                         </thead>
                                         <tbody>
                                             {% for exam in p.old_exams %}
-                                            <tr>
-                                                <td><span style="font-size: 0.75rem; color: var(--text-muted);">[{{ exam.foreign_code }}]</span><br><strong>{{ exam.foreign_title }}</strong></td>
-                                                <td style="text-align: center;"><span class="cfu-badge">{{ exam.foreign_credits }}</span></td>
-                                                <td><span style="font-size: 0.75rem; color: var(--text-muted);">[{{ exam.local_code }}]</span><br><strong>{{ exam.local_title }}</strong></td>
-                                                <td style="text-align: center;"><span class="cfu-badge">{{ exam.local_credits }}</span></td>
-                                            </tr>
+                                                <tr>
+                                                    <td>
+                                                        <span style="font-size: 0.72rem; color: var(--text-muted); font-family: monospace;">[{{ exam.foreign_code }}]</span> <strong>{{ exam.foreign_title }}</strong>
+                                                    </td>
+                                                    <td style="text-align: center;">
+                                                        <span class="cfu-badge">{{ exam.foreign_credits }}</span>
+                                                    </td>
+                                                    <td>
+                                                        <span style="font-size: 0.72rem; color: var(--text-muted); font-family: monospace;">[{{ exam.local_code }}]</span> <strong>{{ exam.local_title }}</strong>
+                                                    </td>
+                                                    <td style="text-align: center;">
+                                                        <span class="cfu-badge">{{ exam.local_credits }}</span>
+                                                    </td>
+                                                </tr>
                                             {% endfor %}
                                         </tbody>
                                     </table>
                                 </div>
                             </div>
+                            
+                            <!-- TABELLA DESTRA: NUOVA PROPOSTA -->
                             <div>
-                                <h5 style="font-size: 0.8rem; color: #c084fc; margin-bottom: 8px; text-transform: uppercase;">Nuova Proposta</h5>
-                                <div class="glass-table-wrapper" style="border: 1px solid rgba(192, 132, 252, 0.4);">
+                                <h5 style="font-size: 0.78rem; color: var(--purple-accent); margin-bottom: 8px; text-transform: uppercase; font-weight: 700;">Nuova Proposta</h5>
+                                <div class="glass-table-wrapper" style="border: 1px solid rgba(168, 85, 247, 0.35);">
                                     <table class="glass-table">
                                         <thead>
                                             <tr>
-                                                <th style="width: 45%;">Esame Estero (Host)</th>
+                                                <th style="width: 40%;">Esame Estero (Host)</th>
                                                 <th style="width: 10%; text-align: center;">CFU</th>
-                                                <th style="width: 45%;">Esame Ca' Foscari (Local)</th>
+                                                <th style="width: 40%;">Esame Ca' Foscari (Local)</th>
                                                 <th style="width: 10%; text-align: center;">CFU</th>
                                             </tr>
                                         </thead>
                                         <tbody>
                                             {% for exam in p.display_exams %}
-                                            <tr>
-                                                <td><span style="font-size:0.7rem; color:var(--text-muted);">[{{ exam.foreign_code }}]</span><br><strong style="color:#c084fc;">{{ exam.foreign_title }}</strong></td>
-                                                <td style="text-align: center;"><span class="cfu-badge" style="border-color: rgba(192, 132, 252, 0.3); color: #c084fc;">{{ exam.foreign_credits }}</span></td>
-                                                <td><span style="font-size:0.7rem; color:var(--text-muted);">[{{ exam.local_code }}]</span><br><strong style="color:#c084fc;">{{ exam.local_title }}</strong></td>
-                                                <td style="text-align: center;"><span class="cfu-badge" style="border-color: rgba(192, 132, 252, 0.3); color: #c084fc;">{{ exam.local_credits }}</span></td>
-                                            </tr>
+                                                <tr>
+                                                    <td>
+                                                        <span style="font-size: 0.72rem; color: var(--text-muted); font-family: monospace;">[{{ exam.foreign_code }}]</span> <strong style="color: var(--purple-accent);">{{ exam.foreign_title }}</strong>
+                                                    </td>
+                                                    <td style="text-align: center;">
+                                                        <span class="cfu-badge" style="border-color: rgba(168, 85, 247, 0.35); color: var(--purple-accent);">{{ exam.foreign_credits }}</span>
+                                                    </td>
+                                                    <td>
+                                                        <span style="font-size: 0.72rem; color: var(--text-muted); font-family: monospace;">[{{ exam.local_code }}]</span> <strong style="color: var(--purple-accent);">{{ exam.local_title }}</strong>
+                                                    </td>
+                                                    <td style="text-align: center;">
+                                                        <span class="cfu-badge" style="border-color: rgba(168, 85, 247, 0.35); color: var(--purple-accent);">{{ exam.local_credits }}</span>
+                                                    </td>
+                                                </tr>
                                             {% endfor %}
                                         </tbody>
                                     </table>
                                 </div>
                             </div>
+                            
                         </div>
                     </div>
 
                     <div class="dossier-footer-prof">
-                        {% set doc = p.documents | selectattr('type', 'equalto', 'LA') | last %}
+                        {% set doc = p.documents | selectattr('type', 'equalto', 'LA') | list | last %}
                         {% if doc %}
-                        <a href="{{ doc.file_url }}" download target="_blank" class="btn-outline" style="border-color: rgba(255,255,255,0.3); font-size: 0.85rem !important;">
-                            <i class="fa-solid fa-file-pdf" style="color: #c084fc;"></i> Scarica PDF Modifica
+                        <a href="{{ doc.file_url }}" download target="_blank" class="btn-outline">
+                            <i class="fa-solid fa-file-pdf" style="color: var(--purple-accent);"></i> Scarica PDF Modifica
                         </a>
                         {% else %}
-                        <span style="color: #ef4444; font-size: 0.85rem;"><i class="fa-solid fa-triangle-exclamation"></i> Nessun PDF allegato</span>
+                        <span style="color: var(--danger-accent); font-size: 0.85rem;"><i class="fa-solid fa-triangle-exclamation"></i> Nessun PDF allegato</span>
                         {% endif %}
 
-                        <div style="display: flex; gap: 15px;">
+                        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
                             <button type="button" class="btn-danger-outline" onclick="openRejectModal({{ p.application_id }}, '{{ p.student.user.first_name }} {{ p.student.user.last_name }}', 'MobilityModificationPending')">
                                 <i class="fa-solid fa-xmark"></i> Respingi Modifica
                             </button>
                             <form action="{{ url_for('lecturer.evaluate_application', app_id=p.application_id) }}" method="POST" style="margin: 0;" onsubmit="askConfirm(event, 'Approva Modifica in Itinere', 'Confermi di voler accettare il nuovo piano di studi proposto dallo studente <strong style=\'color:#fff;\'>{{ p.student.user.first_name }} {{ p.student.user.last_name }}</strong>?<br><br>Il precedente piano di studi verrà scartato e sostituito definitivamente da questo.', this, 'primary', '<i class=\'fa-solid fa-right-left\'></i>')">
                                 <input type="hidden" name="action" value="approve">
-                                <button type="submit" class="btn-primary-custom" style="padding: 10px 25px !important; background: #c084fc !important;">
+                                <button type="submit" class="btn-primary-custom" style="background: var(--purple-accent) !important; color: white;">
                                     <i class="fa-solid fa-check"></i> Accetta Modifica
                                 </button>
                             </form>
@@ -546,10 +589,12 @@
                 </article>
                 {% endfor %}
             {% else %}
-                <div style="text-align: center; padding: 60px 20px; background: rgba(0,0,0,0.15); border: 1px dashed rgba(255,255,255,0.1); border-radius: 16px;">
-                    <i class="fa-solid fa-plane-up" style="font-size: 3rem; color: var(--border-glass); margin-bottom: 15px;"></i>
-                    <h3 style="color: #fff; margin-bottom: 5px;">Nessuna modifica in itinere</h3>
-                    <p style="color: var(--text-muted);">Gli studenti in mobilità non hanno richiesto variazioni al L.A.</p>
+                <div class="empty-state-card">
+                    <div style="background: rgba(168, 85, 247, 0.08); width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
+                        <i class="fa-solid fa-plane-up" style="font-size: 2.5rem; color: var(--purple-accent);"></i>
+                    </div>
+                    <h3 style="color: #fff; font-size: 1.4rem; margin-bottom: 8px;">Nessuna modifica in sospeso</h3>
+                    <p style="color: var(--text-muted); font-size: 1rem; margin: 0; max-width: 400px; margin: 0 auto;">Gli studenti in mobilità non hanno richiesto variazioni al piano di studi iniziale.</p>
                 </div>
             {% endif %}
         </div>
@@ -560,60 +605,71 @@
         <div id="tab-fase3" class="tab-content">
             {% if pratiche_fase3 %}
                 {% for p in pratiche_fase3 %}
-                <article class="prof-dossier-card task-voti">
+                <article class="prof-dossier-card task-voti dossier-wrapper">
                     <div class="dossier-header-prof">
-                        <div style="display: flex; align-items: center; gap: 20px;">
-                            <img src="https://ui-avatars.com/api/?name={{ p.student.user.first_name }}+{{ p.student.user.last_name }}&background=252525&color=fff&size=60" alt="Avatar" style="border-radius: 50%; border: 2px solid rgba(255,255,255,0.1);">
+                        <div style="display: flex; align-items: center; gap: 18px;">
+                            <img src="https://ui-avatars.com/api/?name={{ p.student.user.first_name }}+{{ p.student.user.last_name }}&background=1e2538&color=fff&size=56" alt="Avatar" style="border-radius: 50%; border: 2px solid rgba(255,255,255,0.15);">
                             <div>
-                                <h3 style="font-size: 1.3rem; color: #ffffff; margin: 0 0 5px 0;">{{ p.student.user.last_name }} {{ p.student.user.first_name }}</h3>
-                                <span style="font-size: 0.9rem; color: var(--text-muted);">
-                                    Mat. <strong>{{ p.student.matriculation_number }}</strong> <span style="margin:0 5px;">|</span> {{ p.student.study_course }}
+                                <h3 style="font-size: 1.3rem; color: #ffffff; margin: 0 0 4px 0; font-weight: 700;">{{ p.student.user.last_name }} {{ p.student.user.first_name }}</h3>
+                                <span style="font-size: 0.85rem; color: var(--text-muted);">
+                                    Mat. <strong style="color: #fff;">{{ p.student.matriculation_number }}</strong> <span style="margin:0 6px; opacity: 0.4;">|</span> {{ p.student.study_course }}
                                 </span>
                             </div>
                         </div>
-                        <div style="text-align: right;">
-                            <span class="status-badge" style="background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.3); font-size: 0.85rem; padding: 6px 12px;"><i class="fa-solid fa-graduation-cap"></i> Riconoscimento Voti</span>
+                        <div>
+                            <span class="status-badge" style="background: rgba(16, 185, 129, 0.14); color: var(--emerald-accent); border: 1px solid rgba(16, 185, 129, 0.35);"><i class="fa-solid fa-graduation-cap"></i> Riconoscimento Voti</span>
                         </div>
                     </div>
 
                     <div class="prof-info-grid">
                         <div class="prof-info-box">
-                            <span style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 5px;">Istituzione Ospitante</span>
-                            <strong style="color: white; font-size: 1rem;"><i class="fa-solid fa-building-columns" style="color: var(--primary-color); margin-right: 5px;"></i> {{ p.institution.institution_name }}</strong><br>
-                            <span style="font-size: 0.85rem; color: var(--text-muted);">{{ p.institution.city }}, {{ p.institution.country }}</span>
+                            <span style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 5px; letter-spacing: 0.05em;">Istituzione Ospitante</span>
+                            <strong style="color: white; font-size: 1rem;"><i class="fa-solid fa-building-columns" style="color: var(--primary-accent); margin-right: 5px;"></i> {{ p.institution.institution_name }}</strong><br>
+                            <span style="font-size: 0.82rem; color: var(--text-muted);">{{ p.institution.city }}, {{ p.institution.country }}</span>
                         </div>
-                        <div class="prof-info-box" style="border-left: 3px solid var(--primary-color);">
-                            <span style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 5px;">Date Mobilità Definitiva</span>
-                            <strong style="color: white; font-size: 0.95rem;">
-                                <i class="fa-regular fa-calendar-check" style="color: var(--primary-color); margin-right: 5px;"></i>
-                                {{ p.arrival_date or 'N/D' }} <i class="fa-solid fa-arrow-right" style="color: var(--text-muted); font-size: 0.8em; margin: 0 5px;"></i> {{ p.return_date or 'N/D' }}
-                            </strong>
+                        <div class="prof-info-box" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+                            <div>
+                                <span style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 5px; letter-spacing: 0.05em;">Periodo Svolto</span>
+                                <strong style="color: white; font-size: 1rem;">
+                                    {% if p.expected_period == 'FirstSemester' %}Primo Semestre
+                                    {% elif p.expected_period == 'SecondSemester' %}Secondo Semestre
+                                    {% else %}Intero Anno{% endif %}
+                                </strong><br>
+                                <span style="font-size: 0.82rem; color: var(--text-muted);">A.A. {{ p.academic_year }}</span>
+                            </div>
+                            <div style="text-align: right;">
+                                <span style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 5px; letter-spacing: 0.05em;">Date Mobilità Ufficiali</span>
+                                <strong style="color: white; font-size: 0.95rem;">
+                                    <i class="fa-regular fa-calendar-check" style="color: var(--emerald-accent); margin-right: 5px;"></i>
+                                    {{ p.arrival_date.strftime('%d/%m/%Y') if p.arrival_date else 'N/D' }} ➔ {{ p.return_date.strftime('%d/%m/%Y') if p.return_date else 'N/D' }}
+                                </strong>
+                            </div>
                         </div>
                     </div>
 
                     <!-- Tabella Valutazione Voti -->
                     <div style="padding: 10px 30px 30px 30px;">
-                        <h4 style="color: #10b981; font-size: 0.95rem; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px;">
+                        <h4 style="color: var(--emerald-accent); font-size: 0.85rem; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700;">
                             <i class="fa-solid fa-star"></i> Tabella Riconoscimento Voti
                         </h4>
                         <div class="glass-table-wrapper" style="border: 1px solid rgba(16, 185, 129, 0.3);">
                             <table class="glass-table">
                                 <thead>
                                     <tr>
-                                        <th style="width: 35%;">Esame Estero (Host)</th>
-                                        <th style="width: 35%;">Esame Ca' Foscari (Local)</th>
-                                        <th style="width: 15%; text-align: center;">Voto Riportato</th>
-                                        <th style="width: 15%; text-align: center;">Data Verb.</th>
+                                        <th style="width: 38%;">Esame Estero (Host)</th>
+                                        <th style="width: 38%;">Esame Ca' Foscari (Local)</th>
+                                        <th style="width: 12%; text-align: center;">Voto Riportato</th>
+                                        <th style="width: 12%; text-align: center;">Data Verb.</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {% for exam in p.display_exams %}
+                                    {% for exam in p.mapped_exams %}
                                     <tr>
-                                        <td><span style="font-size:0.7rem; color:var(--text-muted);">[{{ exam.foreign_code }}]</span><br><strong style="color:#fff;">{{ exam.foreign_title }}</strong> <span style="color:var(--text-muted);">({{ exam.foreign_credits }} CFU)</span></td>
-                                        <td><span style="font-size:0.7rem; color:var(--text-muted);">[{{ exam.local_code }}]</span><br><strong style="color:#fff;">{{ exam.local_title }}</strong> <span style="color:var(--text-muted);">({{ exam.local_credits }} CFU)</span></td>
+                                        <td><span style="font-size: 0.72rem; color: var(--text-muted); font-family: monospace;">[{{ exam.foreign_code }}]</span> <strong style="color:#fff; font-size: 0.95rem;">{{ exam.foreign_title }}</strong> <span style="font-size:0.75rem; color:var(--text-muted);">({{ exam.foreign_credits }} CFU)</span></td>
+                                        <td><span style="font-size: 0.72rem; color: var(--text-muted); font-family: monospace;">[{{ exam.local_code }}]</span> <strong style="color:#fff; font-size: 0.95rem;">{{ exam.local_title }}</strong> <span style="font-size:0.75rem; color:var(--text-muted);">({{ exam.local_credits }} CFU)</span></td>
                                         <td style="text-align: center;">
-                                            <span class="cfu-badge" style="background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.4); font-size: 1rem;">{{ exam.grade }}</span>
-                                            {% if exam.honors %}<br><span style="font-size: 0.75rem; color: #fcd34d; margin-top: 5px; display: inline-block;"><i class="fa-solid fa-star"></i> Lode</span>{% endif %}
+                                            <span class="cfu-badge" style="background: rgba(16, 185, 129, 0.15); color: var(--emerald-accent); border: 1px solid rgba(16, 185, 129, 0.4); font-size: 1rem; padding: 4px 10px;">{{ exam.grade }}</span>
+                                            {% if exam.honors %}<br><span style="font-size: 0.75rem; color: var(--amber-accent); margin-top: 4px; display: inline-block;"><i class="fa-solid fa-star"></i> Lode</span>{% endif %}
                                         </td>
                                         <td style="text-align: center;"><span style="font-size: 0.85rem; color: var(--text-light);">{{ exam.exam_date }}</span></td>
                                     </tr>
@@ -624,22 +680,22 @@
                     </div>
 
                     <div class="dossier-footer-prof">
-                        {% set doc = p.documents | selectattr('type', 'equalto', 'Transcript') | last %}
+                        {% set doc = p.documents | selectattr('type', 'equalto', 'Transcript') | list | last %}
                         {% if doc %}
-                        <a href="{{ doc.file_url }}" download target="_blank" class="btn-outline" style="border-color: rgba(255,255,255,0.3); font-size: 0.85rem !important;">
+                        <a href="{{ doc.file_url }}" download target="_blank" class="btn-outline">
                             <i class="fa-solid fa-file-pdf" style="color: #ef4444;"></i> Scarica Transcript Voti
                         </a>
                         {% else %}
-                        <span style="color: #ef4444; font-size: 0.85rem;"><i class="fa-solid fa-triangle-exclamation"></i> Nessun Transcript allegato</span>
+                        <span style="color: var(--danger-accent); font-size: 0.85rem;"><i class="fa-solid fa-triangle-exclamation"></i> Nessun Transcript allegato</span>
                         {% endif %}
 
-                        <div style="display: flex; gap: 15px;">
+                        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
                             <button type="button" class="btn-danger-outline" onclick="openRejectModal({{ p.application_id }}, '{{ p.student.user.first_name }} {{ p.student.user.last_name }}', 'WaitingProfRecognition')">
                                 <i class="fa-solid fa-xmark"></i> Respingi Voti
                             </button>
-                            <form action="{{ url_for('lecturer.evaluate_application', app_id=p.application_id) }}" method="POST" style="margin: 0;" onsubmit="askConfirm(event, 'Valida Voti Definitivi', 'Confermi che le valutazioni inserite dallo studente <strong style=\'color:#fff;\'>{{ p.student.user.first_name }} {{ p.student.user.last_name }}</strong> combaciano esattamente con il PDF del Transcript?<br><br>Una volta validati, passeranno in Segreteria per la registrazione finale.', this, 'success', '<i class=\'fa-solid fa-stamp\'></i>')">
+                            <form action="{{ url_for('lecturer.evaluate_application', app_id=p.application_id) }}" method="POST" style="margin: 0;" onsubmit="askConfirm(event, 'Valida Voti Definitivi', 'Confermi che le valutazioni inserite dallo studente combaciano con il Transcript?<br><br>Una volta validati, passeranno in Segreteria per l\'approvazione.', this, 'success', '<i class=\'fa-solid fa-stamp\'></i>')">
                                 <input type="hidden" name="action" value="approve">
-                                <button type="submit" class="btn-primary-custom" style="padding: 10px 25px !important; background: #10b981 !important;">
+                                <button type="submit" class="btn-primary-custom" style="background: var(--emerald-accent) !important;">
                                     <i class="fa-solid fa-check-double"></i> Valida Voti
                                 </button>
                             </form>
@@ -648,118 +704,104 @@
                 </article>
                 {% endfor %}
             {% else %}
-                <div style="text-align: center; padding: 60px 20px; background: rgba(0,0,0,0.15); border: 1px dashed rgba(255,255,255,0.1); border-radius: 16px;">
-                    <i class="fa-solid fa-award" style="font-size: 3rem; color: var(--border-glass); margin-bottom: 15px;"></i>
-                    <h3 style="color: #fff; margin-bottom: 5px;">Nessuna convalida in attesa</h3>
-                    <p style="color: var(--text-muted);">Non ci sono studenti rientrati che attendono la conversione dei voti.</p>
+                <div class="empty-state-card">
+                    <div style="background: rgba(16, 185, 129, 0.08); width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
+                        <i class="fa-solid fa-stamp" style="font-size: 2.5rem; color: var(--emerald-accent);"></i>
+                    </div>
+                    <h3 style="color: #fff; font-size: 1.4rem; margin-bottom: 8px;">Tutto Convalidato</h3>
+                    <p style="color: var(--text-muted); font-size: 1rem; margin: 0; max-width: 400px; margin: 0 auto;">Nessuno studente rientrato attende la conversione dei voti in questa fase.</p>
                 </div>
             {% endif %}
         </div>
 
-       
         <!-- ==============================================
              TAB 4: STUDENTI ASSOCIATI (Lista Raggruppata)
              ============================================== -->
         <div id="tab-studenti" class="tab-content">
             {% if tutti_studenti %}
-                <div class="students-list" style="display: flex; flex-direction: column; gap: 15px;">
-                    <!-- Qui raggruppiamo l'array delle pratiche usando l'ID dello studente -->
+                <div class="students-list" style="display: flex; flex-direction: column; gap: 20px;">
                     {% for stud_id, pratiche_stud in tutti_studenti | groupby('student_id') %}
-                    
-                    <!-- Preleviamo l'oggetto studente dal primo elemento raggruppato -->
                     {% set student = pratiche_stud[0].student %}
                     
-                    <div class="prof-dossier-card task-student" style="margin-bottom: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: stretch; border-radius: 16px; background: rgba(255,255,255,0.02);">
-                        
-                        <!-- Colonna Sinistra: Info Studente -->
-                        <div style="flex: 1; min-width: 250px; padding: 25px; display: flex; align-items: center; gap: 18px;">
-                            <img src="https://ui-avatars.com/api/?name={{ student.user.first_name }}+{{ student.user.last_name }}&background=3b82f6&color=fff&size=60" alt="Avatar" style="border-radius: 50%; box-shadow: 0 4px 10px rgba(0,0,0,0.2);">
+                    <div class="prof-dossier-card task-student" style="margin-bottom: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: stretch; border-radius: 16px; background: var(--glass-surface);">
+                        <div style="flex: 1; min-width: 250px; padding: 26px 30px; display: flex; align-items: center; gap: 18px;">
+                            <img src="https://ui-avatars.com/api/?name={{ student.user.first_name }}+{{ student.user.last_name }}&background=3b82f6&color=fff&size=60" alt="Avatar" style="border-radius: 50%; box-shadow: 0 4px 12px rgba(0,0,0,0.3);">
                             <div>
-                                <h3 style="font-size: 1.2rem; color: #fff; margin: 0 0 5px 0;">{{ student.user.last_name }} {{ student.user.first_name }}</h3>
-                                <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0;">Mat. <strong>{{ student.matriculation_number }}</strong></p>
-                                <p style="font-size: 0.8rem; color: var(--text-light); margin: 3px 0 0 0;"><i class="fa-solid fa-graduation-cap" style="color: var(--primary-color);"></i> {{ student.study_course }}</p>
+                                <h3 style="font-size: 1.25rem; color: #fff; margin: 0 0 4px 0; font-weight: 700;">{{ student.user.last_name }} {{ student.user.first_name }}</h3>
+                                <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0;">Mat. <strong style="color: #fff;">{{ student.matriculation_number }}</strong></p>
+                                <p style="font-size: 0.82rem; color: var(--text-light); margin: 4px 0 0 0;"><i class="fa-solid fa-graduation-cap" style="color: var(--primary-accent);"></i> {{ student.study_course }}</p>
                             </div>
                         </div>
 
-                        <!-- Colonna Centrale: Loop delle sue Pratiche / Destinazioni -->
-                        <div style="flex: 2; min-width: 300px; background: rgba(0,0,0,0.2); padding: 20px 25px; border-left: 1px solid rgba(255,255,255,0.05); border-right: 1px solid rgba(255,255,255,0.05); display: flex; flex-direction: column; justify-content: center;">
-                            <span style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; margin-bottom: 10px; display: block;">Mobilità Associate ({{ pratiche_stud|length }})</span>
+                        <div style="flex: 2; min-width: 300px; background: rgba(0,0,0,0.22); padding: 22px 30px; border-left: 1px solid var(--glass-border); border-right: 1px solid var(--glass-border); display: flex; flex-direction: column; justify-content: center;">
+                            <span style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; margin-bottom: 10px; display: block; letter-spacing: 0.05em;">Mobilità Associate ({{ pratiche_stud|length }})</span>
                             <div style="display: flex; flex-direction: column; gap: 8px;">
                                 {% for p in pratiche_stud %}
-                                <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.03); padding: 8px 15px; border-radius: 8px; border-left: 3px solid var(--primary-color);">
+                                <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.025); padding: 10px 16px; border-radius: 10px; border-left: 3px solid var(--primary-accent);">
                                     <div style="display: flex; flex-direction: column;">
-                                        <span style="font-size: 0.95rem; color: #fff; font-weight: 600;"><i class="fa-solid fa-location-dot" style="color: var(--primary-color); margin-right: 5px;"></i> {{ p.institution.institution_name }}</span>
-                                        <span style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">
+                                        <span style="font-size: 0.92rem; color: #fff; font-weight: 600;"><i class="fa-solid fa-location-dot" style="color: var(--primary-accent); margin-right: 5px;"></i> {{ p.institution.institution_name }}</span>
+                                        <span style="font-size: 0.78rem; color: var(--text-muted); margin-top: 2px;">
                                             {% if p.expected_period == 'FirstSemester' %}1° Semestre
                                             {% elif p.expected_period == 'SecondSemester' %}2° Semestre
                                             {% else %}Intero Anno{% endif %} ({{ p.academic_year }})
                                         </span>
                                     </div>
-                                    
-                                    {% if p.application_status in ['Draft', 'WaitingProf', 'WaitingOffice', 'PreDepartureOK'] %}
-                                        <span class="status-badge" style="background: rgba(61, 139, 255, 0.15); color: var(--primary-color); border: 1px solid rgba(61, 139, 255, 0.3); font-size: 0.7rem; padding: 4px 10px;">Fase 1: Pre-partenza</span>
-                                    {% elif p.application_status in ['InMobility', 'MobilityModificationPending'] %}
-                                        <span class="status-badge" style="background: rgba(168, 85, 247, 0.15); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.3); font-size: 0.7rem; padding: 4px 10px;">Fase 2: In Mobilità</span>
-                                    {% elif p.application_status in ['Returned', 'WaitingProfRecognition', 'WaitingOfficeRecognition'] %}
-                                        <span class="status-badge" style="background: rgba(245, 158, 11, 0.15); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.3); font-size: 0.7rem; padding: 4px 10px;">Fase 3: Rientrato</span>
-                                    {% elif p.application_status == 'Closed' %}
-                                        <span class="status-badge" style="background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.3); font-size: 0.7rem; padding: 4px 10px;">Conclusa</span>
-                                    {% else %}
-                                        <span class="status-badge warning" style="font-size: 0.7rem; padding: 4px 10px;">{{ p.application_status }}</span>
-                                    {% endif %}
+                                    <span class="status-badge" style="background: rgba(61,139,255,0.12); color: var(--primary-accent); font-size: 0.7rem;">{{ p.application_status }}</span>
                                 </div>
                                 {% endfor %}
                             </div>
                         </div>
 
-                        <!-- Colonna Destra: Azioni -->
-                        <div style="flex: 0 0 180px; padding: 25px; display: flex; align-items: center; justify-content: center;">
-                            <a href="mailto:{{ student.user.email }}" class="btn-outline" style="width: 100%; justify-content: center; padding: 12px 15px !important;">
+                        <div style="flex: 0 0 170px; padding: 26px 30px; display: flex; align-items: center; justify-content: center;">
+                            <a href="mailto:{{ student.user.email }}" class="btn-outline" style="width: 100%; justify-content: center; padding: 12px 16px !important;">
                                 <i class="fa-regular fa-envelope"></i> Contatta
                             </a>
                         </div>
-                        
                     </div>
                     {% endfor %}
                 </div>
             {% else %}
-                <div style="text-align: center; padding: 60px 20px; background: rgba(0,0,0,0.15); border: 1px dashed rgba(255,255,255,0.1); border-radius: 16px; margin-top: 20px;">
-                    <i class="fa-solid fa-users-slash" style="font-size: 3rem; color: var(--border-glass); margin-bottom: 15px;"></i>
-                    <h3 style="color: #fff; margin-bottom: 5px;">Nessuno studente assegnato</h3>
-                    <p style="color: var(--text-muted); font-size: 1.05rem;">Al momento non sei referente per nessuna pratica di mobilità.</p>
+                <div class="empty-state-card">
+                    <div style="background: rgba(61, 139, 255, 0.08); width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
+                        <i class="fa-solid fa-users-slash" style="font-size: 2.5rem; color: var(--primary-accent);"></i>
+                    </div>
+                    <h3 style="color: #fff; font-size: 1.4rem; margin-bottom: 8px;">Nessuno studente assegnato</h3>
+                    <p style="color: var(--text-muted); font-size: 1rem; margin: 0; max-width: 400px; margin: 0 auto;">Al momento non sei referente per nessuna pratica di mobilità.</p>
                 </div>
             {% endif %}
         </div>
     </div>
 </main>
 
-<!-- MODALE RIFIUTO (Richiedi Modifiche) -->
+<!-- =========================================================================
+     MODALE RIFIUTO (Richiedi Modifiche) - ISOLATA DAL MAIN
+     ========================================================================= -->
 <div id="rejectModal" class="glass-modal">
     <div class="modal-content">
-        <button type="button" onclick="closeRejectModal()" style="position: absolute; top: 20px; right: 20px; background: none; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer;">
+        <button type="button" onclick="closeRejectModal()" style="position: absolute; top: 24px; right: 28px; background: rgba(255,255,255,0.05); width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--glass-border); color: #cbd5e1; font-size: 1.15rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s;">
             <i class="fa-solid fa-xmark"></i>
         </button>
 
-        <h2 style="font-size: 1.5rem; color: #ffffff; margin-bottom: 10px;">
-            <i class="fa-solid fa-ban" style="color: #ef4444; margin-right: 8px;"></i> Richiedi Modifiche
+        <h2 style="font-size: 1.4rem; color: #ffffff; margin-top: 0; margin-bottom: 15px; display: flex; align-items: center; gap: 10px; font-weight: 700;">
+            <i class="fa-solid fa-ban" style="color: var(--danger-accent);"></i> Richiedi Modifiche
         </h2>
         
-        <div style="background: rgba(239, 68, 68, 0.05); border-left: 3px solid #ef4444; padding: 12px 15px; border-radius: 6px; margin-bottom: 20px;">
-            <p style="color: var(--text-light); font-size: 0.9rem; margin: 0; line-height: 1.5;">
+        <div style="background: rgba(239, 68, 68, 0.08); border-left: 3px solid var(--danger-accent); padding: 12px 16px; border-radius: 10px; margin-bottom: 22px;">
+            <p style="color: var(--text-light); font-size: 0.88rem; margin: 0; line-height: 1.45;">
                 Stai respingendo la proposta di <strong id="modalStudentName" style="color: #fff;"></strong>.<br>
-                <span id="modalRejectText" style="color: var(--text-muted); font-size: 0.85rem; display: block; margin-top: 5px;">Inserisci le motivazioni tecniche affinché lo studente possa correggere.</span>
+                <span id="modalRejectText" style="color: var(--text-muted); font-size: 0.8rem; display: block; margin-top: 4px;">Inserisci le motivazioni tecniche affinché lo studente possa correggere.</span>
             </p>
         </div>
 
         <form id="rejectForm" method="POST" action="">
             <input type="hidden" name="action" value="reject">
             
-            <label style="display: block; font-size: 0.85rem; color: var(--text-light); font-weight: 600; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">Motivazione del rifiuto *</label>
+            <label style="display: block; font-size: 0.78rem; color: var(--text-muted); font-weight: 700; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.05em;">Motivazione del rifiuto *</label>
             <textarea name="motivazione" class="modal-textarea" placeholder="Descrivi in dettaglio cosa lo studente deve correggere..." required></textarea>
 
-            <div style="display: flex; gap: 15px; justify-content: flex-end;">
-                <button type="button" class="btn-outline" style="padding: 12px 25px !important;" onclick="closeRejectModal()">Annulla</button>
-                <button type="submit" class="btn-danger-outline" style="padding: 12px 25px !important; background: rgba(239, 68, 68, 0.1);">
+            <div style="display: flex; gap: 12px; justify-content: flex-end;">
+                <button type="button" class="btn-outline" onclick="closeRejectModal()">Annulla</button>
+                <button type="submit" class="btn-danger-outline" style="background: rgba(239, 68, 68, 0.12);">
                     <i class="fa-solid fa-paper-plane"></i> Invia Rifiuto
                 </button>
             </div>
@@ -767,25 +809,27 @@
     </div>
 </div>
 
-<!-- MODALE CONFERMA GLOBALE (Per Approvare) -->
+<!-- =========================================================================
+     MODALE CONFERMA GLOBALE - ISOLATA DAL MAIN
+     ========================================================================= -->
 <div id="global-confirm-modal" class="glass-modal">
-    <div class="modal-content" style="text-align: center; max-width: 450px;">
+    <div class="modal-content" style="text-align: center; max-width: 440px; padding: 40px 32px;">
         <div id="global-confirm-icon" class="global-confirm-icon"></div>
-        <h2 id="global-confirm-title" style="margin-bottom: 15px; font-size: 1.5rem; color: #fff;"></h2>
-        <div id="global-confirm-text" style="color: var(--text-light); font-size: 0.95rem; margin-bottom: 30px; line-height: 1.5;"></div>
+        <h2 id="global-confirm-title" style="margin-top: 0; margin-bottom: 12px; font-size: 1.45rem; color: #fff; font-weight: 700;"></h2>
+        <div id="global-confirm-text" style="color: var(--text-light); font-size: 0.92rem; margin-bottom: 28px; line-height: 1.5;"></div>
         
         <form id="global-confirm-form" method="POST" action="">
-            <!-- Il campo hidden action verrà aggiunto via JS in base a cosa stiamo confermando -->
-            <div style="display: flex; gap: 15px; justify-content: center;">
-                <button type="button" class="btn-outline" onclick="document.getElementById('global-confirm-modal').classList.remove('active')">Annulla</button>
-                <button type="submit" class="btn-primary-custom" style="background: #10b981 !important; border: none;">
-                    Conferma Azione
+            <div style="display: flex; gap: 12px; justify-content: center;">
+                <button type="button" class="btn-outline" onclick="closeConfirmModal()" style="flex: 1;">Annulla</button>
+                <button type="submit" class="btn-primary-custom" id="global-confirm-submit" style="flex: 1; justify-content: center;">
+                    Conferma
                 </button>
             </div>
         </form>
     </div>
 </div>
 
+{% include 'components/dashboard_footer.html' %}
 {% endblock %}
 
 {% block scripts %}
@@ -795,90 +839,127 @@
         document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
         
         document.getElementById('tab-' + tabId).classList.add('active');
-        document.querySelector(`.tab-btn[onclick="switchTab('${tabId}')"]`).classList.add('active');
-    }
-
-    function toggleDettagli(elementId) {
-        const el = document.getElementById(elementId);
-        if (el.style.display === "none" || el.style.display === "") {
-            el.style.display = "block";
-            el.style.animation = "blurIn 0.3s ease";
-        } else {
-            el.style.display = "none";
-        }
+        const targetBtn = document.querySelector(`.tab-btn[onclick="switchTab('${tabId}')"]`);
+        if (targetBtn) targetBtn.classList.add('active');
     }
 
     function openRejectModal(appId, studentName, status) {
-        document.getElementById('rejectModal').classList.add('active');
-        document.getElementById('modalStudentName').innerText = studentName;
-        document.getElementById('rejectForm').action = "{{ url_for('lecturer.dashboard') }}valuta/" + appId;
-        
-        const modalText = document.getElementById('modalRejectText');
-        if (status === 'WaitingProfRecognition') {
-            modalText.innerText = "Spiega perché i voti inseriti non corrispondono al Transcript. Lo studente dovrà correggerli e ricaricare il file se necessario.";
-        } else if (status === 'MobilityModificationPending') {
-            modalText.innerText = "Spiega il motivo del blocco alla modifica del piano di studi. Gli esami verranno ripristinati alla versione precedente.";
-        } else {
-            modalText.innerText = "Inserisci le motivazioni didattiche affinché lo studente possa correggere il Learning Agreement.";
+        const modal = document.getElementById('rejectModal');
+        if (modal) {
+            if (modal.parentElement !== document.body) {
+                document.body.appendChild(modal);
+            }
+            document.getElementById('modalStudentName').innerText = studentName;
+            document.getElementById('rejectForm').action = "{{ url_for('lecturer.dashboard') }}valuta/" + appId;
+            
+            const modalText = document.getElementById('modalRejectText');
+            if (status === 'WaitingProfRecognition') {
+                modalText.innerText = "Spiega perché i voti inseriti non corrispondono al Transcript. Lo studente dovrà correggerli e ricaricare il file se necessario.";
+            } else if (status === 'MobilityModificationPending') {
+                modalText.innerText = "Spiega il motivo del blocco alla modifica del piano di studi. Gli esami verranno ripristinati alla versione precedente.";
+            } else {
+                modalText.innerText = "Inserisci le motivazioni didattiche affinché lo studente possa correggere il Learning Agreement.";
+            }
+
+            modal.classList.add('active');
+            document.body.classList.add('modal-open');
         }
     }
 
     function closeRejectModal() {
-        document.getElementById('rejectModal').classList.remove('active');
+        const modal = document.getElementById('rejectModal');
+        if (modal) {
+            modal.classList.remove('active');
+            document.body.classList.remove('modal-open');
+        }
     }
 
-    // ==========================================
-    // LOGICA MODALE DI CONFERMA (Per Approvare)
-    // ==========================================
     function askConfirm(event, title, text, formObj, iconClass, iconHtml) {
         event.preventDefault(); 
-        
-        document.getElementById('global-confirm-title').innerText = title;
-        document.getElementById('global-confirm-text').innerHTML = text; // innerHTML per poter mettere HTML custom!
-        
-        const iconDiv = document.getElementById('global-confirm-icon');
-        if(iconDiv) {
-            iconDiv.className = `global-confirm-icon ${iconClass}`;
-            iconDiv.innerHTML = iconHtml;
-        }
-        
-        const modalForm = document.getElementById('global-confirm-form');
-        if(modalForm) {
-            // FIX CRUCIALE: Prende l'URL effettivo dal form nascosto originario e lo inietta nel Modale.
-            modalForm.action = formObj.getAttribute('action');
-            
-            // Assicuriamoci che l'input hidden 'action=approve' esista nel modale
-            let actionInput = modalForm.querySelector('input[name="action"]');
-            if(!actionInput) {
-                actionInput = document.createElement('input');
-                actionInput.type = 'hidden';
-                actionInput.name = 'action';
-                modalForm.appendChild(actionInput);
+        const modal = document.getElementById('global-confirm-modal');
+        if (modal) {
+            if (modal.parentElement !== document.body) {
+                document.body.appendChild(modal);
             }
-            actionInput.value = 'approve';
+            
+            document.getElementById('global-confirm-title').innerText = title;
+            document.getElementById('global-confirm-text').innerHTML = text;
+            
+            const iconDiv = document.getElementById('global-confirm-icon');
+            if (iconDiv) {
+                iconDiv.className = `global-confirm-icon ${iconClass}`;
+                iconDiv.innerHTML = iconHtml;
+            }
+            
+            const submitBtn = document.getElementById('global-confirm-submit');
+            if (iconClass === 'success') {
+                submitBtn.style.background = 'var(--emerald-accent)';
+                submitBtn.style.boxShadow = '0 4px 14px rgba(16,185,129,0.35)';
+            } else {
+                submitBtn.style.background = 'var(--primary-accent)';
+                submitBtn.style.boxShadow = '0 4px 14px rgba(61,139,255,0.35)';
+            }
+            
+            const modalForm = document.getElementById('global-confirm-form');
+            if (modalForm) {
+                modalForm.action = formObj.getAttribute('action');
+                
+                let actionInput = modalForm.querySelector('input[name="action"]');
+                if (!actionInput) {
+                    actionInput = document.createElement('input');
+                    actionInput.type = 'hidden';
+                    actionInput.name = 'action';
+                    modalForm.appendChild(actionInput);
+                }
+                actionInput.value = 'approve';
+            }
+            
+            modal.classList.add('active');
+            document.body.classList.add('modal-open');
         }
-        
-        document.getElementById('global-confirm-modal').classList.add('active');
     }
 
-    // Ricerca live dinamica anche sui nuovi blocchi studente
+    function closeConfirmModal() {
+        const modal = document.getElementById('global-confirm-modal');
+        if (modal) {
+            modal.classList.remove('active');
+            document.body.classList.remove('modal-open');
+        }
+    }
+
+    // Ricerca live dinamica sui blocchi studente
     document.querySelectorAll(".dossierSearch").forEach(input => {
         input.addEventListener("keyup", function() {
-            const filter = this.value.toLowerCase();
+            const filter = this.value.toLowerCase().trim();
             const targetContainerId = this.getAttribute("data-target");
             const container = document.getElementById(targetContainerId);
-            const dossiers = container.querySelectorAll(".prof-dossier-card");
+            const activeTab = container.querySelector(".tab-content.active");
+            const dossiers = activeTab.querySelectorAll(".prof-dossier-card");
             
             dossiers.forEach(dossier => {
                 const text = dossier.innerText.toLowerCase();
-                if (text.includes(filter)) {
-                    dossier.style.display = ""; // Lascia decidere al CSS se è block o flex
-                } else {
-                    dossier.style.display = "none";
-                }
+                dossier.style.display = text.includes(filter) ? "" : "none";
             });
         });
     });
+
+    // Chiusura con click esterno o tasto Escape
+    document.querySelectorAll('.glass-modal').forEach(modal => {
+        modal.addEventListener('click', function(e) {
+            if (e.target === this) {
+                this.classList.remove('active');
+                document.body.classList.remove('modal-open');
+            }
+        });
+    });
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            document.querySelectorAll('.glass-modal.active').forEach(modal => {
+                modal.classList.remove('active');
+            });
+            document.body.classList.remove('modal-open');
+        }
+    });
 </script>
-{% include 'components/dashboard_footer.html' %}
-{% endblock %}
+{% endblock %} 

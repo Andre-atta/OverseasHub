@@ -33,15 +33,21 @@
         </ul>
     </div>
     
-    <!-- Mobile action buttons (Profilo e Logout) -->
+    <!-- Mobile action buttons (Profilo, Impostazioni e Logout) -->
     <div class="project-section" style="margin-top: auto; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 25px;">
         <div class="user-profile-badge" style="display: flex; align-items: center; gap: 12px; margin-bottom: 20px; font-size: 1.1rem; color: var(--text-light);">
             <i class="fa-regular fa-circle-user" style="font-size: 1.8rem; color: var(--primary-color);"></i>
             <span>{{ current_user.first_name }} {{ current_user.last_name }}</span>
         </div>
-        <a href="{{ url_for('auth.logout') }}" class="btn-outline" style="border-color: #ef4444; color: #ef4444; text-align: center; display: flex; justify-content: center; align-items: center; gap: 10px;">
-            <i class="fa-solid fa-arrow-right-from-bracket"></i> Esci
-        </a>
+        
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+            <a href="{{ url_for('auth.settings') }}" class="btn-outline" style="border-color: rgba(255,255,255,0.2); color: #fff; text-align: center; display: flex; justify-content: center; align-items: center; gap: 10px;">
+                <i class="fa-solid fa-gear"></i> Impostazioni
+            </a>
+            <a href="{{ url_for('auth.logout') }}" class="btn-outline" style="border-color: #ef4444; color: #ef4444; text-align: center; display: flex; justify-content: center; align-items: center; gap: 10px;">
+                <i class="fa-solid fa-arrow-right-from-bracket"></i> Esci
+            </a>
+        </div>
     </div>
 </div>
 
@@ -69,24 +75,30 @@
             <a href="{{ url_for('lecturer.history') }}" class="{% if request.endpoint == 'lecturer.history' %}active{% endif %}">Archivio Storico</a>
             
         {% elif current_user.role == 'overseas_staff' %}
-            <a href="{{ url_for('overseas_staff.dashboard') }}" class="{% if request.endpoint == 'overseas_staff.dashboard' %}active{% endif %}">La mia Scrivania</a>
-            <a href="#">Gestione Bandi</a>
-            <a href="#">Tutte le Pratiche</a>
-            <a href="#">Anagrafica Sedi</a>
-        {% endif %}
+    <a href="{{ url_for('overseas_staff.dashboard') }}" class="{% if request.endpoint == 'overseas_staff.dashboard' %}active{% endif %}">Console Ufficio</a>
+    <a href="{{ url_for('overseas_staff.global_archive') }}" class="{% if request.endpoint == 'overseas_staff.global_archive' %}active{% endif %}">Archivio Globale</a>
+    <a href="{{ url_for('overseas_staff.global_statistics') }}" class="{% if request.endpoint == 'overseas_staff.global_statistics' %}active{% endif %}">Statistiche</a>
+    <a href="{{ url_for('overseas_staff.manage_institutions') }}" class="{% if request.endpoint in ['overseas_staff.manage_institutions', 'overseas_staff.manage_lecturers', 'overseas_staff.manage_students'] %}active{% endif %}">Gestione Sistema</a>
+{% endif %}
         
         <div class="nav-slider"></div>
     </nav>
 
-    <!-- Desktop action buttons (Profilo e Logout) -->
+    <!-- Desktop action buttons (Profilo, Impostazioni e Logout) -->
     <div class="nav-actions desktop-only" style="display: flex; align-items: center; gap: 20px;">
         <div class="user-profile-badge" style="display: flex; align-items: center; gap: 8px; font-weight: 500;">
             <i class="fa-regular fa-circle-user" style="font-size: 1.2rem; color: var(--primary-color);"></i>
             <span>{{ current_user.first_name }} {{ current_user.last_name }}</span>
         </div>
-        <a href="{{ url_for('auth.logout') }}" class="btn-outline" style="border-color: #ef4444; color: #ef4444; padding: 6px 15px;">
-            <i class="fa-solid fa-arrow-right-from-bracket"></i> Esci
-        </a>
+        
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <a href="{{ url_for('auth.settings') }}" class="btn-outline" style="border-color: rgba(255,255,255,0.2); color: #fff; padding: 6px 12px;" title="Impostazioni Account">
+                <i class="fa-solid fa-gear"></i>
+            </a>
+            <a href="{{ url_for('auth.logout') }}" class="btn-outline" style="border-color: #ef4444; color: #ef4444; padding: 6px 15px;" title="Disconnettiti">
+                <i class="fa-solid fa-arrow-right-from-bracket"></i> Esci
+            </a>
+        </div>
     </div>
 
     <!-- Mobile hamburger trigger icon -->

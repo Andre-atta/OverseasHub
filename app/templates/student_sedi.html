@@ -166,6 +166,35 @@
             .inst-website { max-width: 90%; }
             .inst-actions { width: 100%; }
         }
+        /* ==============================
+           BADGE STATO PRATICHE (Non cliccabili)
+           ============================== */
+        .status-indicator-pill {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            width: 100%;
+            cursor: default; /* Mostra che non è cliccabile */
+            pointer-events: none;
+            letter-spacing: 0.02em;
+        }
+
+        .status-indicator-pill.active {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px dashed rgba(16, 185, 129, 0.35);
+            color: var(--emerald-accent);
+        }
+
+        .status-indicator-pill.closed {
+            background: rgba(61, 139, 255, 0.1);
+            border: 1px dashed rgba(61, 139, 255, 0.35);
+            color: var(--primary-accent);
+        }
     </style>
 {% endblock %}
 
@@ -221,6 +250,35 @@
                         <i class="fa-solid fa-plane-departure"></i> Avvia Candidatura
                     </a>
                 </div>
+
+                <!-- NUOVA SEZIONE: CONTROLLO STATO PRATICHE -->
+                {% set stati_pratica = status_sedi.get(inst.institution_id, []) %}
+                {% if stati_pratica %}
+                    
+                    <!-- Analizziamo gli stati presenti per questo ateneo -->
+                    {% set ns = namespace(ha_attiva=false, ha_conclusa=false) %}
+                    {% for stato in stati_pratica %}
+                        {% if stato == 'Closed' %}
+                            {% set ns.ha_conclusa = true %}
+                        {% elif stato not in ['Cancelled', 'Draft'] %}
+                            {% set ns.ha_attiva = true %}
+                        {% endif %}
+                    {% endfor %}
+
+                    <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 12px;">
+                        {% if ns.ha_attiva %}
+                            <div class="status-indicator-pill active">
+                                <i class="fa-solid fa-spinner fa-spin"></i> Hai una pratica in corso qui
+                            </div>
+                        {% endif %}
+                        
+                        {% if ns.ha_conclusa %}
+                            <div class="status-indicator-pill closed">
+                                <i class="fa-solid fa-award"></i> Hai concluso una mobilità qui
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endif %}
             </div>
         </div>
         {% endfor %}

@@ -57,14 +57,20 @@ def evaluate_application(app_id):
         
         if action == 'approve':
             if pratica.application_status == 'MobilityModificationPending':
-                # --- LA MAGIA DEL ROLLBACK IN ITINERE (ACCETTAZIONE) ---
-                for ex in MappedExam.query.filter_by(application_id=pratica.application_id, status='Approved').all():
-                    db.session.delete(ex)
-                for exam in MappedExam.query.filter_by(application_id=pratica.application_id, status='Pending').all():
-                    exam.status = 'Approved'
+                
+                # --- LA MAGIA DEL ROLLBACK IN ITINERE (ACCETTAZIONE) CON FIX EDGE CASE ---
+                pending_exams = MappedExam.query.filter_by(application_id=pratica.application_id, status='Pending').all()
+                
+                # Applica il cambio esami SOLO se ci sono modifiche pendenti, 
+                # altrimenti lo studente ha solo aggiornato il PDF e non tocchiamo il DB esami.
+                if pending_exams:
+                    for ex in MappedExam.query.filter_by(application_id=pratica.application_id, status='Approved').all():
+                        db.session.delete(ex)
+                    for exam in pending_exams:
+                        exam.status = 'Approved'
                 
                 pratica.application_status = 'InMobility'
-                messaggio = "Modifica in itinere approvata! Il nuovo piano di studi è ora ufficiale."
+                messaggio = "Modifica in itinere approvata! Il nuovo Learning Agreement è ora ufficiale."
                 
             elif pratica.application_status == 'WaitingProfRecognition':
                 # FASE 3: Approvazione dei voti finali da parte del docente
@@ -110,6 +116,7 @@ def evaluate_application(app_id):
         flash(f"Errore: {str(e)}", "danger")
         
     return redirect(url_for('lecturer.dashboard'))
+
 @lecturer_bp.route('/history')
 @login_required
 def history():

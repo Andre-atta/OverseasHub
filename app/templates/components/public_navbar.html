@@ -32,7 +32,7 @@
             {% elif current_user.role == 'lecturer' %}
                 <a href="{{ url_for('lecturer.dashboard') }}" class="btn-primary-custom" style="text-align: center;">Area Docente</a>
             {% elif current_user.role == 'overseas_staff' %}
-                <a href="{{ url_for('staff.dashboard') }}" class="btn-primary-custom" style="text-align: center;">Area Ufficio</a>
+                <a href="{{ url_for('overseas_staff.dashboard') }}" class="btn-primary-custom" style="text-align: center;">Area Ufficio</a>
             {% else %}
                 <a href="/" class="btn-primary-custom" style="text-align: center;">La mia Area</a>
             {% endif %}
@@ -74,7 +74,7 @@
             {% elif current_user.role == 'lecturer' %}
                 <a href="{{ url_for('lecturer.dashboard') }}" class="btn-primary-custom">Area Docente</a>
             {% elif current_user.role == 'overseas_staff' %}
-                <a href="{{ url_for('staff.dashboard') }}" class="btn-primary-custom">Area Ufficio</a>
+                <a href="{{ url_for('overseas_staff.dashboard') }}" class="btn-primary-custom" style="text-align: center;">Area Ufficio</a>
             {% endif %}
         {% else %}
             <a href="{{ url_for('auth.login') }}" class="btn-outline">Accedi</a>

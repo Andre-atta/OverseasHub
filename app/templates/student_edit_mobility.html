@@ -133,7 +133,7 @@
         .summary-section:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
         .summary-section h4 { color: var(--primary-color); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; }
         .summary-section p, .summary-section li { color: var(--text-light); font-size: 0.95rem; line-height: 1.6; }
-        .summary-item { background: rgba(0,0,0,0.2); padding: 12px; border-radius: 8px; margin-bottom: 10px; border-left: 2px solid var(--primary-color); }
+        .summary-item { background: rgba(0,0,0,0.2); padding: 12px; border-radius: 8px; margin-bottom: 10px; border-left: 2px solid var(--border-glass); }
 
         /* MODALI E ANIMAZIONI */
         .glass-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(8px); z-index: 9999; display: flex; align-items: center; justify-content: center; opacity: 0; visibility: hidden; transition: all 0.3s ease; }
@@ -374,6 +374,7 @@
 
             <div class="action-bar">
                 <a href="{{ url_for('student.dashboard') }}" class="btn-clean btn-outline"><i class="fa-solid fa-xmark"></i> Annulla</a>
+                <!-- IL BOTTONE CHE NON ANDAVA: ORA CHIAMA LA FUNZIONE ESATTA goToSummary() -->
                 <button type="button" class="btn-clean btn-submit" onclick="goToSummary()">Continua al Riepilogo <i class="fa-solid fa-arrow-right" style="margin-left: 5px;"></i></button>
             </div>
         </div>
@@ -385,7 +386,7 @@
 
             <div class="action-bar" style="margin-top: 20px;">
                 <button type="button" class="btn-clean btn-outline" onclick="goBackToEdit()"><i class="fa-solid fa-arrow-left"></i> Torna alla Modifica</button>
-                <button type="button" class="btn-clean btn-submit" onclick="handleFormSubmit(event)">Conferma e Salva Pratica <i class="fa-solid fa-paper-plane" style="margin-left: 5px;"></i></button>
+                <button type="submit" class="btn-clean btn-submit" onclick="handleFormSubmit(event)">Conferma e Salva Pratica <i class="fa-solid fa-paper-plane" style="margin-left: 5px;"></i></button>
             </div>
         </div>
 
@@ -424,7 +425,9 @@
 {% block scripts %}
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <script src="https://npmcdn.com/flatpickr/dist/l10n/it.js"></script>
+
 <script>
+    // Variabile Universale per gestire sia New che Edit senza errori
     const isLockedMode = {% if pratica and pratica.application_status == 'MobilityModificationPending' %}true{% else %}false{% endif %};
     const userCourse = "{{ current_user.student.study_course }}";
     let localExamsCache = [];
@@ -432,157 +435,106 @@
     // MAPPA DELLE DISPONIBILITA' E DATE (Backend)
     const availabilityMap = {{ availability_map|safe if availability_map is defined else '{}' }};
     const existingDates = {{ existing_dates|safe if existing_dates is defined else '[]' }};
-    
-    // Variabili Globali per i calendari
-    let arrivalPicker;
-    let returnPicker;
-
-    // Helper per trovare la label se un giorno è occupato
-    function getOccupiedLabel(dateObj) {
-        let checkTime = dateObj.getTime();
-        for (let i = 0; i < existingDates.length; i++) {
-            let start = new Date(existingDates[i].from + "T00:00:00").getTime();
-            let end = new Date(existingDates[i].to + "T00:00:00").getTime();
-            if (checkTime >= start && checkTime <= end) {
-                return existingDates[i].label || "Altra Mobilità";
-            }
-        }
-        return null;
-    }
-
-    // ==========================================
-    // AGGIORNAMENTO DINAMICO DEI LIMITI TEMPORALI (Core Logic)
-    // ==========================================
-    function updateDateBoundaries(forceReset = false) {
-        const yearVal = document.getElementById('select_year').value;
-        const periodVal = document.getElementById('select_period').value;
-
-        if (!yearVal || !periodVal || isLockedMode) return;
-
-        const startYear = parseInt(yearVal.split('/')[0]);
-        const endYear = parseInt(yearVal.split('/')[1]);
-
-        let minD, maxD;
-
-        if (periodVal === 'FirstSemester') {
-            minD = `${startYear}-08-01`; 
-            maxD = `${endYear}-03-15`;   
-        } else if (periodVal === 'SecondSemester') {
-            minD = `${endYear}-01-15`;   
-            maxD = `${endYear}-09-30`;   
-        } else if (periodVal === 'FullYear') {
-            minD = `${startYear}-08-01`;
-            maxD = `${endYear}-09-30`;
-        }
-
-        let shouldClear = false;
-        
-        if (arrivalPicker && arrivalPicker.selectedDates.length > 0) {
-            let currArr = arrivalPicker.selectedDates[0];
-            if (currArr < new Date(minD + "T00:00:00") || currArr > new Date(maxD + "T00:00:00")) {
-                shouldClear = true;
-            }
-        }
-        
-        if (returnPicker && returnPicker.selectedDates.length > 0) {
-            let currRet = returnPicker.selectedDates[0];
-            if (currRet < new Date(minD + "T00:00:00") || currRet > new Date(maxD + "T00:00:00")) {
-                shouldClear = true;
-            }
-        }
-
-        if (forceReset && shouldClear) {
-            arrivalPicker.clear();
-            returnPicker.clear();
-            const msgDiv = document.createElement('div');
-            msgDiv.innerHTML = `<span style="color:#f59e0b; font-size:0.8rem;"><i class="fa-solid fa-triangle-exclamation"></i> Date resettate: fuori dal nuovo periodo.</span>`;
-            document.getElementById('arrival_date').parentElement.appendChild(msgDiv);
-            setTimeout(() => msgDiv.remove(), 4000);
-        }
-
-        if (arrivalPicker) {
-            arrivalPicker.set('minDate', null);
-            arrivalPicker.set('maxDate', null);
-            arrivalPicker.set('minDate', minD);
-            arrivalPicker.set('maxDate', maxD);
-            if (arrivalPicker.selectedDates.length === 0) {
-                arrivalPicker.jumpToDate(minD);
-            }
-        }
-        
-        if (returnPicker) {
-            returnPicker.set('minDate', null);
-            returnPicker.set('maxDate', null);
-            
-            let minRet = minD;
-            if (arrivalPicker && arrivalPicker.selectedDates.length > 0) {
-                let arrDateObj = new Date(arrivalPicker.selectedDates[0]);
-                arrDateObj.setDate(arrDateObj.getDate() + 1);
-                minRet = arrDateObj.toISOString().split('T')[0];
-            }
-            
-            returnPicker.set('minDate', minRet);
-            returnPicker.set('maxDate', maxD);
-            
-            if (returnPicker.selectedDates.length === 0) {
-                returnPicker.jumpToDate(minRet);
-            }
-        }
-    }
-
 
     document.addEventListener("DOMContentLoaded", function() {
         
-        // INIT FLATPICKR CALENDARI 
-        if (!isLockedMode) {
-            returnPicker = flatpickr("#return_date", {
-                locale: "it",
-                dateFormat: "Y-m-d",
-                altInput: true,
-                altFormat: "d/m/Y",
-                disableMobile: "true",
-                disable: existingDates,
-                onDayCreate: function(dObj, dStr, fp, dayElem) {
-                    let label = getOccupiedLabel(dayElem.dateObj);
-                    if (label) {
-                        dayElem.classList.add("occupied-date");
-                        dayElem.title = "Impegnato: " + label;
-                    }
+        // ==========================================
+        // 1. HELPER PER LE DATE OCCUPATE
+        // ==========================================
+        function getOccupiedLabel(dateObj) {
+            let checkTime = dateObj.getTime();
+            for (let i = 0; i < existingDates.length; i++) {
+                let start = new Date(existingDates[i].from + "T00:00:00").getTime();
+                let end = new Date(existingDates[i].to + "T00:00:00").getTime();
+                if (checkTime >= start && checkTime <= end) {
+                    return existingDates[i].label || "Altra Mobilità";
                 }
-            });
-
-            arrivalPicker = flatpickr("#arrival_date", {
-                locale: "it",
-                dateFormat: "Y-m-d",
-                altInput: true,
-                altFormat: "d/m/Y",
-                disableMobile: "true",
-                disable: existingDates,
-                onDayCreate: function(dObj, dStr, fp, dayElem) {
-                    let label = getOccupiedLabel(dayElem.dateObj);
-                    if (label) {
-                        dayElem.classList.add("occupied-date");
-                        dayElem.title = "Impegnato: " + label;
-                    }
-                },
-                onChange: function(selectedDates, dateStr, instance) {
-                    if (selectedDates.length > 0) {
-                        let arrivalDate = selectedDates[0];
-                        let minReturn = new Date(arrivalDate);
-                        minReturn.setDate(minReturn.getDate() + 1);
-                        returnPicker.set('minDate', minReturn);
-                        
-                        let currentReturn = returnPicker.selectedDates[0];
-                        if (currentReturn && currentReturn <= arrivalDate) {
-                            returnPicker.clear();
-                        }
-                    }
-                }
-            });
+            }
+            return null;
         }
 
         // ==========================================
-        // GESTIONE DEL BLOCCO SEMESTRI
+        // 2. FUNZIONE PRINCIPALE: UPDATE DINAMICO
+        // ==========================================
+        function updateDateBoundaries(forceReset = false) {
+            const yearVal = document.getElementById('select_year').value;
+            const periodVal = document.getElementById('select_period').value;
+
+            if (!yearVal || !periodVal || isLockedMode) return;
+
+            const startYear = parseInt(yearVal.split('/')[0]);
+            const endYear = parseInt(yearVal.split('/')[1]);
+
+            let minD, maxD;
+
+            if (periodVal === 'FirstSemester') {
+                minD = `${startYear}-08-01`; 
+                maxD = `${endYear}-03-15`;   
+            } else if (periodVal === 'SecondSemester') {
+                minD = `${endYear}-01-15`;   
+                maxD = `${endYear}-09-30`;   
+            } else if (periodVal === 'FullYear') {
+                minD = `${startYear}-08-01`;
+                maxD = `${endYear}-09-30`;
+            }
+
+            let shouldClear = false;
+            
+            if (window.arrivalPicker && window.arrivalPicker.selectedDates.length > 0) {
+                let currArr = window.arrivalPicker.selectedDates[0];
+                if (currArr < new Date(minD + "T00:00:00") || currArr > new Date(maxD + "T00:00:00")) {
+                    shouldClear = true;
+                }
+            }
+            
+            if (window.returnPicker && window.returnPicker.selectedDates.length > 0) {
+                let currRet = window.returnPicker.selectedDates[0];
+                if (currRet < new Date(minD + "T00:00:00") || currRet > new Date(maxD + "T00:00:00")) {
+                    shouldClear = true;
+                }
+            }
+
+            if (forceReset && shouldClear) {
+                window.arrivalPicker.clear();
+                window.returnPicker.clear();
+                const msgDiv = document.createElement('div');
+                msgDiv.innerHTML = `<span style="color:#f59e0b; font-size:0.8rem;"><i class="fa-solid fa-triangle-exclamation"></i> Date resettate: fuori dal nuovo periodo.</span>`;
+                document.getElementById('arrival_date').parentElement.appendChild(msgDiv);
+                setTimeout(() => msgDiv.remove(), 4000);
+            }
+
+            if (window.arrivalPicker) {
+                window.arrivalPicker.set('minDate', null);
+                window.arrivalPicker.set('maxDate', null);
+                window.arrivalPicker.set('minDate', minD);
+                window.arrivalPicker.set('maxDate', maxD);
+                if (window.arrivalPicker.selectedDates.length === 0) {
+                    window.arrivalPicker.jumpToDate(minD);
+                }
+            }
+            
+            if (window.returnPicker) {
+                window.returnPicker.set('minDate', null);
+                window.returnPicker.set('maxDate', null);
+                
+                let minRet = minD;
+                if (window.arrivalPicker && window.arrivalPicker.selectedDates.length > 0) {
+                    let arrDateObj = new Date(window.arrivalPicker.selectedDates[0]);
+                    arrDateObj.setDate(arrDateObj.getDate() + 1);
+                    minRet = arrDateObj.toISOString().split('T')[0];
+                }
+                
+                window.returnPicker.set('minDate', minRet);
+                window.returnPicker.set('maxDate', maxD);
+                
+                if (window.returnPicker.selectedDates.length === 0) {
+                    window.returnPicker.jumpToDate(minRet);
+                }
+            }
+        }
+
+        // ==========================================
+        // 3. CONTROLLO BLOCCO SEMESTRI E INIT
         // ==========================================
         const yearSelect = document.getElementById('select_year');
         const periodSelect = document.getElementById('select_period');
@@ -603,7 +555,6 @@
                 }
             });
 
-            // Logica Disabilitazione
             if (existingPeriods.includes('FullYear')) {
                 Array.from(periodSelect.options).forEach(opt => {
                     if(opt.value !== "") {
@@ -650,11 +601,10 @@
             }
         }
 
-        if (yearSelect && periodSelect) {
+        if (yearSelect && periodSelect && !isLockedMode) {
             yearSelect.addEventListener('change', function(e) {
                 applyPeriodLocks();
                 
-                // Forza il riavvio del campo periodo
                 if (e.isTrusted) {
                     periodSelect.value = "";
                 }
@@ -666,35 +616,82 @@
                 updateDateBoundaries(true);
             });
 
-            // Esecuzione immediata all'avvio per caricare lo stato corretto (Modifica Pratica precompilata)
             if (yearSelect.value) {
                 applyPeriodLocks();
-                
-                // Manteniamo il valore scelto dal database se non è stato bloccato
                 const dbValue = "{{ pratica.expected_period }}";
                 const opt = periodSelect.querySelector(`option[value="${dbValue}"]`);
                 if (opt && !opt.disabled) {
                     periodSelect.value = dbValue;
                 }
-                
                 setTimeout(() => updateDateBoundaries(false), 300);
             }
         }
 
-        // CARICAMENTO ESAMI
+        // INIT FLATPICKR CALENDARI 
+        if (!isLockedMode) {
+            window.returnPicker = flatpickr("#return_date", {
+                locale: "it",
+                dateFormat: "Y-m-d",
+                altInput: true,
+                altFormat: "d/m/Y",
+                disableMobile: "true",
+                disable: existingDates,
+                onDayCreate: function(dObj, dStr, fp, dayElem) {
+                    let label = getOccupiedLabel(dayElem.dateObj);
+                    if (label) {
+                        dayElem.classList.add("occupied-date");
+                        dayElem.title = "Impegnato: " + label;
+                    }
+                }
+            });
+
+            window.arrivalPicker = flatpickr("#arrival_date", {
+                locale: "it",
+                dateFormat: "Y-m-d",
+                altInput: true,
+                altFormat: "d/m/Y",
+                disableMobile: "true",
+                disable: existingDates,
+                onDayCreate: function(dObj, dStr, fp, dayElem) {
+                    let label = getOccupiedLabel(dayElem.dateObj);
+                    if (label) {
+                        dayElem.classList.add("occupied-date");
+                        dayElem.title = "Impegnato: " + label;
+                    }
+                },
+                onChange: function(selectedDates, dateStr, instance) {
+                    if (selectedDates.length > 0) {
+                        let arrivalDate = selectedDates[0];
+                        let minReturn = new Date(arrivalDate);
+                        minReturn.setDate(minReturn.getDate() + 1);
+                        window.returnPicker.set('minDate', minReturn);
+                        
+                        let currentReturn = window.returnPicker.selectedDates[0];
+                        if (currentReturn && currentReturn <= arrivalDate) {
+                            window.returnPicker.clear();
+                        }
+                    }
+                }
+            });
+        }
+
+        // 5. CARICAMENTO ASINCRONO ESAMI
         fetch("{{ url_for('static', filename='data/exams_list.json') }}")
             .then(response => response.json())
             .then(data => {
                 localExamsCache = data.exams.filter(exam => exam.study_course === userCourse);
+                
                 const existingSelects = document.querySelectorAll('.l-course');
                 existingSelects.forEach(select => {
                     populateSelectDropdown(select);
                 });
+
                 const templateSelect = document.getElementById('exam-template').content.querySelector('.l-course');
                 if(templateSelect) populateSelectDropdown(templateSelect);
             })
             .catch(error => console.error("Errore nel caricamento degli esami:", error));
 
+        // 6. SELEZIONE CARD ISTITUTI
         if (!isLockedMode) {
             const uniCards = document.querySelectorAll('.uni-card');
             uniCards.forEach(card => {
@@ -708,6 +705,7 @@
         }
     });
 
+    // Funzione centralizzata per popolare le tendine
     function populateSelectDropdown(selectElement) {
         selectElement.innerHTML = '<option value="" disabled selected>Scegli l\'esame corrispondente...</option>';
         const preSelectedCode = selectElement.getAttribute('data-selected');
@@ -716,11 +714,15 @@
             const opt = document.createElement('option');
             opt.value = `${exam.local_code}|${exam.local_title}|${exam.local_credits}`;
             opt.textContent = `[${exam.local_code}] ${exam.local_title} (${exam.local_credits} CFU)`;
-            if (preSelectedCode === exam.local_code) opt.selected = true;
+            
+            if (preSelectedCode === exam.local_code) {
+                opt.selected = true;
+            }
             selectElement.appendChild(opt);
         });
     }
 
+    // AGGIUNGI / RIMUOVI ESAMI
     function addExam() {
         const template = document.getElementById('exam-template');
         const container = document.getElementById('exams-container');
@@ -737,127 +739,47 @@
         }
     }
 
+    // MODALE ERRORE VALIDAZIONE 
     function showValidationError(title, text) {
         document.getElementById('global-confirm-title').innerText = title;
         document.getElementById('global-confirm-text').innerText = text;
+        
         const iconDiv = document.getElementById('global-confirm-icon');
         iconDiv.className = `global-confirm-icon warning`;
         iconDiv.innerHTML = `<i class="fa-solid fa-triangle-exclamation" style="color: #f59e0b;"></i>`;
-        document.getElementById('global-confirm-form').style.display = 'none';
         
-        const cancelBtn = document.querySelector('.global-confirm-actions .btn-outline');
-        if(cancelBtn){
-            cancelBtn.innerText = 'Ho capito';
-            cancelBtn.style.flex = 'none';
-            cancelBtn.style.width = '100%';
-            cancelBtn.onclick = function() {
-                document.getElementById('global-confirm-modal').classList.remove('active');
-                setTimeout(() => {
-                    document.getElementById('global-confirm-form').style.display = 'block';
-                    cancelBtn.innerText = 'Annulla';
-                    cancelBtn.style.flex = '1';
-                    cancelBtn.style.width = 'auto';
-                }, 300);
-            };
-        }
+        document.getElementById('global-confirm-form').style.display = 'none';
         document.getElementById('global-confirm-modal').classList.add('active');
     }
 
-    function nextStep(current) {
-        if (current === 1) {
-            if (!document.querySelector('input[name="institution_id"]:checked')) { 
-                showValidationError("Destinazione Mancante", "Devi selezionare un'università ospitante."); 
-                return; 
-            }
-        }
-        if (current === 2) {
-            const arrVal = document.getElementById('arrival_date').value;
-            const retVal = document.getElementById('return_date').value;
-
-            if (!document.getElementById('select_year').value || !document.getElementById('select_period').value || !document.getElementById('select_prof').value || !arrVal || !retVal) { 
-                showValidationError("Dati Incompleti", "Assicurati di aver compilato tutti i campi obblligatori."); 
-                return; 
-            }
-            
-            if(!isLockedMode) {
-                const d1 = new Date(arrVal);
-                const d2 = new Date(retVal);
-                
-                if(d2 <= d1) {
-                    showValidationError("Date Invalide", "La data di rientro deve essere successiva alla data di arrivo.");
-                    return;
-                }
-
-                let hasOverlap = false;
-                existingDates.forEach(range => {
-                    const rStart = new Date(range.from);
-                    const rEnd = new Date(range.to);
-                    if (d1 <= rEnd && rStart <= d2) {
-                        hasOverlap = true;
-                    }
-                });
-
-                if(hasOverlap) {
-                    showValidationError("Sovrapposizione Date", "Il periodo scelto si sovrappone con un'altra tua pratica. Controlla il calendario e modifica le date.");
-                    return;
-                }
-
-                const selectedPeriod = document.getElementById('select_period');
-                if(selectedPeriod.options[selectedPeriod.selectedIndex].disabled) {
-                    showValidationError("Periodo Non Disponibile", "Hai selezionato un periodo accademico già occupato da un'altra pratica di mobilità.");
-                    return;
-                }
-            }
-        }
-        if (current === 3) {
-            const step3Inputs = document.getElementById('step-3').querySelectorAll('input, select');
-            let isValid = true;
-            step3Inputs.forEach(input => {
-                if(!input.checkValidity()) {
-                    input.reportValidity();
-                    isValid = false;
-                }
-            });
-            if(!isValid) return;
-
-            const firstCode = document.querySelector('.f-code').value;
-            if(!firstCode) { 
-                showValidationError("Esami Mancanti", "Devi inserire almeno un esame estero nel tuo Learning Agreement."); 
-                return; 
-            }
-            buildSummary();
+    // ==========================================
+    // FUNZIONE DI AVANZAMENTO AL RIEPILOGO
+    // ==========================================
+    function goToSummary() {
+        // Controllo Validazione Base HTML5
+        const editForm = document.getElementById('edit-form');
+        if (!editForm.checkValidity()) {
+            editForm.reportValidity();
+            return;
         }
 
-        const next = current + 1;
-        document.getElementById(`step-${current}`).style.display = 'none';
-        document.getElementById(`step-${next}`).style.display = 'block';
+        // Controllo che ci sia almeno un esame inserito
+        const firstCode = document.querySelector('.f-code');
+        if(!firstCode || !firstCode.value) { 
+            showValidationError("Esami Mancanti", "Devi inserire almeno un esame estero nel tuo Learning Agreement."); 
+            return; 
+        }
+
+        // Se passiamo i controlli, generiamo l'HTML e mostriamo il riepilogo
+        buildSummary();
+        document.getElementById('edit-section').style.display = 'none';
+        document.getElementById('summary-section').style.display = 'block';
         window.scrollTo(0, 0);
-        updateStepper(next);
     }
 
-    function prevStep(current) {
-        const prev = current - 1;
-        document.getElementById(`step-${current}`).style.display = 'none';
-        document.getElementById(`step-${prev}`).style.display = 'block';
-        window.scrollTo(0, 0);
-        updateStepper(prev);
-    }
-
-    function updateStepper(step) {
-        const bar = document.getElementById('progress-fill');
-        if (step === 1) bar.style.width = '0%';
-        if (step === 2) bar.style.width = '33.3%';
-        if (step === 3) bar.style.width = '66.6%';
-        if (step === 4) bar.style.width = '100%';
-
-        for(let i=1; i<=4; i++) document.getElementById(`indicator-${i}`).className = 'wizard-step';
-        for(let i=1; i<step; i++) document.getElementById(`indicator-${i}`).classList.add('completed');
-        document.getElementById(`indicator-${step}`).classList.add('active');
-    }
-
+    // GENERAZIONE RIEPILOGO (STEP 4)
     function buildSummary() {
         let html = '';
-
         let uniName, yearText, periodText, profText, rawArrival, rawReturn;
 
         if (isLockedMode) {
@@ -896,7 +818,6 @@
 
         let formatArrival = rawArrival ? rawArrival.split('-').reverse().join('/') : '';
         let formatReturn = rawReturn ? rawReturn.split('-').reverse().join('/') : '';
-        
         const notes = document.getElementById('text_notes').value || 'Nessuna nota aggiuntiva';
 
         html += `
@@ -949,16 +870,20 @@
         document.getElementById('summary-content').innerHTML = html;
     }
 
+    // INVIO FINALE AL BACKEND
     function handleFormSubmit(e) {
         e.preventDefault(); 
+        
         const overlay = document.getElementById('success-overlay');
         const iconContainer = document.getElementById('success-icon');
-        const form = document.getElementById('edit-form') || document.getElementById('wizard-form'); 
+        const form = document.getElementById('edit-form'); 
         
         overlay.classList.add('active');
+        
         setTimeout(() => {
             iconContainer.classList.add('done');
             document.getElementById('success-message').innerHTML = 'Pratica salvata correttamente!<br><span style="font-size:1rem; font-weight:400; color:var(--text-muted); display:block; margin-top:10px;">Salvataggio nel database in corso...</span>';
+            
             setTimeout(() => {
                 form.submit();
             }, 2000);

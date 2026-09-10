@@ -1,6 +1,6 @@
 """
 Modulo di Autenticazione (Blueprint)
-Gestisce registrazione, login, OTP, e recupero password.
+Gestisce registrazione, login, OTP, recupero password e impostazioni profilo.
 """
 from flask import Blueprint, render_template, request, redirect, url_for, flash, jsonify, session, current_app
 from flask_login import login_user, logout_user, login_required, current_user
@@ -315,6 +315,81 @@ def reset_password(token):
             return redirect(url_for('auth.login'))
             
     return render_template("reset_password.html", token=token)
+
+@auth_bp.route("/settings", methods=["GET", "POST"])
+@login_required
+def settings():
+    if request.method == "POST":
+        # Dati anagrafici base
+        first_name = request.form.get("first_name", "").strip()
+        last_name = request.form.get("last_name", "").strip()
+        email = request.form.get("email", "").strip().lower()
+        new_password = request.form.get("new_password", "")
+        
+        # Nuovi campi opzionali
+        birth_date_str = request.form.get("birth_date", "").strip()
+        personal_phone = request.form.get("personal_phone", "").strip() or None
+        street = request.form.get("street", "").strip() or None
+        city = request.form.get("city", "").strip() or None
+        province = request.form.get("province", "").strip().upper() or None
+        zip_code_str = request.form.get("zip_code", "").strip()
+
+        if not first_name or not last_name or not email:
+            flash("Nome, cognome ed email sono campi obbligatori.", "danger")
+            return redirect(url_for("auth.settings"))
+
+        try:
+            # Validazione CAP
+            zip_code = None
+            if zip_code_str:
+                if not zip_code_str.isdigit() or len(zip_code_str) != 5:
+                    flash("Il CAP deve contenere esattamente 5 cifre numeriche.", "danger")
+                    return redirect(url_for("auth.settings"))
+                zip_code = int(zip_code_str)
+
+            # Validazione Data di nascita
+            birth_date = current_user.birth_date
+            if birth_date_str:
+                birth_date = datetime.strptime(birth_date_str, "%Y-%m-%d").date()
+
+            # Controllo Email duplicata
+            if email != current_user.email:
+                existing_user = User.query.filter_by(email=email).first()
+                if existing_user:
+                    flash("Questa email è già in uso da un altro account.", "danger")
+                    return redirect(url_for("auth.settings"))
+            
+            # Aggiornamento dati su DB
+            current_user.first_name = first_name
+            current_user.last_name = last_name
+            current_user.email = email
+            current_user.birth_date = birth_date
+            current_user.personal_phone = personal_phone
+            current_user.street = street
+            current_user.city = city
+            current_user.province = province
+            current_user.zip_code = zip_code
+            
+            if new_password:
+                if not check_password_complexity(new_password):
+                    flash("La nuova password non rispetta i requisiti di sicurezza.", "danger")
+                    return redirect(url_for("auth.settings"))
+                current_user.password_hash = generate_password_hash(new_password)
+
+            db.session.commit()
+            flash("Profilo aggiornato con successo!", "success")
+            
+        except ValueError:
+            db.session.rollback()
+            flash("Formato della data di nascita non valido.", "danger")
+        except Exception as e:
+            db.session.rollback()
+            traceback.print_exc()
+            flash("Errore durante il salvataggio dei dati. Riprova più tardi.", "danger")
+
+        return redirect(url_for("auth.settings"))
+
+    return render_template("settings.html")
 
 @auth_bp.route("/logout")
 @login_required

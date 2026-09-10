@@ -1,15 +1,12 @@
 /* =========================================
-   3D GLOBE & HTML MARKERS
+   3D GLOBE & HTML MARKERS (Apple Glassmorphism)
    ========================================= */
-
-/* Container setup and WebGL overflow override */
 #globeViz {
     width: 100%;
     aspect-ratio: 1 / 1;
     overflow: visible !important; 
 }
 
-/* Force visibility beyond canvas boundaries for HTML markers */
 .explore-globe,
 #globeViz,
 #globeViz > div,
@@ -21,7 +18,6 @@
    CUSTOM MARKERS (DOM ELEMENTS)
    ========================================= */
 
-/* Base wrapper for 3D positioning and hover scope */
 .marker-wrapper {
     position: relative;
     display: flex;
@@ -30,65 +26,97 @@
     cursor: pointer;
     pointer-events: auto;
     transform-origin: bottom center;
-    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
     z-index: 10;
 }
 
-/* Teardrop pin design */
+/* Design a pillola/cerchio levigato con vetro translucido */
 .marker-pin {
-    width: 32px;
-    height: 32px;
-    background: linear-gradient(135deg, var(--primary-color), var(--primary-hover));
-    border-radius: 50% 50% 50% 0;
-    transform: rotate(-45deg);
+    width: 44px;
+    height: 44px;
+    background: rgba(20, 24, 34, 0.78);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
-    border: 2px solid var(--text-light);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.2);
+    border: 1.5px solid rgba(255, 255, 255, 0.18);
+    overflow: hidden;
+    position: relative;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
 }
 
-/* Counter-rotation for inner icon */
+/* Punto luce superiore per effetto 3D realistico */
+.marker-pin::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 50%;
+    background: linear-gradient(to bottom, rgba(255, 255, 255, 0.15), transparent);
+    border-radius: 50% 50% 0 0;
+    pointer-events: none;
+}
+
+/* Icone FontAwesome all'interno del marker */
 .marker-pin i {
-    transform: rotate(45deg); 
-    color: var(--text-light);
-    font-size: 14px;
+    color: var(--primary-color, #3d8bff);
+    font-size: 16px;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
 }
 
-/* Hidden tooltip (revealed on hover) */
+/* Loghi istituzionali perfettamente centrati e puliti */
+.marker-pin img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+    background: #ffffff;
+    padding: 2px;
+}
+
+/* Tooltip in stile Apple Card */
 .marker-tooltip {
     position: absolute;
-    top: 40px;
-    background: var(--bg-card-glass);
-    color: var(--text-light);
-    padding: 5px 10px;
-    border-radius: 4px;
-    font-family: var(--font-main);
-    font-size: 12px;
-    font-weight: 500;
+    top: 50px;
+    background: rgba(18, 24, 38, 0.88);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    color: #ffffff;
+    padding: 6px 12px;
+    border-radius: 10px;
+    font-family: var(--font-main, inherit);
+    font-size: 0.8rem;
+    font-weight: 600;
     white-space: nowrap;
-    border: 1px solid var(--border-glass);
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
     z-index: 999; 
     
-    /* Initial hidden state */
     opacity: 0;
     pointer-events: none;
-    transform: translateY(-8px) scale(0.95);
-    transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    transform: translateY(-6px) scale(0.92);
+    transition: opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* =========================================
    INTERACTION STATES
    ========================================= */
 
-/* Marker scale and z-index elevation */
 .marker-wrapper:hover {
-    transform: scale(1.3); 
+    transform: scale(1.35) translateY(-4px); 
     z-index: 9999 !important; 
 }
 
-/* Tooltip reveal */
+.marker-wrapper:hover .marker-pin {
+    background: rgba(30, 38, 56, 0.92);
+    border-color: var(--primary-color, #3d8bff);
+    box-shadow: 0 12px 35px rgba(61, 139, 255, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.3);
+}
+
 .marker-wrapper:hover .marker-tooltip {
     opacity: 1;
     transform: translateY(0) scale(1); 

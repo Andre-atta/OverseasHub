@@ -2,6 +2,10 @@ from flask import Flask, render_template, redirect, url_for, flash
 from flask_login import LoginManager, login_required, current_user
 from config import Config
 from app.models import db, User
+from app.models import HostInstitution
+import json
+from flask import render_template, request, flash, redirect, url_for
+from flask_login import login_required, current_user
 
 login_manager = LoginManager()
 login_manager.login_view = "auth.login"
@@ -50,7 +54,27 @@ def create_app(config_class=Config):
     # ====================================================
     @app.route("/")
     def index():
-        return render_template("index.html")
+        # 1. Recupera solo gli istituti attivi e con le coordinate inserite
+        institutions = HostInstitution.query.filter(
+            HostInstitution.is_active == True,
+            HostInstitution.latitude.isnot(None),
+            HostInstitution.longitude.isnot(None)
+        ).all()
+        
+        # 2. Crea il dizionario formattato per il Globo
+        globe_data = [
+            {
+                "lat": float(inst.latitude),
+                "lng": float(inst.longitude),
+                "name": inst.institution_name,
+                "logo": inst.university_logo,
+                "icon": "fa-building-columns"
+            }
+            for inst in institutions
+        ]
+        
+        # 3. Passa globe_data alla home page
+        return render_template("index.html", globe_data=json.dumps(globe_data), institutions=institutions)
 
     @app.route("/terms")
     def terms():
@@ -71,5 +95,7 @@ def create_app(config_class=Config):
     @app.route("/office")
     def office():
         return render_template("office.html")
+
+    
 
     return app

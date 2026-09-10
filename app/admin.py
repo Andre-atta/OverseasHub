@@ -3,7 +3,7 @@ from flask import Blueprint, render_template, request, redirect, url_for, flash
 from sqlalchemy.exc import IntegrityError
 from app.models import db, User, Student, Lecturer, OverseasStaff, HostInstitution, MobilityApplication, Document, MappedExam
 
-admin_bp = Blueprint('admin', __name__, url_prefix='/god-mode-db')
+admin_bp = Blueprint('admin', __name__, url_prefix='/admin_dashboard')
 
 @admin_bp.route('/')
 def view_db():

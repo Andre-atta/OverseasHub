@@ -15,10 +15,11 @@ def dashboard():
         flash("Accesso negato. Area riservata agli studenti.", "danger")
         return redirect(url_for("index"))
         
-    # Recupera tutte le pratiche attive dello studente
+    # FIX: Togliamo 'Closed' dalla lista delle pratiche da nascondere. 
+    # Ora nasconderà solo le pratiche 'Cancelled' (Annullate)
     pratiche_attive = MobilityApplication.query.filter(
         MobilityApplication.student_id == current_user.user_id,
-        MobilityApplication.application_status.notin_(['Closed', 'Cancelled'])
+        MobilityApplication.application_status != 'Cancelled'
     ).order_by(MobilityApplication.application_id.desc()).all()
     
     for pratica in pratiche_attive:
@@ -32,7 +33,6 @@ def dashboard():
             pratica.display_exams = []
             
     return render_template("student_dashboard.html", pratiche_attive=pratiche_attive)
-
 # ==========================================
 # CREAZIONE NUOVA PRATICA (WIZARD)
 # ==========================================
@@ -747,6 +747,15 @@ def sedi():
         
     institutions = HostInstitution.query.filter_by(is_active=True)\
         .order_by(HostInstitution.country, HostInstitution.institution_name).all()
+
+    # --- NUOVA LOGICA: Recupera le pratiche dello studente per i badge ---
+    pratiche_studente = MobilityApplication.query.filter_by(student_id=current_user.user_id).all()
+    status_sedi = {}
+    for p in pratiche_studente:
+        if p.institution_id not in status_sedi:
+            status_sedi[p.institution_id] = []
+        status_sedi[p.institution_id].append(p.application_status)
+    # ---------------------------------------------------------------------
         
     inst_data = []
     for inst in institutions:
@@ -764,5 +773,6 @@ def sedi():
     return render_template(
         "student_sedi.html", 
         institutions=institutions, 
-        inst_json=json.dumps(inst_data)
+        inst_json=json.dumps(inst_data),
+        status_sedi=status_sedi
     )

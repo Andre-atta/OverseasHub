@@ -29,14 +29,14 @@
             
             {% elif current_user.role == 'overseas_staff' %}
                 <a href="{{ url_for('overseas_staff.dashboard') }}"><i class="fa-solid fa-building-user" style="width: 20px;"></i> Scrivania Ufficio</a>
-                <a href="#"><i class="fa-solid fa-file-contract" style="width: 20px;"></i> Gestione Bandi</a>
-                <a href="{{ url_for('overseas_staff.manage_institutions') }}"><i class="fa-solid fa-city" style="width: 20px;"></i> Anagrafica Sedi</a>
+                <a href="{{ url_for('overseas_staff.global_archive') }}"><i class="fa-solid fa-globe" style="width: 20px;"></i> Archivio Globale</a>
+                <a href="{{ url_for('overseas_staff.global_statistics') }}"><i class="fa-solid fa-chart-pie" style="width: 20px;"></i> Statistiche & Trend</a>
             {% endif %}
         </div>
 
         <!-- Support & Resources Links (DINAMICI) -->
         <div class="footer-links">
-            <h4 style="font-size: 16px;">Risorse Utili</h4>
+            <h4 style="font-size: 16px;">Risorse & Anagrafiche</h4>
             
             {% if current_user.role == 'student' %}
                 <a href="#"><i class="fa-solid fa-book" style="width: 20px;"></i> Bando Ufficiale</a>
@@ -47,8 +47,9 @@
                 <a href="#"><i class="fa-solid fa-calculator" style="width: 20px;"></i> Tabelle Conversione Voti</a>
             
             {% elif current_user.role == 'overseas_staff' %}
-                <a href="#"><i class="fa-solid fa-chart-pie" style="width: 20px;"></i> Statistiche Globali</a>
-                <a href="#"><i class="fa-solid fa-gears" style="width: 20px;"></i> Manuale Operativo</a>
+                <a href="{{ url_for('overseas_staff.manage_institutions') }}"><i class="fa-solid fa-city" style="width: 20px;"></i> Anagrafica Sedi</a>
+                <a href="{{ url_for('overseas_staff.manage_lecturers') }}"><i class="fa-solid fa-chalkboard-user" style="width: 20px;"></i> Corpo Docenti</a>
+                <a href="{{ url_for('overseas_staff.manage_students') }}"><i class="fa-solid fa-user-graduate" style="width: 20px;"></i> Anagrafica Studenti</a>
             {% endif %}
             
             <a href="#"><i class="fa-solid fa-headset" style="width: 20px;"></i> Supporto Tecnico IT</a>

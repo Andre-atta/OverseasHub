@@ -118,23 +118,70 @@
         <!-- =========================================
            PARTNERS UNIVERSITIES TICKER
            ========================================= -->
+        <!-- =========================================
+           PARTNERS UNIVERSITIES TICKER
+           ========================================= -->
+        <style>
+            .ticker-logo {
+                height: 50px;
+                width: 50px;
+                object-fit: contain;
+                border-radius: 50%;
+                background-color: #fff;
+                padding: 2px;
+                margin-right: 8px;
+                vertical-align: middle;
+                box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            }
+        /* 1. Rallenta il ticker (aumenta i secondi se lo vuoi ancora più lento) */
+            .ticker-track {
+                animation-duration: 120s !important; 
+            }
+
+            /* 2. Mette in pausa lo scorrimento quando ci passi sopra col mouse */
+            .partners-ticker:hover .ticker-track {
+                animation-play-state: paused !important;
+            }
+
+            /* 3. Stile per rendere i link puliti e interattivi */
+            a.ticker-item {
+                text-decoration: none;
+                color: inherit; /* Mantiene il colore del testo originale */
+                cursor: pointer;
+                transition: color 0.2s, transform 0.2s;
+            }
+
+            a.ticker-item:hover {
+                color: var(--primary-color);
+                transform: scale(1.05);
+            }
+        </style>
+        
         <div class="partners-ticker">
             <div class="ticker-track">
                 <!-- Set 1 -->
-                <div class="ticker-item"><i class="fa-solid fa-building-columns"></i> University of Tokyo</div>
-                <div class="ticker-item"><i class="fa-solid fa-building-columns"></i> New York University</div>
-                <div class="ticker-item"><i class="fa-solid fa-building-columns"></i> Sydney Uni</div>
-                <div class="ticker-item"><i class="fa-solid fa-building-columns"></i> NUS Singapore</div>
-                <div class="ticker-item"><i class="fa-solid fa-building-columns"></i> Sorbonne Paris</div>
-                <div class="ticker-item"><i class="fa-solid fa-building-columns"></i> UCL London</div>
+                {% for inst in institutions %}
+                <a href="{{ inst.website or '#' }}" target="_blank" rel="noopener noreferrer" class="ticker-item">
+                    {% if inst.university_logo %}
+                        <img src="{{ inst.university_logo }}" alt="Logo {{ inst.institution_name }}" class="ticker-logo">
+                    {% else %}
+                        <i class="fa-solid fa-building-columns" style="margin-right: 8px;"></i>
+                    {% endif %}
+                    {{ inst.institution_name }}
+                </a>
+                {% endfor %}
                 
                 <!-- Set 2 (Exact duplicate for seamless infinite scrolling loop) -->
-                <div class="ticker-item"><i class="fa-solid fa-building-columns"></i> University of Tokyo</div>
-                <div class="ticker-item"><i class="fa-solid fa-building-columns"></i> New York University</div>
-                <div class="ticker-item"><i class="fa-solid fa-building-columns"></i> Sydney Uni</div>
-                <div class="ticker-item"><i class="fa-solid fa-building-columns"></i> NUS Singapore</div>
-                <div class="ticker-item"><i class="fa-solid fa-building-columns"></i> Sorbonne Paris</div>
-                <div class="ticker-item"><i class="fa-solid fa-building-columns"></i> UCL London</div>
+                {% for inst in institutions %}
+                <a href="{{ inst.website or '#' }}" target="_blank" rel="noopener noreferrer" class="ticker-item">
+                    {% if inst.university_logo %}
+                        <img src="{{ inst.university_logo }}" alt="Logo {{ inst.institution_name }}" class="ticker-logo">
+                    {% else %}
+                        <i class="fa-solid fa-building-columns" style="margin-right: 8px;"></i>
+                    {% endif %}
+                    {{ inst.institution_name }}
+                </a>
+                {% endfor %}
             </div>
         </div>
 
@@ -144,7 +191,7 @@
         <section class="stats-section">
             <div class="stat-card">
                 <i class="fa-solid fa-earth-europe"></i>
-                <h4>50+</h4>
+                <h4>10+</h4>
                 <p>Istituti Partner</p>
             </div>
             <div class="stat-card">
@@ -158,14 +205,13 @@
                 <p>Livelli di Accesso</p>
             </div>
         </section>
-
-        <!-- =========================================
-           PROGRAM SECTION (HORIZONTAL SCROLL)
-           ========================================= -->
+<!-- =========================================
+             PROGRAM SECTION (HORIZONTAL SCROLL)
+             ========================================= -->
         <section class="program-section" id="programma">
             <div class="program-header">
                 <h2>Il Programma Overseas</h2>
-                <p>Tre fasi. Zero burocrazia cartacea. Controllo totale.</p>
+                <p>Tre fasi. Zero burocrazia cartacea. Controllo totale sull'iter.</p>
             </div>
             
             <div class="horizontal-scroll-wrapper">
@@ -173,26 +219,25 @@
                     
                     <div class="horizontal-panel">
                         <p class="panel-number">01</p>
-                        <h2 class="panel-title">Bando &<br>Assegnazione.</h2>
-                        <p>Esplora le sedi, verifica i requisiti linguistici e invia la tua candidatura digitale in pochi clic, monitorando la graduatoria in tempo reale.</p>
+                        <h2 class="panel-title">Pre-Partenza &<br>Learning Agreement.</h2>
+                        <p>Seleziona l'Ateneo partner e mappa gli esami in autonomia. Carica il PDF e segui l'iter di autorizzazione blindato, dal Docente Referente fino al nulla osta dell'Ufficio Overseas.</p>
                     </div>
                     
                     <div class="horizontal-panel">
                         <p class="panel-number">02</p>
-                        <h2 class="panel-title">Learning<br>Agreement.</h2>
-                        <p>Compila il tuo piano di studi online. Ottieni l'approvazione diretta dal docente referente senza dover inseguire firme su fogli volanti.</p>
+                        <h2 class="panel-title">In Mobilità &<br>Variazioni.</h2>
+                        <p>Registra le date effettive per attivare il soggiorno. Se l'offerta didattica estera cambia, sblocca la pratica per una "Modifica in Itinere" tracciata e approvata digitalmente.</p>
                     </div>
                     
                     <div class="horizontal-panel">
                         <p class="panel-number">03</p>
-                        <h2 class="panel-title">Transcript &<br>Riconoscimento.</h2>
-                        <p>Carica i tuoi voti esteri al rientro. Il sistema gestisce la conversione e prepara la pratica per l'inserimento automatico in carriera.</p>
+                        <h2 class="panel-title">Transcript &<br>Convalida Voti.</h2>
+                        <p>Al rientro, dichiara la chiusura della mobilità e fornisci il Transcript of Records. Inserisci i voti esteri e ottieni la conversione definitiva in CFU valida per il tuo libretto.</p>
                     </div>
 
                 </div>
             </div>   
         </section>
-
         <!-- =========================================
            TARGET AUDIENCE SECTION
            ========================================= -->
@@ -302,6 +347,10 @@
     <script src="https://unpkg.com/globe.gl"></script>
     
     <!-- Home-Specific Scripts -->
+    <script>
+        window.GLOBE_DATA = {{ globe_data | safe }};
+    </script>
+
     <script src="{{ url_for('static', filename='js/globe.js') }}"></script>
     <script src="{{ url_for('static', filename='js/home.js') }}"></script>
 {% endblock %}
