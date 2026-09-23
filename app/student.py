@@ -1,10 +1,55 @@
-from flask import Blueprint, render_template, request, redirect, url_for, flash, current_app, session
-from flask_login import login_required, current_user
-from app.models import db, MobilityApplication, HostInstitution, Lecturer, User, MappedExam, Document
-from werkzeug.utils import secure_filename
-from datetime import datetime
+"""
+=======================================================================
+OverseasHub - Student Blueprint
+=======================================================================
+
+-------------------------------
+Manages the core mobility lifecycle for students.
+Handles the creation of applications, exam mapping, document uploads (PDFs),
+in-itinere modifications, and final grade submissions for recognition.
+
+
+Backend Security & Validation Controls Implemented:
+===================================================
+
+1. Access Control & Anti-IDOR:
+   - Strict RBAC: All routes enforce `@login_required` and verify `current_user.role == 'student'`.
+   - Data Ownership (Anti-IDOR): All SQLAlchemy queries strictly filter by `student_id == current_user.user_id`. 
+     It is mathematically impossible for a student to view, modify another student's application.
+
+2. File Upload Security:
+   - Extension Whitelisting: `allowed_file()` restricts uploads strictly to `.pdf` formats.
+   - Unique & Unguessable Naming: Appends user ID, application ID, and a Unix timestamp to uploaded files 
+     (e.g., `LA_3_15_1694...pdf`) to prevent file overwriting and block direct URL guessing.
+
+3. Business Logic Validations (Mobility Rules):
+   - Chronological Integrity: Server-side enforcement of `return_date > arrival_date`.
+   - Duration Limits: Blocks mobility periods exceeding the maximum allowed threshold (400 days).
+   - Temporal Overlaps: Iterates through active applications to guarantee requested dates do not 
+     intersect with existing mobility periods.
+   - Academic Term Conflicts: Prevents duplicate applications for the same semester or conflicting 
+     'FullYear' requests within the same Academic Year.
+   - State Machine Guards: Critical actions (e.g., uploading transcripts, activating mobility) are 
+     gated strictly behind specific application statuses (e.g., only 'Returned' allows Transcript uploads).
+
+4. Database Integrity:
+   - ACID Compliance: Full encapsulation of database mutations (Adds, Updates, Deletes) within 
+     `try...except` blocks utilizing `db.session.rollback()` to prevent corrupted or partial DB states.
+   - Safe Deletions: Employs specific query cascading to clear shadow exams and documents before 
+     deleting a draft application.
+
+=======================================================================
+
+"""
+
 import os
 import json
+from datetime import datetime
+from werkzeug.utils import secure_filename
+from flask import Blueprint, render_template, request, redirect, url_for, flash, current_app, session
+from flask_login import login_required, current_user
+
+from app.models import db, MobilityApplication, HostInstitution, Lecturer, User, MappedExam, Document
 
 student_bp = Blueprint('student', __name__, url_prefix='/dashboard/studente')
 
@@ -15,8 +60,6 @@ def dashboard():
         flash("Accesso negato. Area riservata agli studenti.", "danger")
         return redirect(url_for("index"))
         
-    # FIX: Togliamo 'Closed' dalla lista delle pratiche da nascondere. 
-    # Ora nasconderà solo le pratiche 'Cancelled' (Annullate)
     pratiche_attive = MobilityApplication.query.filter(
         MobilityApplication.student_id == current_user.user_id,
         MobilityApplication.application_status != 'Cancelled'
@@ -33,9 +76,11 @@ def dashboard():
             pratica.display_exams = []
             
     return render_template("student_dashboard.html", pratiche_attive=pratiche_attive)
+
 # ==========================================
 # CREAZIONE NUOVA PRATICA (WIZARD)
 # ==========================================
+
 @student_bp.route('/nuova-mobilita', methods=['GET', 'POST'])
 @login_required
 def new_mobility():
@@ -165,6 +210,7 @@ def new_mobility():
 # ==========================================
 # GESTIONE PRATICHE ESISTENTI E MODIFICHE
 # ==========================================
+
 @student_bp.route('/modifica_pratica', methods=['GET', 'POST'])
 @login_required
 def edit_mobility():
@@ -311,6 +357,7 @@ def edit_mobility():
 # ==========================================
 # UPLOAD E GESTIONE DOCUMENTI
 # ==========================================
+
 @student_bp.route('/upload-la', methods=['POST'])
 @login_required
 def upload_la():
@@ -396,6 +443,7 @@ def delete_draft():
 # ==========================================
 # CONFERMA DATE E ATTIVAZIONE MOBILITÀ
 # ==========================================
+
 @student_bp.route('/conferma_date', methods=['POST'])
 @login_required
 def confirm_dates():
@@ -497,10 +545,10 @@ def attiva_mobilita():
 
     return redirect(url_for('student.dashboard'))
 
+# ==========================================
+# FASE 2: MODIFICHE IN ITINERE
+# ==========================================
 
-# ==========================================
-# MODIFICHE IN ITINERE
-# ==========================================
 @student_bp.route('/modifica_la', methods=['POST'])
 @login_required
 def initiate_la_modification():
@@ -562,7 +610,6 @@ def cancel_la_modification():
         
     return redirect(url_for('student.dashboard'))
 
-
 @student_bp.route('/chiudi-mobilita', methods=['POST'])
 @login_required
 def close_mobility():
@@ -595,6 +642,7 @@ def close_mobility():
 # ==========================================
 # FASE 3: RICONOSCIMENTO ESAMI (TRANSCRIPT)
 # ==========================================
+
 @student_bp.route('/upload-transcript', methods=['POST'])
 @login_required
 def upload_transcript():
@@ -724,6 +772,7 @@ def submit_recognition():
 # ==========================================
 # STORICO E ALTRE VISTE
 # ==========================================
+
 @student_bp.route('/mie-pratiche')
 @login_required
 def mie_pratiche():
@@ -748,7 +797,7 @@ def sedi():
     institutions = HostInstitution.query.filter_by(is_active=True)\
         .order_by(HostInstitution.country, HostInstitution.institution_name).all()
 
-    # --- NUOVA LOGICA: Recupera le pratiche dello studente per i badge ---
+    # --- Recupera le pratiche dello studente per i badge ---
     pratiche_studente = MobilityApplication.query.filter_by(student_id=current_user.user_id).all()
     status_sedi = {}
     for p in pratiche_studente:

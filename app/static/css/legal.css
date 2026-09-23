@@ -1,5 +1,12 @@
+/*
+=======================================================================
+OverseasHub - Legal Pages Stylesheet 
+Terms of Service & Privacy Policy
+=======================================================================
+*/
+
 /* =========================================
-   LEGAL PAGES (TERMS & PRIVACY) - PERFORMANCE OPTIMIZED
+   1. LEGAL PAGES LAYOUT 
    ========================================= */
 .legal-page {
     min-height: 100vh;
@@ -13,7 +20,6 @@
     background-attachment: fixed;
     font-family: var(--font-main);
     overflow-x: hidden;
-    /* Promozione diretta sulla scheda video per rendering a 60 fps */
     will-change: transform, opacity;
     transform: translateZ(0);
 }
@@ -28,7 +34,9 @@
     contain: content;
 }
 
-/* Intestazione integrata direttamente nella pagina */
+/* =========================================
+   2. PAGE HEADER
+   ========================================= */
 .legal-header {
     display: flex;
     justify-content: space-between;
@@ -73,7 +81,9 @@
     display: block;
 }
 
-/* Sezioni di testo scorrevoli */
+/* =========================================
+   3. CONTENT SECTIONS
+   ========================================= */
 .legal-content {
     display: flex;
     flex-direction: column;
@@ -103,7 +113,9 @@
     margin-bottom: 8px;
 }
 
-/* Footer a piena larghezza */
+/* =========================================
+   4. FULL-WIDTH FOOTER WRAPPER
+   ========================================= */
 .footer-wrapper-full {
     width: 100%;
 }
@@ -114,7 +126,9 @@
     max-width: 100% !important;
 }
 
-/* Responsive per dispositivi mobili */
+/* =========================================
+   5. RESPONSIVE DESIGN
+   ========================================= */
 @media (max-width: 768px) {
     .legal-container {
         padding: 120px 5% 50px 5%;

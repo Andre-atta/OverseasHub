@@ -1,5 +1,11 @@
+/*
+=======================================================================
+OverseasHub - Office Page Stylesheet 
+=======================================================================
+*/
+
 /* =========================================
-   OFFICE PAGE STYLING (PERFORMANCE OPTIMIZED)
+   1. OFFICE PAGE LAYOUT 
    ========================================= */
 .office-page {
     min-height: 100vh;
@@ -28,7 +34,9 @@
     contain: content;
 }
 
-/* Header della Pagina */
+/* =========================================
+   2. PAGE HEADER
+   ========================================= */
 .office-header {
     display: flex;
     justify-content: space-between;
@@ -72,7 +80,9 @@
     display: block;
 }
 
-/* Griglia Principale */
+/* =========================================
+   3. MAIN GRID & CARDS
+   ========================================= */
 .office-grid {
     display: grid;
     grid-template-columns: 1.2fr 0.8fr;
@@ -86,7 +96,6 @@
     gap: 30px;
 }
 
-/* Base Card Glassmorphism */
 .office-card {
     background: rgba(6, 18, 34, 0.6);
     border: 1px solid var(--border-glass);
@@ -117,7 +126,6 @@
     font-size: 20px;
 }
 
-/* Lista Orari */
 .schedule-list {
     display: flex;
     flex-direction: column;
@@ -148,7 +156,6 @@
     font-size: 14px;
 }
 
-/* Dettagli Contatto */
 .contact-details {
     display: flex;
     flex-direction: column;
@@ -188,7 +195,6 @@
     color: var(--primary-color);
 }
 
-/* Referenti Team */
 .team-list {
     display: flex;
     flex-direction: column;
@@ -228,7 +234,6 @@
     margin: 0;
 }
 
-/* Call to Action Prenotazione */
 .booking-cta {
     background: linear-gradient(135deg, rgba(6, 18, 34, 0.8), rgba(var(--primary-rgb), 0.15));
     border-color: rgba(var(--primary-rgb), 0.4);
@@ -259,7 +264,9 @@
     gap: 8px;
 }
 
-/* Responsive Mobile */
+/* =========================================
+   4. RESPONSIVE DESIGN
+   ========================================= */
 @media (max-width: 900px) {
     .office-grid {
         grid-template-columns: 1fr;

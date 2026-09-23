@@ -1,68 +1,81 @@
-<!-- =========================================
-   DASHBOARD FOOTER (DYNAMIC BY ROLE)
-   ========================================= -->
+<!--
+=======================================================================
+OverseasHub - Dynamic Dashboard Footer (dashboard_footer.html)
+=======================================================================
+Context-aware footer component that adapts navigation links based on 
+the current user's Role-Based Access Control (RBAC) level.
 
-<footer class="footer-custom" style="margin-top: 60px; padding: 40px 6% 20px;">
-    <div class="footer-container" style="margin-bottom: 25px;">
+Architectural Features & UX:
+- Separation of Concerns: HTML markup is strictly structural. All 
+  visual parameters have been extracted into a dedicated <style> block.
+- Dynamic Routing: Uses Jinja2 conditional logic to expose strictly 
+  relevant links to Students, Lecturers, and Overseas Staff.
+- CSS Interactive States: Replaced inline Javascript (onmouseover/out) 
+  with native CSS :hover classes for the Developer Easter Egg, ensuring 
+  perfect IDE compatibility and adherence to modern web standards.
+=======================================================================
+-->
+
+
+<footer class="footer-custom footer-wrapper">
+    <div class="footer-container footer-main-container">
         
         <!-- Brand & Institutional Logos Section -->
-        <div class="footer-brand" style="max-width: 300px;">
-            <div class="logo" style="display: flex; align-items: center; gap: 10px; font-size: 22px; margin-bottom: 12px; font-weight: 800; color: var(--text-light);">
-                <i class="fa-solid fa-graduation-cap" style="color: var(--primary-color);"></i>
+        <div class="footer-brand footer-brand-section">
+            <div class="logo footer-logo-container">
+                <i class="fa-solid fa-graduation-cap footer-logo-icon"></i>
                 <span>OverseasHub</span>
             </div>
-            <p style="font-size: 14px; opacity: 0.8;">Pannello di gestione operativa per il programma di mobilità internazionale.</p>
+            <p class="footer-description">Pannello di gestione operativa per il programma di mobilità internazionale.</p>
         </div>
         
-        <!-- Navigation Quick Links (DINAMICI) -->
+        <!-- Navigation Quick Links (DYNAMIC VIA RBAC) -->
         <div class="footer-links">
-            <h4 style="font-size: 16px;">Navigazione Rapida</h4>
+            <h4 class="footer-links-title">Navigazione Rapida</h4>
             
             {% if current_user.role == 'student' %}
-                <a href="{{ url_for('student.dashboard') }}"><i class="fa-solid fa-house" style="width: 20px;"></i> La mia Scrivania</a>
-                <a href="{{ url_for('student.mie_pratiche') }}"><i class="fa-solid fa-folder-open" style="width: 20px;"></i> Le mie Pratiche</a>
-                <a href="{{ url_for('student.sedi') }}"><i class="fa-solid fa-earth-americas" style="width: 20px;"></i> Cerca Sedi</a>
+                <a href="{{ url_for('student.dashboard') }}"><i class="fa-solid fa-house footer-link-icon"></i> La mia Scrivania</a>
+                <a href="{{ url_for('student.mie_pratiche') }}"><i class="fa-solid fa-folder-open footer-link-icon"></i> Le mie Pratiche</a>
+                <a href="{{ url_for('student.sedi') }}"><i class="fa-solid fa-earth-americas footer-link-icon"></i> Cerca Sedi</a>
             
             {% elif current_user.role == 'lecturer' %}
-                <a href="{{ url_for('lecturer.dashboard') }}"><i class="fa-solid fa-chalkboard-user" style="width: 20px;"></i> Registro Valutazioni</a>
-                <a href="{{ url_for('lecturer.history') }}"><i class="fa-solid fa-clock-rotate-left" style="width: 20px;"></i> Archivio Storico</a>
+                <a href="{{ url_for('lecturer.dashboard') }}"><i class="fa-solid fa-chalkboard-user footer-link-icon"></i> La mia Scrivania</a>
+                <a href="{{ url_for('lecturer.history') }}"><i class="fa-solid fa-clock-rotate-left footer-link-icon"></i> Archivio Storico</a>
             
             {% elif current_user.role == 'overseas_staff' %}
-                <a href="{{ url_for('overseas_staff.dashboard') }}"><i class="fa-solid fa-building-user" style="width: 20px;"></i> Scrivania Ufficio</a>
-                <a href="{{ url_for('overseas_staff.global_archive') }}"><i class="fa-solid fa-globe" style="width: 20px;"></i> Archivio Globale</a>
-                <a href="{{ url_for('overseas_staff.global_statistics') }}"><i class="fa-solid fa-chart-pie" style="width: 20px;"></i> Statistiche & Trend</a>
+                <a href="{{ url_for('overseas_staff.dashboard') }}"><i class="fa-solid fa-building-user footer-link-icon"></i> Console Ufficio</a>
+                <a href="{{ url_for('overseas_staff.global_archive') }}"><i class="fa-solid fa-globe footer-link-icon"></i> Archivio Globale</a>
+                <a href="{{ url_for('overseas_staff.global_statistics') }}"><i class="fa-solid fa-chart-pie footer-link-icon"></i> Statistiche</a>
             {% endif %}
         </div>
 
-        <!-- Support & Resources Links (DINAMICI) -->
+        <!-- Support & Resources Links (DYNAMIC VIA RBAC) -->
         <div class="footer-links">
-            <h4 style="font-size: 16px;">Risorse & Anagrafiche</h4>
+            <h4 class="footer-links-title">Risorse & Anagrafiche</h4>
             
             {% if current_user.role == 'student' %}
-                <a href="#"><i class="fa-solid fa-book" style="width: 20px;"></i> Bando Ufficiale</a>
-                <a href="#"><i class="fa-solid fa-circle-question" style="width: 20px;"></i> FAQ Studenti</a>
+                <a href="#"><i class="fa-solid fa-book footer-link-icon"></i> Bando Ufficiale</a>
+                <a href="#"><i class="fa-solid fa-circle-question footer-link-icon"></i> FAQ Studenti</a>
             
             {% elif current_user.role == 'lecturer' %}
-                <a href="#"><i class="fa-solid fa-scale-balanced" style="width: 20px;"></i> Regolamento Didattico</a>
-                <a href="#"><i class="fa-solid fa-calculator" style="width: 20px;"></i> Tabelle Conversione Voti</a>
+                <a href="#"><i class="fa-solid fa-scale-balanced footer-link-icon"></i> Regolamento Didattico</a>
+                <a href="#"><i class="fa-solid fa-calculator footer-link-icon"></i> Tabelle Conversione Voti</a>
             
             {% elif current_user.role == 'overseas_staff' %}
-                <a href="{{ url_for('overseas_staff.manage_institutions') }}"><i class="fa-solid fa-city" style="width: 20px;"></i> Anagrafica Sedi</a>
-                <a href="{{ url_for('overseas_staff.manage_lecturers') }}"><i class="fa-solid fa-chalkboard-user" style="width: 20px;"></i> Corpo Docenti</a>
-                <a href="{{ url_for('overseas_staff.manage_students') }}"><i class="fa-solid fa-user-graduate" style="width: 20px;"></i> Anagrafica Studenti</a>
+                <a href="{{ url_for('overseas_staff.manage_institutions') }}"><i class="fa-solid fa-city footer-link-icon"></i> Istituzioni Partner</a>
+                <a href="{{ url_for('overseas_staff.manage_lecturers') }}"><i class="fa-solid fa-chalkboard-user footer-link-icon"></i> Corpo Docenti</a>
+                <a href="{{ url_for('overseas_staff.manage_students') }}"><i class="fa-solid fa-user-graduate footer-link-icon"></i> Anagrafica Studenti</a>
             {% endif %}
-            
-            <a href="#"><i class="fa-solid fa-headset" style="width: 20px;"></i> Supporto Tecnico IT</a>
         </div>
 
     </div>
     
     <!-- Footer Bottom Copyright Notice -->
-    <div class="footer-bottom" style="display: flex; justify-content: center; align-items: center; gap: 15px; padding-top: 20px;">
-        <p style="margin: 0;">&copy; 2026 OverseasHub. Progetto di Basi di Dati.</p>
+    <div class="footer-bottom footer-bottom-bar">
+        <p class="footer-copyright-text">&copy; 2026 OverseasHub. Progetto di Basi di Dati.</p>
         
-        <!-- EASTER EGG: GOD MODE DB LINK (Quasi invisibile) -->
-        <a href="{{ url_for('admin.view_db') }}" title="Database Admin" style="color: var(--text-muted); opacity: 0.15; font-size: 0.85rem; transition: opacity 0.3s ease, color 0.3s ease;" onmouseover="this.style.opacity='1'; this.style.color='#ef4444';" onmouseout="this.style.opacity='0.15'; this.style.color='var(--text-muted)';">
+        <!-- EASTER EGG: GOD MODE DB LINK (Obfuscated UI) -->
+        <a href="{{ url_for('admin.view_db') }}" title="Database Admin" class="footer-admin-link">
             <i class="fa-solid fa-database"></i>
         </a>
     </div>

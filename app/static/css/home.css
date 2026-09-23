@@ -1,5 +1,5 @@
 /* =========================================
-   HOME PAGE LAYOUT & SECTIONS (PERFORMANCE OPTIMIZED)
+   HOME PAGE LAYOUT & SECTIONS 
    ========================================= */
 
 /* Base wrapper with parallax background */
@@ -9,7 +9,7 @@
     background-size: cover;
     background-position: center;
     position: relative;
-    overflow-x: hidden !important; /* Impedisce la comparsa della barra di scorrimento orizzontale */
+    overflow-x: hidden !important; 
     transform: translateZ(0);
     -webkit-backface-visibility: hidden;
     backface-visibility: hidden;
@@ -31,7 +31,7 @@
 }
 
 /* =========================================
-   HERO SECTION (SMOOTH & ULTRA FAST)
+   HERO SECTION 
    ========================================= */
 .hero { 
     padding: 105px 6% 0; 
@@ -93,7 +93,6 @@
     gap: 12px; 
 }
 
-/* HERO BLEED LOGO (GPU ACCELERATED - ZERO LAG) */
 .hero-container {
     position: relative;
     z-index: 2;
@@ -111,7 +110,6 @@
     z-index: 3; 
 }
 
-/* Ancorato esattamente sul bordo destro: metà dentro e metà fuori */
 .hero-bleed-logo {
     position: absolute;
     right: 0;      
@@ -726,7 +724,7 @@
    ========================================= */
 @media (max-width: 1100px) {
     .hero-bleed-logo {
-        display: none; /* Nascosto su schermi stretti per evitare sovrapposizioni sul testo */
+        display: none;
     }
 }
 
@@ -778,13 +776,13 @@
     .contact-header h2 { font-size: 38px; }
 }
 /* =========================================
-   HERO SECTION - MOBILE RESPONSIVE FIX DEFINITIVO
+   HERO SECTION - MOBILE RESPONSIVE 
    ========================================= */
 @media (max-width: 768px) {
     .hero {
         padding: 110px 5% 0;
         max-width: 100%;
-        overflow: hidden !important; /* Taglia via qualsiasi cosa provi a sbordare */
+        overflow: hidden !important; 
     }
     
     .hero-container {
@@ -792,14 +790,12 @@
         width: 100%;
     }
 
-    /* Colpevole 3 risolto: permettiamo al contenitore di rimpicciolirsi */
     .hero-content-wrapper {
         width: 100%;
         flex-shrink: 1; 
         max-width: 100%;
     }
 
-    /* Colpevole 1 risolto: riduciamo font e spaziatura del kicker per farlo stare */
     .kicker {
         font-size: 13px;
         letter-spacing: 1.5px; 
@@ -813,8 +809,6 @@
         margin-bottom: 20px;
     }
     
-    /* Colpevole 2 risolto: cancelliamo gli "a capo" forzati del desktop 
-       lasciando che il testo vada a capo in modo naturale */
     .hero h1 br {
         display: none;
     }
@@ -824,7 +818,6 @@
         margin-bottom: 30px;
     }
 
-    /* Incolonna i bottoni a piena larghezza */
     .hero-buttons {
         flex-direction: column;
         width: 100%;
@@ -834,5 +827,105 @@
     .hero-btn {
         width: 100%;
         justify-content: center;
+    }
+}
+/* =========================================
+   PARTNERS UNIVERSITIES TICKER STYLES
+   ========================================= */
+.ticker-logo {
+    height: 50px;
+    width: 50px;
+    object-fit: contain;
+    border-radius: 50%;
+    background-color: #fff;
+    padding: 2px;
+    margin-right: 8px;
+    vertical-align: middle;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+
+.ticker-track {
+    animation-duration: 120s !important; 
+}
+
+.partners-ticker:hover .ticker-track {
+    animation-play-state: paused !important;
+}
+
+a.ticker-item {
+    text-decoration: none;
+    color: inherit; 
+    cursor: pointer;
+    transition: color 0.2s, transform 0.2s;
+    display: inline-flex;
+    align-items: center;
+}
+
+a.ticker-item:hover {
+    color: var(--primary-color);
+    transform: scale(1.05);
+}
+/*
+=======================================================================
+Homepage interaction and rendering optimizations
+=======================================================================
+*/
+
+/* Avoid forcing the entire page into a permanent GPU layer. */
+.home-page {
+    transform: none;
+    -webkit-backface-visibility: visible;
+    backface-visibility: visible;
+}
+
+/* Keep horizontal dragging responsive without blocking vertical scrolling. */
+.target-mosaic-wrapper {
+    touch-action: pan-x pan-y;
+    overscroll-behavior-x: contain;
+}
+
+.target-mosaic-wrapper.is-dragging {
+    cursor: grabbing;
+    user-select: none;
+}
+
+/* Only promote moving elements when they actually need compositing. */
+.ticker-track,
+.horizontal-panel,
+.mosaic-item {
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+}
+
+/* Smooth anchor navigation. */
+html {
+    scroll-behavior: smooth;
+}
+
+/* Disable expensive effects on smaller devices. */
+@media (max-width: 900px) {
+    .horizontal-panel,
+    .contact-card {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+}
+
+/* Respect reduced-motion accessibility preferences. */
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+    }
+
+    .ticker-track {
+        animation: none !important;
     }
 }

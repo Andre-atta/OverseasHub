@@ -1,8 +1,11 @@
 """
-Database Wipe Script.
+Database Wipe Script
+----------------------------------
 Executes a complete and irreversible deletion of all database records.
-Requires a 3-step validation process to prevent accidental data loss.
+Requires a 3-step validation process (including a specific passphrase) 
+to prevent accidental data loss in production environments.
 """
+
 import sys
 from app import create_app
 from app.models import (
@@ -11,9 +14,13 @@ from app.models import (
 )
 
 def wipe_database():
-    print("\n" + "="*60)
+    """
+    Handles the validation and execution of the database truncate/delete operation.
+    Enforces a strict dependency-ordered deletion to prevent Foreign Key violations.
+    """
+    print("\n" + "=" * 60)
     print("[WARNING] DATABASE WIPE INITIALIZED")
-    print("="*60)
+    print("=" * 60)
     print("You are about to permanently delete all records in the database.")
     print("Users, applications, documents, and institutions will be lost.\n")
     
@@ -58,6 +65,7 @@ def wipe_database():
             print(f"\n[ERROR] A critical error occurred during the wipe process: {str(e)}")
             print("Transaction rolled back to preserve database integrity.")
             sys.exit(1)
+
 
 if __name__ == '__main__':
     wipe_database()

@@ -1,7 +1,12 @@
-/* ==========================================================================
-   1. LAYOUT & GENERAL AUTH STRUCTURE
-   ================================================================---------- */
+/*
+=======================================================================
+OverseasHub - Authentication Stylesheet 
+=======================================================================
+*/
 
+/* =========================================
+   1. LAYOUT & GENERAL AUTH STRUCTURE
+   ========================================= */
 .auth-page {
     min-height: 100vh;
     width: 100%;
@@ -94,11 +99,9 @@
     display: block;
 }
 
-
-/* ==========================================================================
-   2. FORM CONTROLS & INPUT GROUPS (General)
-   ================================================================---------- */
-
+/* =========================================
+   2. FORM CONTROLS & INPUT GROUPS
+   ========================================= */
 .auth-form {
     display: flex;
     flex-direction: column;
@@ -118,7 +121,7 @@
     align-items: center;
 }
 
-/* Icona principale a sinistra nell'input */
+/* Primary left icon */
 .input-group-custom > i:first-child {
     position: absolute;
     left: 14px;
@@ -141,7 +144,7 @@
     transition: all 0.3s ease;
 }
 
-/* Padding dinamici a destra per icone multiple */
+/* Dynamic right padding for multiple icons */
 .input-group-custom input[type="email"],
 .input-group-custom input[name="conferma_password"] {
     padding-right: 42px !important;
@@ -220,11 +223,9 @@
     opacity: 0.8;
 }
 
-
-/* ==========================================================================
-   3. BUTTONS & DIVIDERS (General)
-   ================================================================---------- */
-
+/* =========================================
+   3. BUTTONS & DIVIDERS
+   ========================================= */
 .auth-submit {
     width: 100%;
     padding: 13px;
@@ -339,10 +340,9 @@
     opacity: 0.8;
 }
 
-
-/* ==========================================================================
-   4. PAGE-SPECIFIC STYLES (Register, Password, 2FA, Alerts)
-   ================================================================---------- */
+/* =========================================
+   4. PAGE-SPECIFIC STYLES
+   ========================================= */
 
 /* Register Form Grid & Rows */
 .form-row {
@@ -434,7 +434,7 @@
     animation: blurIn 0.3s ease forwards;
 }
 
-/* Asynchronous Validation Indicators (Email & Password) */
+/* Asynchronous Validation Indicators */
 .email-validation-group {
     position: relative;
 }
@@ -575,11 +575,9 @@
     margin: 0;
 }
 
-
-/* ==========================================================================
-   5. FLATPICKR CUSTOM THEME (Liquid Glass)
-   ================================================================---------- */
-
+/* =========================================
+   5. FLATPICKR CUSTOM THEME
+   ========================================= */
 .flatpickr-calendar {
     background: rgba(6, 18, 34, 0.85) !important;
     backdrop-filter: blur(25px) saturate(180%) !important;
@@ -706,11 +704,9 @@ span.flatpickr-weekday {
     border-color: rgba(255, 255, 255, 0.3) !important;
 }
 
-
-/* ==========================================================================
-   6. UTILITY CLASSES (To replace inline styles across auth views)
-   ================================================================---------- */
-
+/* =========================================
+   6. UTILITY CLASSES
+   ========================================= */
 .auth-card-narrow {
     max-width: 500px !important;
 }
@@ -780,11 +776,9 @@ span.flatpickr-weekday {
     max-width: 100% !important;
 }
 
-
-/* ==========================================================================
+/* =========================================
    7. RESPONSIVE MEDIA QUERIES
-   ================================================================---------- */
-
+   ========================================= */
 @media (max-width: 768px) {
     .auth-wrapper {
         padding: 20px 5%;

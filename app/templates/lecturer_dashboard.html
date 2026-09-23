@@ -1,214 +1,25 @@
+<!--
+=======================================================================
+OverseasHub - Lecturer Dashboard
+=======================================================================
+Primary evaluation console for academic staff. Handles Learning 
+Agreements, in-flight modifications, and final grade transcriptions.
+=======================================================================
+-->
 {% extends "base.html" %}
 
 {% block styles %}
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
-    
-    <style>
-        /* ==========================================
-           PREMIUM APPLE GLASSMORPHISM & WIDESCREEN
-           ========================================== */
-        :root {
-            --glass-surface: rgba(18, 24, 38, 0.72);
-            --glass-card: rgba(255, 255, 255, 0.03);
-            --glass-border: rgba(255, 255, 255, 0.08);
-            --glass-border-hover: rgba(61, 139, 255, 0.35);
-            --glass-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
-            --primary-accent: #3d8bff;
-            --emerald-accent: #10b981;
-            --amber-accent: #f59e0b;
-            --purple-accent: #a855f7;
-            --danger-accent: #ef4444;
-        }
-
-        .hide-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
-        .hide-scrollbar::-webkit-scrollbar { display: none; }
-
-        .dash-container { 
-            max-width: 1440px; 
-            margin: 105px auto 60px; 
-            padding: 0 24px; 
-            min-height: calc(100vh - 220px);
-            animation: appleFadeUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-
-        @keyframes appleFadeUp {
-            0% { opacity: 0; transform: translateY(16px) scale(0.99); }
-            100% { opacity: 1; transform: translateY(0) scale(1); }
-        }
-
-        /* ==========================================
-           INTERACTIVE KPI CARDS
-           ========================================== */
-        .kpi-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 22px;
-            margin-bottom: 35px;
-        }
-        
-        .kpi-card-interactive {
-            background: var(--glass-surface);
-            border: 1px solid var(--glass-border);
-            border-radius: 20px;
-            padding: 24px;
-            display: flex;
-            align-items: center;
-            gap: 20px;
-            backdrop-filter: blur(24px);
-            -webkit-backdrop-filter: blur(24px);
-            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-            cursor: pointer;
-            position: relative;
-            overflow: hidden;
-            box-shadow: var(--glass-shadow);
-        }
-        
-        .kpi-card-interactive:hover {
-            transform: translateY(-4px);
-            border-color: rgba(255, 255, 255, 0.16);
-            box-shadow: 0 25px 50px rgba(0,0,0,0.45);
-        }
-
-        .kpi-card-interactive::after {
-            content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 4px;
-            transition: height 0.3s ease;
-        }
-        .kpi-card-interactive:hover::after { height: 6px; }
-
-        .kpi-card-interactive.kpi-yellow::after { background: var(--amber-accent); }
-        .kpi-card-interactive.kpi-purple::after { background: var(--purple-accent); }
-        .kpi-card-interactive.kpi-green::after { background: var(--emerald-accent); }
-
-        /* ==========================================
-           MODERN ACADEMIC TABS & SEARCH
-           ========================================== */
-        .academic-tabs-container {
-            display: flex; justify-content: space-between; align-items: center;
-            margin-bottom: 30px; border-bottom: 1px solid var(--glass-border); padding-bottom: 20px; gap: 15px; flex-wrap: wrap;
-        }
-
-        .modern-tabs {
-            display: inline-flex; background: rgba(0, 0, 0, 0.25); border: 1px solid var(--glass-border);
-            border-radius: 14px; padding: 5px; gap: 4px; backdrop-filter: blur(10px);
-        }
-
-        .tab-btn {
-            background: transparent; border: none; color: var(--text-muted);
-            font-size: 0.85rem; font-weight: 600; padding: 10px 20px; cursor: pointer; border-radius: 10px; 
-            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); display: flex; align-items: center; gap: 8px;
-        }
-
-        .tab-btn:hover { color: #ffffff; background: rgba(255, 255, 255, 0.04); }
-        .tab-btn.active {
-            color: #ffffff; background: rgba(61, 139, 255, 0.16);
-            box-shadow: inset 0 0 0 1px rgba(61, 139, 255, 0.35), 0 4px 15px rgba(0, 0, 0, 0.2);
-        }
-
-        .tab-badge { background: rgba(255, 255, 255, 0.08); padding: 2px 8px; border-radius: 10px; font-size: 0.7rem; transition: all 0.3s ease; }
-        .tab-btn.active .tab-badge { background: var(--primary-accent); color: white; box-shadow: 0 2px 8px rgba(61, 139, 255, 0.45); }
-        
-        .tab-content { display: none; }
-        .tab-content.active { display: block; animation: fadeUpTab 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-        @keyframes fadeUpTab { 0% { opacity: 0; transform: translateY(12px); } 100% { opacity: 1; transform: translateY(0); } }
-
-        .search-input-wrapper { position: relative; width: 100%; max-width: 320px; }
-        .search-input-wrapper i { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: rgba(255, 255, 255, 0.35); font-size: 0.9rem; transition: color 0.3s ease; }
-        .search-input-wrapper input {
-            width: 100%; padding: 12px 15px 12px 42px; background: rgba(0, 0, 0, 0.28); 
-            border: 1px solid var(--glass-border); border-radius: 12px; color: #fff; font-family: inherit; font-size: 0.88rem; 
-            transition: all 0.3s ease; backdrop-filter: blur(10px);
-        }
-        .search-input-wrapper input:focus { background: rgba(0, 0, 0, 0.45); border-color: var(--primary-accent); box-shadow: 0 0 0 3px rgba(61, 139, 255, 0.15); outline: none; }
-        .search-input-wrapper:focus-within i { color: var(--primary-accent); }
-
-        /* ==========================================
-           ACADEMIC DOSSIER CARDS WIDESCREEN
-           ========================================== */
-        .prof-dossier-card {
-            background: var(--glass-surface);
-            border: 1px solid var(--glass-border); border-radius: 20px;
-            margin-bottom: 28px; position: relative; overflow: hidden;
-            box-shadow: var(--glass-shadow); backdrop-filter: blur(25px);
-            -webkit-backdrop-filter: blur(25px); transition: border-color 0.25s ease;
-        }
-        .prof-dossier-card:hover { border-color: rgba(255,255,255,0.14); }
-        .prof-dossier-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; }
-        .prof-dossier-card.task-la::before { background: var(--amber-accent); box-shadow: 0 0 12px rgba(245,158,11,0.6); }
-        .prof-dossier-card.task-mod::before { background: var(--purple-accent); box-shadow: 0 0 12px rgba(168,85,247,0.6); }
-        .prof-dossier-card.task-voti::before { background: var(--emerald-accent); box-shadow: 0 0 12px rgba(16,185,129,0.6); }
-        .prof-dossier-card.task-student::before { background: var(--primary-accent); box-shadow: 0 0 12px rgba(61,139,255,0.6); }
-
-        .dossier-header-prof { padding: 24px 30px; display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid var(--glass-border); flex-wrap: wrap; gap: 15px; }
-        .prof-info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; padding: 24px 30px; }
-        .prof-info-box { background: rgba(0,0,0,0.22); border: 1px solid var(--glass-border); padding: 16px 18px; border-radius: 14px; }
-        .dossier-footer-prof { background: rgba(0,0,0,0.28); padding: 18px 30px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--glass-border); flex-wrap: wrap; gap: 14px; }
-
-        .glass-table-wrapper { background: rgba(0,0,0,0.22); border-radius: 14px; border: 1px solid var(--glass-border); overflow: hidden; }
-        .glass-table { width: 100%; border-collapse: collapse; text-align: left; }
-        .glass-table th { padding: 12px 18px; font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; border-bottom: 1px solid var(--glass-border); background: rgba(255,255,255,0.02); font-weight: 700; }
-        .glass-table td { padding: 14px 18px; font-size: 0.88rem; border-bottom: 1px solid rgba(255,255,255,0.03); vertical-align: middle; color: var(--text-light); }
-        .glass-table tr:last-child td { border-bottom: none; }
-        .cfu-badge { background: rgba(255,255,255,0.06); padding: 3px 8px; border-radius: 7px; font-weight: 700; border: 1px solid var(--glass-border); font-size: 0.75rem; color: #cbd5e1; }
-
-        /* BUTTONS & MODALS */
-        .btn-outline, .btn-primary-custom, .btn-danger-outline {
-            padding: 10px 20px; font-size: 0.88rem; font-weight: 600; border-radius: 12px;
-            display: inline-flex; align-items: center; gap: 8px; cursor: pointer; text-decoration: none; transition: all 0.2s ease;
-        }
-        .btn-outline { background: rgba(255,255,255,0.04); border: 1px solid var(--glass-border); color: #fff; backdrop-filter: blur(10px); }
-        .btn-outline:hover { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.25); transform: translateY(-1px); }
-        .btn-primary-custom { background: var(--primary-accent); color: white; border: none; box-shadow: 0 4px 14px rgba(61,139,255,0.35); }
-        .btn-primary-custom:hover { background: #4f96ff; transform: translateY(-1px); box-shadow: 0 6px 18px rgba(61,139,255,0.45); }
-        .btn-danger-outline { border: 1px solid rgba(239, 68, 68, 0.4); color: #f87171; background: rgba(239, 68, 68, 0.05); }
-        .btn-danger-outline:hover { background: rgba(239, 68, 68, 0.15); border-color: #ef4444; color: #ef4444; transform: translateY(-1px); }
-
-        .glass-modal {
-            position: fixed !important; top: 0 !important; left: 0 !important; right: 0 !important; bottom: 0 !important;
-            width: 100vw !important; height: 100vh !important; background: rgba(4, 8, 16, 0.82) !important;
-            backdrop-filter: blur(18px) !important; -webkit-backdrop-filter: blur(18px) !important;
-            z-index: 9999999 !important; display: flex !important; align-items: center !important; justify-content: center !important;
-            opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.28s ease, visibility 0.28s ease;
-            padding: 24px; box-sizing: border-box; overscroll-behavior: contain !important;
-        }
-        .glass-modal.active { opacity: 1; visibility: visible; pointer-events: auto; }
-        
-        .modal-content {
-            width: 100%; max-width: 520px; max-height: 88vh; margin: auto;
-            transform: translateY(24px) scale(0.98); transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-            background: var(--glass-surface); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 24px; padding: 36px;
-            box-shadow: 0 35px 75px rgba(0, 0, 0, 0.65); overflow-y: auto; position: relative;
-            overscroll-behavior: contain !important; backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px);
-        }
-        .glass-modal.active .modal-content { transform: translateY(0) scale(1); }
-        body.modal-open { overflow: hidden !important; height: 100vh !important; touch-action: none; }
-
-        .modal-textarea {
-            width: 100%; height: 120px; background: rgba(0,0,0,0.3); border: 1px solid var(--glass-border);
-            border-radius: 12px; color: #ffffff; padding: 14px; font-family: inherit; font-size: 0.92rem;
-            resize: none; margin-bottom: 24px; transition: border-color 0.25s ease; box-sizing: border-box;
-        }
-        .modal-textarea:focus { outline: none; border-color: var(--danger-accent); box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15); }
-        
-        .global-confirm-icon { width: 72px; height: 72px; border-radius: 50%; margin: 0 auto 18px; display: flex; align-items: center; justify-content: center; font-size: 2.2rem; }
-        .global-confirm-icon.primary { background: rgba(61,139,255,0.12); color: var(--primary-accent); border: 1px solid rgba(61,139,255,0.25); }
-        .global-confirm-icon.success { background: rgba(16,185,129,0.12); color: var(--emerald-accent); border: 1px solid rgba(16,185,129,0.25); }
-        .global-confirm-icon.danger { background: rgba(239,68,68,0.12); color: var(--danger-accent); border: 1px solid rgba(239,68,68,0.25); }
-
-        .status-badge { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; font-size: 0.72rem; font-weight: 700; border-radius: 20px; letter-spacing: 0.04em; text-transform: uppercase; }
-        
-        .empty-state-card {
-            text-align: center; padding: 80px 20px; background: var(--glass-surface); 
-            border: 1px dashed rgba(255,255,255,0.15); border-radius: 20px; margin-top: 10px; box-shadow: var(--glass-shadow);
-        }
-    </style>
 {% endblock %}
 
 {% block content %}
+
+
 {% include 'components/dashboard_navbar.html' %}
 
-<!-- Logica Jinja per Fasi -->
+<!-- Application State Jinja Logic -->
 {% set pratiche_fase1 = pratiche_in_attesa | selectattr('application_status', 'equalto', 'WaitingProf') | list %}
 {% set pratiche_fase2 = pratiche_in_attesa | selectattr('application_status', 'equalto', 'MobilityModificationPending') | list %}
 {% set pratiche_fase3 = pratiche_in_attesa | selectattr('application_status', 'equalto', 'WaitingProfRecognition') | list %}
@@ -227,7 +38,7 @@
         </div>
     </header>
 
-    <!-- KPI DASHBOARD INTERATTIVA (Quick Links) -->
+    <!-- INTERACTIVE KPI DASHBOARD -->
     <div class="kpi-grid">
         <div class="kpi-card-interactive kpi-yellow" onclick="switchTab('fase1')" title="Vai alle pratiche in Pre-partenza">
             <div style="background: rgba(245, 158, 11, 0.12); color: var(--amber-accent); width: 58px; height: 58px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; border: 1px solid rgba(245,158,11,0.25);">
@@ -286,7 +97,7 @@
         </div>
     </div>
 
-    <!-- BANNER MSG -->
+    <!-- SYSTEM ALERTS -->
     {% with messages = get_flashed_messages(with_categories=true) %}
         {% if messages %}
             <div style="margin: 0 0 25px 0;">
@@ -774,7 +585,7 @@
 </main>
 
 <!-- =========================================================================
-     MODALE RIFIUTO (Richiedi Modifiche) - ISOLATA DAL MAIN
+     MODALE RIFIUTO (Richiedi Modifiche)
      ========================================================================= -->
 <div id="rejectModal" class="glass-modal">
     <div class="modal-content">
@@ -810,7 +621,7 @@
 </div>
 
 <!-- =========================================================================
-     MODALE CONFERMA GLOBALE - ISOLATA DAL MAIN
+     MODALE CONFERMA GLOBALE
      ========================================================================= -->
 <div id="global-confirm-modal" class="glass-modal">
     <div class="modal-content" style="text-align: center; max-width: 440px; padding: 40px 32px;">
@@ -927,7 +738,7 @@
         }
     }
 
-    // Ricerca live dinamica sui blocchi studente
+    // Dynamic Live Search on Dossier Cards
     document.querySelectorAll(".dossierSearch").forEach(input => {
         input.addEventListener("keyup", function() {
             const filter = this.value.toLowerCase().trim();
@@ -943,7 +754,7 @@
         });
     });
 
-    // Chiusura con click esterno o tasto Escape
+    // Close Modals on Outer Click
     document.querySelectorAll('.glass-modal').forEach(modal => {
         modal.addEventListener('click', function(e) {
             if (e.target === this) {
@@ -953,6 +764,7 @@
         });
     });
 
+    // Close Modals on Escape Key
     document.addEventListener('keydown', function(e) {
         if (e.key === 'Escape') {
             document.querySelectorAll('.glass-modal.active').forEach(modal => {
@@ -962,4 +774,4 @@
         }
     });
 </script>
-{% endblock %} 
+{% endblock %}

@@ -1,62 +1,145 @@
-// ==========================================
-// HOME.JS - SPECIFIC SCRIPTS FOR HOME PAGE
-// ==========================================
-document.addEventListener('DOMContentLoaded', () => {
-    
-    // --- 1. MOSAIC PHOTO SLIDER (Desktop Mouse Drag) ---
-    // Note: Native touch scrolling is handled via CSS (overflow-x: auto) for mobile.
-    // This logic enables click-and-drag scrolling specifically for desktop users.
-    const slider = document.querySelector('.target-mosaic-wrapper');
-    
-    if (slider) {
-        let isDown = false;
-        let startX;
-        let scrollLeft;
+/*
+=======================================================================
+OverseasHub - Optimized Home Page Interactions
+=======================================================================
 
-        // Trigger drag state
-        slider.addEventListener('mousedown', (e) => {
-            isDown = true;
-            slider.classList.add('active'); // Applies cursor changes if defined in CSS
-            startX = e.pageX - slider.offsetLeft;
-            scrollLeft = slider.scrollLeft;
+Provides desktop drag scrolling for the photo mosaic.
+
+Performance decisions:
+- Uses Pointer Events instead of multiple mouse listeners.
+- Updates scroll position once per animation frame.
+- Leaves native touch scrolling untouched.
+- Prevents accidental clicks after a drag operation.
+
+=======================================================================
+*/
+
+(() => {
+    "use strict";
+
+    const initializeMosaicDrag = () => {
+        const slider = document.querySelector(".target-mosaic-wrapper");
+
+        if (!slider) {
+            return;
+        }
+
+        let isDragging = false;
+        let pointerId = null;
+        let startX = 0;
+        let startScrollLeft = 0;
+        let latestX = 0;
+        let animationFrame = 0;
+        let movedDuringDrag = false;
+
+        const isMouseLikePointer = (event) => {
+            return event.pointerType === "mouse" || event.pointerType === "pen";
+        };
+
+        const updateScrollPosition = () => {
+            animationFrame = 0;
+
+            if (!isDragging) {
+                return;
+            }
+
+            const distance = latestX - startX;
+            slider.scrollLeft = startScrollLeft - distance * 1.25;
+        };
+
+        const scheduleScrollUpdate = () => {
+            if (!animationFrame) {
+                animationFrame = requestAnimationFrame(
+                    updateScrollPosition
+                );
+            }
+        };
+
+        const stopDragging = (event) => {
+            if (!isDragging || event.pointerId !== pointerId) {
+                return;
+            }
+
+            isDragging = false;
+            slider.classList.remove("is-dragging");
+
+            if (slider.hasPointerCapture?.(pointerId)) {
+                slider.releasePointerCapture(pointerId);
+            }
+
+            pointerId = null;
+        };
+
+        slider.addEventListener("pointerdown", (event) => {
+            // Touch input keeps the browser's native horizontal scrolling.
+            if (!isMouseLikePointer(event)) {
+                return;
+            }
+
+            isDragging = true;
+            pointerId = event.pointerId;
+            startX = event.clientX;
+            latestX = event.clientX;
+            startScrollLeft = slider.scrollLeft;
+            movedDuringDrag = false;
+
+            slider.classList.add("is-dragging");
+            slider.setPointerCapture?.(event.pointerId);
         });
 
-        // Cancel drag state if cursor leaves the container boundaries
-        slider.addEventListener('mouseleave', () => {
-            isDown = false;
-            slider.classList.remove('active');
+        slider.addEventListener("pointermove", (event) => {
+            if (!isDragging || event.pointerId !== pointerId) {
+                return;
+            }
+
+            latestX = event.clientX;
+
+            if (Math.abs(latestX - startX) > 5) {
+                movedDuringDrag = true;
+            }
+
+            event.preventDefault();
+            scheduleScrollUpdate();
         });
 
-        // End drag state on mouse release
-        slider.addEventListener('mouseup', () => {
-            isDown = false;
-            slider.classList.remove('active');
+        slider.addEventListener("pointerup", stopDragging);
+        slider.addEventListener("pointercancel", stopDragging);
+        slider.addEventListener("lostpointercapture", () => {
+            isDragging = false;
+            slider.classList.remove("is-dragging");
+            pointerId = null;
         });
 
-        // Handle scroll calculation while dragging
-        slider.addEventListener('mousemove', (e) => {
-            if (!isDown) return;
-            e.preventDefault(); // Prevents default text/image selection while dragging
-            
-            const x = e.pageX - slider.offsetLeft;
-            const walk = (x - startX) * 2; // Multiplier adjusts drag sensitivity/speed
-            slider.scrollLeft = scrollLeft - walk;
+        slider.addEventListener(
+            "click",
+            (event) => {
+                if (!movedDuringDrag) {
+                    return;
+                }
+
+                event.preventDefault();
+                event.stopPropagation();
+                movedDuringDrag = false;
+            },
+            true
+        );
+
+        window.addEventListener(
+            "blur",
+            () => {
+                isDragging = false;
+                slider.classList.remove("is-dragging");
+                pointerId = null;
+            },
+            { passive: true }
+        );
+    };
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initializeMosaicDrag, {
+            once: true,
         });
+    } else {
+        initializeMosaicDrag();
     }
-});
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+})();

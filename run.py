@@ -1,23 +1,34 @@
 """
-Punto di ingresso principale dell'applicazione.
-Avvia il server WSGI di Flask.
+=======================================================================
+Main Application Entry Point
+=======================================================================
+
+------------------------------------------
+This script serves as the WSGI entry point for the Flask application.
+It initializes the application factory, ensures the database schema is 
+created, and binds the server to the configured host and port.
+
+=======================================================================
+
 """
+
 import os
 from app import create_app, db
 
+# Instantiate the Flask application via the factory pattern
 app = create_app()
 
-# Crea le tabelle se non esistono. 
-# NOTA: In produzione avanzata, rimuovere questa riga e usare Flask-Migrate.
+# Initialize database schema automatically (Development & initial setup)
+# Note: For advanced production workflows, this should be handled via Flask-Migrate
 with app.app_context():
     db.create_all()
 
 if __name__ == "__main__":
-    # Legge la modalità debug dall'ambiente (di default attiva per lo sviluppo locale)
+    # Determine debug mode from environment variables (Default: True for local dev)
     debug_mode = os.getenv("FLASK_DEBUG", "True").lower() in ("true", "1", "t")
     
-    # Assegna la porta dinamicamente (utile per i deploy cloud come Heroku/Render)
+    # Dynamically allocate port (Required for Docker and cloud PaaS like Render/Heroku)
     port = int(os.getenv("PORT", 5000))
     
-    # host="0.0.0.0" permette di esporre l'app sulla rete locale (es. test da smartphone)
+    # Bind to 0.0.0.0 to expose the app to the local network or Docker container interface
     app.run(host="0.0.0.0", port=port, debug=debug_mode)

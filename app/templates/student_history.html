@@ -2,148 +2,18 @@
 
 {% block styles %}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
-    <style>
-        /* ==========================================
-           PREMIUM GLASSMORPHISM (Apple Style)
-           ========================================== */
-        :root {
-            --apple-glass-bg: rgba(20, 24, 34, 0.65);
-            --apple-glass-border: rgba(255, 255, 255, 0.08);
-            --apple-shadow-soft: 0 10px 40px -10px rgba(0, 0, 0, 0.3);
-        }
-
-        /* ESPANSO A 1400px PER SFRUTTARE LO SCHERMO */
-        .history-container { 
-            max-width: 1400px; 
-            margin: 110px auto 60px; 
-            padding: 0 20px; 
-            min-height: calc(100vh - 250px);
-            animation: appleFadeScale 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-
-        @keyframes appleFadeScale {
-            0% { opacity: 0; transform: translateY(20px) scale(0.98); }
-            100% { opacity: 1; transform: translateY(0) scale(1); }
-        }
-
-        /* CARD CONTENITORE COMPATTO */
-        .history-card {
-            background: var(--apple-glass-bg);
-            backdrop-filter: blur(30px);
-            -webkit-backdrop-filter: blur(30px);
-            border: 1px solid var(--apple-glass-border);
-            border-radius: 20px; 
-            margin-bottom: 25px;
-            box-shadow: var(--apple-shadow-soft); 
-            transition: all 0.3s ease;
-            overflow: hidden;
-        }
-        .history-card:hover { border-color: rgba(61, 139, 255, 0.4); }
-
-        /* RIGA VISIBILE (HEADER CLICCABILE) */
-        .history-row {
-            padding: 25px 35px;
-            cursor: pointer;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 20px;
-            transition: background 0.2s ease;
-        }
-        .history-row:hover { background: rgba(255,255,255,0.03); }
-
-        /* ANIMAZIONE SMOOTH PER IL DETTAGLIO */
-        .history-details-wrapper {
-            display: grid;
-            grid-template-rows: 0fr;
-            transition: grid-template-rows 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s ease;
-            opacity: 0;
-            background: rgba(0,0,0,0.2);
-            border-top: 1px solid rgba(255,255,255,0.05);
-        }
-        .history-details-wrapper.expanded {
-            grid-template-rows: 1fr;
-            opacity: 1;
-        }
-        .history-details {
-            overflow: hidden;
-        }
-        
-        /* NUOVO LAYOUT A GRIGLIA PER I DETTAGLI ESPANSI */
-        .history-details-inner {
-            padding: 35px;
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 40px;
-        }
-        @media (min-width: 1024px) {
-            .history-details-inner {
-                grid-template-columns: 1.5fr 1fr; /* Colonna sinistra più larga */
-            }
-        }
-
-        /* SEZIONI DEL DOSSIER */
-        .dossier-section-title {
-            font-size: 0.95rem; color: var(--primary-color); text-transform: uppercase;
-            letter-spacing: 1px; margin: 0 0 20px 0; display: flex; align-items: center; gap: 8px;
-            border-bottom: 1px dashed rgba(255,255,255,0.1); padding-bottom: 10px;
-        }
-
-        .status-badge {
-            white-space: nowrap; display: inline-flex; align-items: center; gap: 6px;
-            padding: 8px 16px; font-size: 0.85rem; font-weight: 700; border-radius: 20px;
-            letter-spacing: 0.5px; text-transform: uppercase;
-        }
-
-        .btn-outline {
-            padding: 10px 20px; font-size: 0.9rem; font-weight: 600; font-family: inherit; border-radius: 12px;
-            display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; transition: all 0.3s ease; text-decoration: none;
-            background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.15); color: #fff;
-        }
-        .btn-outline:hover { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.3); transform: translateY(-2px); }
-
-        /* TABELLA ESAMI */
-        .glass-table-wrapper {
-            background: rgba(0,0,0,0.15); border-radius: 12px; border: 1px solid rgba(255,255,255,0.05); overflow: hidden;
-        }
-        .glass-table { width: 100%; border-collapse: collapse; text-align: left; }
-        .glass-table th { padding: 15px 20px; font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; border-bottom: 1px solid rgba(255,255,255,0.05); background: rgba(255,255,255,0.02); }
-        .glass-table td { padding: 18px 20px; font-size: 0.95rem; border-bottom: 1px solid rgba(255,255,255,0.02); vertical-align: middle; }
-        .glass-table tr:last-child td { border-bottom: none; }
-        .cfu-badge { background: rgba(255,255,255,0.05); padding: 4px 10px; border-radius: 8px; font-weight: 700; border: 1px solid rgba(255,255,255,0.1); }
-
-        /* TIMELINE VERTICALE CRONOLOGICA */
-        .vertical-timeline {
-            border-left: 2px solid rgba(255,255,255,0.1);
-            margin: 10px 0 25px 15px; padding-left: 30px; list-style: none;
-        }
-        .timeline-item { position: relative; margin-bottom: 25px; }
-        .timeline-item:last-child { margin-bottom: 0; }
-        .timeline-item::before {
-            content: ''; position: absolute; left: -37px; top: 4px;
-            width: 14px; height: 14px; border-radius: 50%;
-            background: rgba(255,255,255,0.2); border: 2px solid var(--apple-glass-bg);
-        }
-        .timeline-item.start::before { background: var(--text-muted); }
-        .timeline-item.upload::before { background: #3b82f6; }
-        .timeline-item.rejected::before { background: #ef4444; }
-        .timeline-item.approved::before { background: #10b981; }
-        .timeline-item.current::before { background: #fcd34d; box-shadow: 0 0 12px rgba(252, 211, 77, 0.8); }
-        
-        .timeline-date { font-size: 0.75rem; color: var(--text-muted); display: block; margin-bottom: 6px; font-weight: 700; text-transform: uppercase; }
-        .timeline-content {
-            background: rgba(255,255,255,0.02); padding: 18px 20px; border-radius: 12px;
-            border: 1px solid rgba(255,255,255,0.05); font-size: 0.95rem; color: var(--text-light);
-        }
-        .timeline-content.reject-content {
-            background: rgba(239, 68, 68, 0.05); border: 1px solid rgba(239, 68, 68, 0.2);
-            border-left: 4px solid #ef4444;
-        }
-    </style>
 {% endblock %}
 
 {% block content %}
+<!--
+=======================================================================
+OverseasHub - Student Archive History (history.html)
+=======================================================================
+Renders the student's personal mobility history. Features an 
+interactive expanding dossier layout with a dynamic timeline tracking 
+the status of documents and approvals.
+=======================================================================
+-->
 {% include 'components/dashboard_navbar.html' %}
 
 <main class="history-container">
@@ -165,7 +35,7 @@
             <div class="history-row" onclick="toggleDetails(this)">
                 <div style="flex-grow: 1;">
                     <span style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; font-weight: 700;">Pratica #{{ p.application_id }} • A.A. {{ p.academic_year }}</span>
-<div style="display: flex; align-items: center; gap: 14px; margin: 10px 0;">
+                    <div style="display: flex; align-items: center; gap: 14px; margin: 10px 0;">
                         {% if p.institution.university_logo %}
                             <div style="background: #fff; width: 46px; height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; padding: 5px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); flex-shrink: 0;">
                                 <img src="{{ p.institution.university_logo }}" alt="Logo" style="max-width: 100%; max-height: 100%; object-fit: contain;">
@@ -176,7 +46,8 @@
                             </div>
                         {% endif %}
                         <h2 style="font-size: 1.6rem; color: #fff; margin: 0; line-height: 1.2;">{{ p.institution.institution_name }}</h2>
-                    </div>                    <span style="font-size: 0.95rem; color: var(--text-light);"><i class="fa-solid fa-location-dot" style="color: var(--text-muted); margin-right: 6px;"></i>{{ p.institution.city }}, {{ p.institution.country }} ({{ p.expected_period }})</span>
+                    </div>                    
+                    <span style="font-size: 0.95rem; color: var(--text-light);"><i class="fa-solid fa-location-dot" style="color: var(--text-muted); margin-right: 6px;"></i>{{ p.institution.city }}, {{ p.institution.country }} ({{ p.expected_period }})</span>
                 </div>
                 
                 <div style="display: flex; align-items: center; gap: 25px;">
@@ -320,7 +191,7 @@
                                                     <strong style="color: #3b82f6;"><i class="fa-solid fa-cloud-arrow-up" style="margin-right: 6px;"></i> Invio L.A. Iniziale</strong>
                                                 {% endif %}
                                                 
-                                                <!-- Link per scaricare direttamente dalla timeline -->
+                                                <!-- Download link in timeline -->
                                                 <div style="margin-top: 10px;">
                                                     <a href="{{ doc.file_url }}" download target="_blank" class="btn-outline" style="padding: 6px 12px; font-size: 0.75rem; background: rgba(59, 130, 246, 0.1); border-color: rgba(59, 130, 246, 0.3); color: #3b82f6;">
                                                         <i class="fa-solid fa-file-pdf"></i> Scarica PDF (ID: {{ doc.document_id }})
@@ -524,10 +395,23 @@
         </div>
     {% endif %}
 </main>
+{% endblock %}
 
+{% block scripts %}
+<!--
+=======================================================================
+Student History Interactivity Scripts
+=======================================================================
+-->
 <script>
+    /**
+     * Toggles the expansion of the dossier details view and updates 
+     * the UI button state (text and chevron rotation).
+     * 
+     * @param {HTMLElement} headerElement - The clicked history row header
+     */
     function toggleDetails(headerElement) {
-        // Prende il wrapper che si trova esattamente sotto l'header cliccato
+        // Targets the wrapper immediately following the clicked header
         const wrapperDiv = headerElement.nextElementSibling;
         const chevron = headerElement.querySelector('.toggle-icon');
         const btnText = headerElement.querySelector('.toggle-text');

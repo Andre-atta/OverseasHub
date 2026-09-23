@@ -1,5 +1,11 @@
+/*
+=======================================================================
+OverseasHub - Guidelines Stylesheet 
+=======================================================================
+*/
+
 /* =========================================
-   GUIDELINES PAGE STYLING (PERFORMANCE OPTIMIZED)
+   1. GUIDELINES PAGE LAYOUT
    ========================================= */
 .guidelines-page {
     min-height: 100vh;
@@ -13,7 +19,6 @@
     background-attachment: fixed;
     font-family: var(--font-main);
     overflow-x: hidden;
-    /* Promozione immediata sulla scheda video GPU */
     will-change: transform, opacity;
     transform: translateZ(0);
 }
@@ -27,7 +32,9 @@
     z-index: 2;
 }
 
-/* Header della Pagina */
+/* =========================================
+   2. PAGE HEADER
+   ========================================= */
 .guidelines-header {
     display: flex;
     justify-content: space-between;
@@ -71,7 +78,9 @@
     display: block;
 }
 
-/* Card Fasi Mobilità */
+/* =========================================
+   3. MOBILITY STEPS CARDS
+   ========================================= */
 .guidelines-steps {
     display: flex;
     flex-direction: column;
@@ -149,7 +158,9 @@
     color: var(--text-light);
 }
 
-/* Sezione Download Modulistica */
+/* =========================================
+   4. FORMS & DOWNLOADS SECTION
+   ========================================= */
 .guidelines-downloads {
     margin-top: 50px;
 }
@@ -231,7 +242,9 @@
     border-color: var(--primary-color);
 }
 
-/* Responsive Mobile */
+/* =========================================
+   5. RESPONSIVE DESIGN
+   ========================================= */
 @media (max-width: 768px) {
     .guidelines-container {
         padding: 120px 5% 50px 5%;

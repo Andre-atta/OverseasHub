@@ -1,3 +1,20 @@
+<!--
+=======================================================================
+OverseasHub - Lecturer Archive History (history.html)
+=======================================================================
+Provides lecturers with a comprehensive, searchable archive of all 
+historical applications and mobility evaluations they have processed.
+
+Architectural Features & UX:
+- Client-Side Engine: Dynamic search implemented fully client-side 
+  using `textContent` to ensure hidden DOM text is parsed correctly.
+- DOM-Detached Modals: Detail modals are dynamically mounted at the 
+  <body> level to cleanly bypass CSS stacking context limitations.
+- Widescreen Layout: Detailed dossier view utilizing responsive CSS Grid 
+  for concurrent data inspection (Info, Mapping, Timeline).
+=======================================================================
+-->
+
 {% extends "base.html" %}
 
 {% block styles %}
@@ -7,16 +24,16 @@
            PREMIUM APPLE GLASSMORPHISM ENGINE
            ========================================== */
         :root {
-            --glass-surface: rgba(18, 24, 38, 0.75);
-            --glass-card: rgba(255, 255, 255, 0.03);
+            --glass-surface: rgba(18, 24, 38, 0.72);
+            --glass-surface-solid: rgba(22, 28, 44, 0.95);
+            --glass-card: rgba(255, 255, 255, 0.025);
             --glass-border: rgba(255, 255, 255, 0.08);
-            --glass-border-hover: rgba(61, 139, 255, 0.35);
-            --glass-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+            --glass-border-hover: rgba(61, 139, 255, 0.3);
+            --glass-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
             --primary-accent: #3d8bff;
             --emerald-accent: #10b981;
-            --amber-accent: #f59e0b;
             --purple-accent: #a855f7;
-            --danger-accent: #ef4444;
+            --amber-accent: #f59e0b;
         }
 
         .hide-scrollbar { 
@@ -27,10 +44,10 @@
             display: none; 
         }
 
-        .dash-container { 
-            max-width: 1440px; 
-            margin: 105px auto 60px; 
-            padding: 0 24px; 
+        .admin-container {
+            max-width: 1440px;
+            margin: 105px auto 60px;
+            padding: 0 24px;
             min-height: calc(100vh - 220px);
             animation: appleFadeUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
@@ -101,7 +118,10 @@
             backdrop-filter: blur(10px);
         }
 
-        .search-spotlight-input::placeholder { color: rgba(255, 255, 255, 0.35); }
+        .search-spotlight-input::placeholder {
+            color: rgba(255, 255, 255, 0.35);
+        }
+
         .search-spotlight-input:focus {
             background: rgba(0, 0, 0, 0.5);
             border-color: var(--primary-accent);
@@ -109,7 +129,9 @@
             outline: none;
         }
 
-        .search-spotlight-wrapper:focus-within i { color: var(--primary-accent); }
+        .search-spotlight-wrapper:focus-within i {
+            color: var(--primary-accent);
+        }
 
         .results-pill-counter {
             position: absolute;
@@ -126,8 +148,8 @@
         }
 
         .btn-glass-nav {
-            padding: 10px 20px;
-            font-size: 0.88rem;
+            padding: 11px 22px;
+            font-size: 0.9rem;
             font-weight: 600;
             border-radius: 12px;
             display: inline-flex;
@@ -149,7 +171,7 @@
         }
 
         /* ==========================================
-           TABELLA ARCHIVIO STORICO
+           TABELLA ENTERPRISE ARCHIVIO
            ========================================== */
         .archive-table-container {
             background: var(--glass-surface);
@@ -190,7 +212,6 @@
             border-bottom: 1px solid rgba(255, 255, 255, 0.035);
             vertical-align: middle;
             font-size: 0.92rem;
-            transition: background 0.2s ease;
         }
 
         .admin-table tbody tr.dossier-card {
@@ -208,9 +229,9 @@
 
         /* BADGE & PILLS */
         .id-badge-pill {
-            background: rgba(61, 139, 255, 0.12);
-            border: 1px solid rgba(61, 139, 255, 0.28);
-            color: #60a5fa;
+            background: rgba(168, 85, 247, 0.12);
+            border: 1px solid rgba(168, 85, 247, 0.28);
+            color: #d8b4fe;
             padding: 6px 11px;
             border-radius: 9px;
             font-size: 0.88rem;
@@ -232,23 +253,9 @@
             letter-spacing: 0.04em;
         }
 
-        .status-badge.validated {
-            background: rgba(16, 185, 129, 0.14);
-            border: 1px solid rgba(16, 185, 129, 0.35);
-            color: #34d399;
-        }
-
-        .status-badge.rejected {
-            background: rgba(239, 68, 68, 0.14);
-            border: 1px solid rgba(239, 68, 68, 0.35);
-            color: #f87171;
-        }
-
-        .status-badge.general {
-            background: rgba(61, 139, 255, 0.14);
-            border: 1px solid rgba(61, 139, 255, 0.35);
-            color: #60a5fa;
-        }
+        .status-badge.validated { background: rgba(16, 185, 129, 0.12); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); }
+        .status-badge.rejected { background: rgba(239, 68, 68, 0.12); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35); }
+        .status-badge.general { background: rgba(61, 139, 255, 0.12); color: #60a5fa; border: 1px solid rgba(61, 139, 255, 0.35); }
 
         .btn-inspect-action {
             background: rgba(255, 255, 255, 0.03);
@@ -286,7 +293,7 @@
             background: rgba(4, 8, 16, 0.82) !important;
             backdrop-filter: blur(18px) !important;
             -webkit-backdrop-filter: blur(18px) !important;
-            z-index: 9999999 !important;
+            z-index: 9999999 !important; /* Forza la modale sopra qualsiasi navbar/footer */
             display: flex !important;
             align-items: center !important;
             justify-content: center !important;
@@ -328,6 +335,7 @@
             transform: translateY(0) scale(1);
         }
 
+        /* PAGE SCROLL LOCK */
         body.modal-open {
             overflow: hidden !important;
             height: 100vh !important;
@@ -608,7 +616,7 @@
             box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
         }
 
-        /* SCROLLBAR LISTA */
+        /* SCROLLBAR LIST */
         .table-responsive {
             max-height: calc(100vh - 340px);
             overflow-y: auto;
@@ -633,7 +641,7 @@
 
 <main class="dash-container">
     
-    <!-- HEADER ARCHIVIO & RICERCA -->
+    <!-- ARCHIVE HEADER & SEARCH -->
     <header class="archive-header">
         <div class="header-title-area" style="flex: 1; min-width: 300px;">
             <h1>
@@ -672,15 +680,15 @@
                 <tbody>
                     {% for p in pratiche %}
                     
-                    <!-- RIGA PRINCIPALE CLICCABILE (Apre Modale) -->
-                    <tr class="dossier-card" onclick="openDetailsModal('{{ p.application_id }}')">
+                    <!-- MAIN CLICKABLE ROW -->
+                    <tr class="dossier-card search-row" onclick="openDetailsModal('{{ p.application_id }}')">
                         
                         <!-- ID -->
                         <td>
                             <span class="id-badge-pill">#{{ p.application_id }}</span>
                         </td>
                         
-                        <!-- STUDENTE -->
+                        <!-- STUDENT -->
                         <td>
                             <div style="display: flex; align-items: center; gap: 12px;">
                                 <img src="https://ui-avatars.com/api/?name={{ p.student.user.first_name }}+{{ p.student.user.last_name }}&background=1e2538&color=fff&size=44" class="modal-banner-avatar" style="width: 44px; height: 44px;">
@@ -691,7 +699,7 @@
                             </div>
                         </td>
                         
-                        <!-- DESTINAZIONE -->
+                        <!-- DESTINATION & PERIOD -->
                         <td>
                             <strong style="color: #ffffff; display: block; margin-bottom: 4px; line-height: 1.25;">
                                 <i class="fa-solid fa-location-dot" style="color: #c084fc; margin-right: 6px;"></i>{{ p.institution.institution_name }}
@@ -703,7 +711,7 @@
                             </span>
                         </td>
 
-                        <!-- ESITO / STATO -->
+                        <!-- EVALUATION STATUS -->
                         <td>
                             {% if p.application_status == 'Closed' %}
                                 <span class="status-badge validated"><i class="fa-solid fa-graduation-cap"></i> Convalidata</span>
@@ -714,7 +722,7 @@
                             {% endif %}
                         </td>
 
-                        <!-- AZIONI -->
+                        <!-- ACTIONS -->
                         <td style="text-align: center;">
                             <div class="btn-inspect-action">
                                 <i class="fa-solid fa-arrow-up-right-from-square"></i>
@@ -727,9 +735,19 @@
             </table>
         </div>
     </div>
+    {% else %}
+    <div style="text-align: center; padding: 90px 24px; background: rgba(0,0,0,0.2); border: 1px dashed var(--glass-border); border-radius: 24px;">
+        <i class="fa-solid fa-folder-open" style="font-size: 3.8rem; color: rgba(255,255,255,0.12); margin-bottom: 20px;"></i>
+        <h3 style="color: #ffffff; font-size: 1.5rem; margin-bottom: 8px;">Archivio Vuoto</h3>
+        <p style="color: var(--text-muted); font-size: 1rem; margin: 0;">Nessuna pratica registrata nel database dell'Ateneo.</p>
+    </div>
+    {% endif %}
+</main>
 
-        
-    <!-- MODALI DETTAGLIO PRATICA -->
+<!-- =========================================================================
+     MODALS OUTSIDE <main>: Prevents stacking context conflicts
+     ========================================================================= -->
+{% if pratiche %}
     {% for p in pratiche %}
     <div id="detailsModal-{{ p.application_id }}" class="glass-modal">
         <div class="modal-content hide-scrollbar">
@@ -738,7 +756,7 @@
                 <i class="fa-solid fa-xmark"></i>
             </button>
 
-            <!-- BANNER TESTATA MODALE -->
+            <!-- MODAL HEADER BANNER -->
             <div class="modal-banner-header">
                 <div class="modal-banner-info">
                     <img src="https://ui-avatars.com/api/?name={{ p.student.user.first_name }}+{{ p.student.user.last_name }}&background=2a334d&color=fff&size=58" class="modal-banner-avatar">
@@ -764,7 +782,7 @@
 
             <div class="dossier-layout-grid">
                 
-                <!-- COLONNA SINISTRA: DATI, NOTE ED ESAMI -->
+                <!-- LEFT COLUMN: DATA, NOTES, EXAMS -->
                 <div>
                     <div class="dossier-section-title">
                         <i class="fa-solid fa-circle-info"></i> Parametri Mobilità
@@ -811,7 +829,7 @@
                     </div>
                     {% endif %}
 
-                    <!-- TABELLA ESAMI MAPPATI CON VOTI SE PRESENTI -->
+                    <!-- MAPPED EXAMS TABLE WITH GRADES IF AVAILABLE -->
                     <div class="dossier-section-title">
                         <i class="fa-solid fa-book-bookmark"></i> Mapping Learning Agreement
                     </div>
@@ -852,7 +870,7 @@
                     </div>
                 </div>
 
-                <!-- COLONNA DESTRA: TIMELINE E DOCUMENTI -->
+                <!-- RIGHT COLUMN: TIMELINE & DOCUMENTS -->
                 <div>
                     <div class="dossier-section-title">
                         <i class="fa-solid fa-timeline"></i> Tracciato Cronologico & File
@@ -914,7 +932,6 @@
                         {% endfor %}
 
                         {% if ns_fase1.done and p.application_status not in ['Draft', 'WaitingProf', 'WaitingOffice'] %}
-                            {% set last_la = la_docs | last if la_docs else none %}
                             <li class="timeline-item approved">
                                 <span class="timeline-date">Autorizzazione Segreteria</span>
                                 <div class="timeline-content">
@@ -923,7 +940,7 @@
                             </li>
                         {% endif %}
 
-                        <!-- EVENTI SOGGIORNO E MODIFICHE FASE 2 -->
+                        <!-- MOBILITY EVENTS & PHASE 2 MODIFICATIONS -->
                         {% if p.application_status not in ['Draft', 'WaitingProf', 'WaitingOffice', 'PreDepartureOK'] %}
                             {% if p.arrival_date %}
                                 <li class="timeline-item approved">
@@ -982,7 +999,7 @@
                             {% endif %}
                         {% endif %}
 
-                        <!-- TRANSCRIPT FASE 3 -->
+                        <!-- PHASE 3 TRANSCRIPT -->
                         {% set transcript_docs = p.documents | selectattr('type', 'equalto', 'Transcript') | sort(attribute='document_id') | list %}
                         {% set last_transcript = transcript_docs | last if transcript_docs else none %}
 
@@ -1034,7 +1051,7 @@
                             </li>
                         {% endif %}
 
-                        <!-- STATO ATTUALE O CONCLUSIONE -->
+                        <!-- CURRENT STATUS OR CLOSURE -->
                         {% if p.application_status == 'Closed' %}
                             <li class="timeline-item current" style="margin-top: 15px;">
                                 <span class="timeline-date" style="color: var(--amber-accent);">Chiusura Fascicolo</span>
@@ -1057,25 +1074,18 @@
         </div>
     </div>
     {% endfor %}
-
-    {% else %}
-    <div style="text-align: center; padding: 90px 24px; background: rgba(0,0,0,0.2); border: 1px dashed var(--glass-border); border-radius: 24px;">
-        <i class="fa-solid fa-folder-open" style="font-size: 3.8rem; color: rgba(255,255,255,0.12); margin-bottom: 20px;"></i>
-        <h3 style="color: #ffffff; font-size: 1.5rem; margin-bottom: 8px;">Archivio Storico Vuoto</h3>
-        <p style="color: var(--text-muted); font-size: 1rem; margin: 0;">Non hai ancora valutato nessuna pratica di mobilità.</p>
-    </div>
-    {% endif %}
-</main>
+{% endif %}
 
 {% include 'components/dashboard_footer.html' %}
 {% endblock %}
 
 {% block scripts %}
 <script>
+    // --- DETAILS MODAL MANAGEMENT ---
     function openDetailsModal(appId) {
         const modal = document.getElementById('detailsModal-' + appId);
         if (modal) {
-            // Garanzia assoluta: sposta la modale direttamente come figlia del <body> per liberarla dal contesto
+            // Absolute Guarantee: move modal directly as a child of <body> to break out of stacking context
             if (modal.parentElement !== document.body) {
                 document.body.appendChild(modal);
             }
@@ -1092,18 +1102,19 @@
         }
     }
 
-    // Ricerca live dinamica per la tabella
+    // --- CLIENT-SIDE DYNAMIC SEARCH ENGINE ---
     const searchInput = document.getElementById("searchInput");
     const resultsCounter = document.getElementById("resultsCounter");
 
     if (searchInput) {
         searchInput.addEventListener("keyup", function() {
             const filter = this.value.toLowerCase().trim();
-            const rows = document.querySelectorAll('#globalArchiveTable tbody tr.dossier-card');
+            const rows = document.querySelectorAll('#globalArchiveTable tbody tr.search-row');
             let visibleCount = 0;
             
             rows.forEach(row => {
-                const text = row.innerText.toLowerCase();
+                // FIXED: Use textContent instead of innerText to parse hidden DOM elements accurately
+                const text = row.textContent.toLowerCase();
                 if (text.includes(filter)) {
                     row.style.display = "";
                     visibleCount++;
@@ -1115,10 +1126,24 @@
             if (resultsCounter) {
                 resultsCounter.innerText = visibleCount + (visibleCount === 1 ? " record" : " record");
             }
+
+            // "No results" Empty State handling
+            let noResultRow = document.getElementById('no-search-results');
+            if (visibleCount === 0 && rows.length > 0) {
+                if (!noResultRow) {
+                    noResultRow = document.createElement('tr');
+                    noResultRow.id = 'no-search-results';
+                    noResultRow.innerHTML = '<td colspan="5" style="text-align: center; padding: 40px 20px; color: var(--text-muted);"><i class="fa-solid fa-magnifying-glass" style="font-size: 2rem; opacity: 0.2; margin-bottom: 12px; display: block;"></i>Nessuna pratica corrisponde ai criteri di ricerca.</td>';
+                    document.getElementById('globalArchiveTable').querySelector('tbody').appendChild(noResultRow);
+                }
+                noResultRow.style.display = "";
+            } else if (noResultRow) {
+                noResultRow.style.display = "none";
+            }
         });
     }
     
-    // Chiudi modale cliccando sull'overlay esterno
+    // Close modal on external backdrop click
     document.querySelectorAll('.glass-modal').forEach(modal => {
         modal.addEventListener('click', function(e) {
             if (e.target === this) {
@@ -1128,7 +1153,7 @@
         });
     });
 
-    // Chiudi con tasto Escape
+    // Close active modal on Escape key press
     document.addEventListener('keydown', function(e) {
         if (e.key === 'Escape') {
             const activeModal = document.querySelector('.glass-modal.active');

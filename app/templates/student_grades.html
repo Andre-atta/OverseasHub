@@ -1,191 +1,34 @@
 {% extends "base.html" %}
 
 {% block styles %}
-    <!-- Importiamo Flatpickr per i calendari -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-    <!-- Importiamo auth.css in modo da ereditare il tema custom del calendario e degli input -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
-    
-    <style>
-        /* ==========================================
-           PREMIUM APPLE GLASSMORPHISM WIDESCREEN
-           ========================================== */
-        :root {
-            --glass-surface: rgba(18, 24, 38, 0.72);
-            --glass-border: rgba(255, 255, 255, 0.08);
-            --glass-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
-            --primary-accent: #3d8bff;
-            --emerald-accent: #10b981;
-            --amber-accent: #fcd34d;
-        }
-
-        .hide-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
-        .hide-scrollbar::-webkit-scrollbar { display: none; }
-
-        .grades-container { 
-            max-width: 1100px; 
-            margin: 105px auto 60px; 
-            padding: 0 24px; 
-            animation: fadeUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-
-        @keyframes fadeUp {
-            0% { opacity: 0; transform: translateY(16px); }
-            100% { opacity: 1; transform: translateY(0); }
-        }
-
-        .dash-card {
-            background: var(--glass-surface);
-            backdrop-filter: blur(28px);
-            -webkit-backdrop-filter: blur(28px);
-            border: 1px solid var(--glass-border);
-            border-radius: 22px;
-            padding: 40px;
-            box-shadow: var(--glass-shadow);
-        }
-
-        .grade-block {
-            padding: 30px; margin-bottom: 25px; border-radius: 16px;
-            background: rgba(0, 0, 0, 0.22);
-            border: 1px solid var(--glass-border);
-            border-left: 4px solid var(--emerald-accent);
-            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .grade-block:hover {
-            border-color: rgba(16, 185, 129, 0.3);
-            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-            transform: translateY(-2px);
-        }
-        
-        .form-grid { 
-            display: grid; 
-            grid-template-columns: 1fr 1fr 140px; 
-            gap: 25px; 
-            align-items: flex-end; 
-            margin-top: 25px; 
-            background: rgba(255,255,255,0.02);
-            padding: 20px;
-            border-radius: 14px;
-            border: 1px dashed rgba(255,255,255,0.06);
-        }
-        
-        @media (max-width: 768px) {
-            .form-grid { grid-template-columns: 1fr; gap: 20px; }
-        }
-
-        .input-label {
-            font-size: 0.82rem; color: var(--text-light); margin-bottom: 8px; display: block; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
-        }
-
-        /* ==============================
-           FIX FLATPICKR & FORM CONTROLS
-           ============================== */
-        .form-control,
-        input.flatpickr-input, 
-        input.flatpickr-mobile {
-            width: 100% !important; 
-            padding: 14px 18px !important; 
-            border-radius: 10px !important;
-            background-color: rgba(0, 0, 0, 0.28) !important; 
-            border: 1px solid var(--glass-border) !important;
-            color: white !important; 
-            font-family: inherit !important; 
-            font-size: 0.95rem !important; 
-            transition: all 0.3s ease !important;
-        }
-        .form-control:focus,
-        input.flatpickr-input:focus, 
-        input.flatpickr-mobile:focus { 
-            outline: none !important; 
-            border-color: var(--emerald-accent) !important; 
-            background-color: rgba(0, 0, 0, 0.45) !important; 
-            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.15) !important;
-        }
-        
-        .date-pad-icon, 
-        input.flatpickr-input.date-pad-icon { 
-            padding-left: 45px !important; 
-        }
-
-        /* BUTTONS */
-        .btn-submit { 
-            padding: 14px 32px; font-size: 0.95rem; font-weight: 700; border-radius: 12px; 
-            background: var(--emerald-accent); color: white; border: none; cursor: pointer; 
-            transition: all 0.25s ease; display: inline-flex; align-items: center; gap: 8px; 
-            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.35);
-        }
-        .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(16, 185, 129, 0.5); background: #0ea371; }
-        
-        .btn-outline { 
-            padding: 14px 32px; font-size: 0.95rem; font-weight: 700; border-radius: 12px; 
-            background: rgba(255,255,255,0.04); border: 1px solid var(--glass-border); color: #fff; 
-            text-decoration: none; display: inline-flex; align-items: center; gap: 8px; transition: all 0.25s ease;
-        }
-        .btn-outline:hover { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.25); transform: translateY(-1px); }
-
-        /* CHECKBOX LODE CUSTOM */
-        .lode-container-wrapper {
-            opacity: 0; visibility: hidden; transform: translateX(-10px);
-            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        .lode-container-wrapper.visible {
-            opacity: 1; visibility: visible; transform: translateX(0);
-        }
-
-        .check-container { 
-            display: flex; align-items: center; gap: 10px; cursor: pointer; justify-content: center;
-            color: var(--text-light); height: 50px; padding: 0 20px;
-            background: rgba(252, 211, 77, 0.05); border: 1px dashed rgba(252, 211, 77, 0.35);
-            border-radius: 10px; transition: all 0.3s; user-select: none;
-        }
-        .check-container:hover { background: rgba(252, 211, 77, 0.12); border-color: rgba(252, 211, 77, 0.6); }
-        .check-container input { display: none; }
-        .checkmark { 
-            width: 24px; height: 24px; border: 2px solid rgba(252, 211, 77, 0.4); 
-            border-radius: 6px; display: flex; align-items: center; justify-content: center; 
-            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); background: rgba(0,0,0,0.3);
-        }
-        .check-container input:checked ~ .checkmark { background: var(--amber-accent); border-color: var(--amber-accent); transform: scale(1.1); }
-        .check-container input:checked { background: rgba(252, 211, 77, 0.15); border: 1px solid var(--amber-accent); }
-        .checkmark i { color: #000; font-size: 0.8rem; opacity: 0; transition: opacity 0.2s; }
-        .check-container input:checked ~ .checkmark i { opacity: 1; }
-        .honors-text { font-weight: 700; color: rgba(252, 211, 77, 0.6); transition: color 0.3s; letter-spacing: 0.04em; text-transform: uppercase; font-size: 0.82rem;}
-        .check-container input:checked ~ .honors-text { color: var(--amber-accent); }
-
-        /* OVERLAY ANIMAZIONE */
-        #success-overlay {
-            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(4, 8, 16, 0.88);
-            backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); z-index: 9999999; display: flex; flex-direction: column;
-            align-items: center; justify-content: center; opacity: 0; visibility: hidden; transition: all 0.4s ease;
-        }
-        #success-overlay.active { opacity: 1; visibility: visible; }
-        .success-icon-container {
-            width: 100px; height: 100px; border-radius: 50%; background: rgba(16, 185, 129, 0.1);
-            display: flex; align-items: center; justify-content: center; margin-bottom: 25px; position: relative;
-        }
-        .success-icon-container::before {
-            content: ''; position: absolute; width: 100%; height: 100%; border-radius: 50%;
-            border: 4px solid transparent; border-top-color: var(--emerald-accent); border-right-color: var(--emerald-accent);
-            animation: spin 0.9s linear infinite;
-        }
-        .success-icon-container.done::before { display: none; }
-        .success-icon-container.done { background: var(--emerald-accent); box-shadow: 0 0 35px rgba(16, 185, 129, 0.5); transform: scale(1.1); transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
-        .success-icon-container i { font-size: 3.5rem; color: var(--emerald-accent); opacity: 0; transform: scale(0.5); transition: all 0.3s ease; }
-        .success-icon-container.done i { color: white; opacity: 1; transform: scale(1); }
-        .success-text { color: white; font-size: 1.45rem; font-weight: 700; text-align: center; max-width: 600px; opacity: 1; transform: translateY(0); transition: all 0.5s ease; }
-        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-    </style>
 {% endblock %}
 
 {% block content %}
+<!--
+=======================================================================
+OverseasHub - Student Grades Transcription (grades.html)
+=======================================================================
+Interface for students to transcribe official grades obtained abroad 
+before final evaluation.
+
+Frontend Controls & Mechanics:
+- Date Pickers (Flatpickr): Constrained by `data-arrival-date` and 
+  `data-return-date` to prevent users from inputting exams taken 
+  outside the official mobility period.
+- Honors Toggle: Real-time JS listener on the grade input. If the 
+  value is '30' or starts with 'A' (e.g., A, A+), it dynamically 
+  reveals the "Lode" (Honors) checkbox. Hiding it resets its value.
+- Submit Animation: Emerald-styled success overlay preventing 
+  double submissions while simulating a backend processing delay.
+=======================================================================
+-->
 {% include 'components/dashboard_navbar.html' %}
 
-<!-- OVERLAY ANIMAZIONE SALVATAGGIO -->
-<div id="success-overlay">
+<!-- Success Animation Overlay (Emerald Variant) -->
+<div id="success-overlay" class="overlay-emerald">
     <div class="success-icon-container" id="success-icon">
         <i class="fa-solid fa-check"></i>
     </div>
@@ -208,7 +51,7 @@
     </header>
 
     <div class="dash-card">
-        <!-- FORM INSERIMENTO VOTI -->
+        <!-- Grades Input Form -->
         <form id="grades-form" action="{{ url_for('student.valutazione_esami') }}" method="POST" 
               data-arrival-date="{{ pratica.arrival_date }}" 
               data-return-date="{{ pratica.return_date }}"
@@ -216,11 +59,11 @@
             
             <input type="hidden" name="application_id" value="{{ pratica.application_id }}">
             
-            <!-- CICLO JINJA AGGIORNATO (display_exams pesca correttamente i validati) -->
+            <!-- Validated Exams Iteration -->
             {% if pratica.display_exams %}
                 {% for exam in pratica.display_exams %}
                 <div class="grade-block">
-                    <!-- Intestazione Esame (Confronto visivo) -->
+                    <!-- Exam Header (Visual Comparison) -->
                     <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 15px; border-bottom: 1px dashed rgba(255,255,255,0.08); padding-bottom: 20px;">
                         <div style="flex: 1; min-width: 250px;">
                             <span style="color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em;"><i class="fa-solid fa-globe" style="margin-right: 5px;"></i> Host University</span><br>
@@ -235,7 +78,7 @@
                         </div>
                     </div>
                     
-                    <!-- Campi di Inserimento -->
+                    <!-- Input Fields -->
                     <div class="form-grid">
                         <div>
                             <label class="input-label">Voto Conseguito *</label>
@@ -250,7 +93,7 @@
                             </div>
                         </div>
                         
-                        <!-- BOX LODE (SMART TOGGLE VIA JS) -->
+                        <!-- Honors Box (Smart JS Toggle) -->
                         <div id="lode-container-{{ exam.mapping_id }}" class="lode-container-wrapper">
                             <label class="input-label" style="color: transparent; user-select: none;">Lode</label> 
                             <label class="check-container" title="Spunta se hai ottenuto la Lode (Disponibile solo per massimi voti)">
@@ -270,11 +113,11 @@
                 </div>
             {% endif %}
 
-            <!-- Barra delle Azioni -->
+            <!-- Action Bar -->
             <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 40px; border-top: 1px solid var(--glass-border); padding-top: 25px;">
                 <a href="{{ url_for('student.dashboard') }}" class="btn-outline"><i class="fa-solid fa-arrow-left"></i> Annulla e Torna Indietro</a>
                 {% if pratica.display_exams %}
-                <button type="submit" class="btn-submit"><i class="fa-solid fa-floppy-disk"></i> Salva Valutazioni</button>
+                <button type="submit" class="btn-submit-emerald"><i class="fa-solid fa-floppy-disk"></i> Salva Valutazioni</button>
                 {% endif %}
             </div>
         </form>
@@ -283,23 +126,26 @@
 {% endblock %}
 
 {% block scripts %}
-<!-- Inizializzazione Flatpickr per i campi data -->
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <script src="https://npmcdn.com/flatpickr/dist/l10n/it.js"></script>
 
 <script>
+    /**
+     * DOM INTERACTIONS - GRADES TRANSCRIPTION
+     */
+
     document.addEventListener("DOMContentLoaded", function() {
         
-        // 1. Estrapolazione delle date limite salvate nell'HTML
+        // --- 1. Extrapolate boundary dates from HTML dataset ---
         const formObj = document.getElementById('grades-form');
         const minArrival = formObj.getAttribute('data-arrival-date');
         const maxReturn = formObj.getAttribute('data-return-date');
         
-        // Determiniamo il maxDate (in caso non ci sia una data di rientro, usiamo 'today')
+        // Define maxDate (if no return date is set, cap to 'today')
         let maxDateToUse = maxReturn && maxReturn !== "None" ? maxReturn : "today";
         let minDateToUse = minArrival && minArrival !== "None" ? minArrival : null;
 
-        // 2. Applica Flatpickr a tutti gli input data con i vincoli
+        // --- 2. Apply Flatpickr constraints ---
         flatpickr(".date-picker", {
             locale: "it",
             dateFormat: "Y-m-d",
@@ -307,11 +153,11 @@
             altFormat: "d/m/Y",
             altInputClass: "form-control date-pad-icon",
             disableMobile: "true",
-            minDate: minDateToUse, // Lo studente non può aver sostenuto l'esame prima di arrivare
-            maxDate: maxDateToUse  // Lo studente non può aver sostenuto l'esame dopo il rientro
+            minDate: minDateToUse, // Cannot log exam before arriving
+            maxDate: maxDateToUse  // Cannot log exam after returning
         });
 
-        // 3. SMART TOGGLE DELLA LODE
+        // --- 3. SMART HONORS (LODE) TOGGLE ---
         const gradeInputs = document.querySelectorAll('.grade-input');
         
         const toggleLode = (inputElem) => {
@@ -320,33 +166,33 @@
             const lodeContainer = document.getElementById('lode-container-' + mappingId);
             const lodeCheckbox = document.getElementById('honors_' + mappingId);
 
-            // Logica: Se il voto è '30' o inizia per 'A' (es. A, A+, A*) -> Mostra Lode
+            // Logic: Show Honors checkbox only if grade is '30' or starts with 'A'
             if (val === '30' || val.startsWith('A')) {
                 lodeContainer.classList.add('visible');
             } else {
                 lodeContainer.classList.remove('visible');
-                // Se scompare, deselezioniamo brutalmente la lode (sicurezza dati)
+                // Force uncheck if hidden (data sanitization safety)
                 if (lodeCheckbox) lodeCheckbox.checked = false;
             }
         };
 
-        // Inizializza lo stato al caricamento della pagina (se ci sono già voti salvati)
+        // Initialize state on load (for pre-filled edit views)
         gradeInputs.forEach(input => {
             toggleLode(input);
-            // Inizializza l'ascolto durante la digitazione in tempo reale
+            // Bind input listener for real-time toggling
             input.addEventListener('input', function() {
                 toggleLode(this);
             });
         });
     });
 
-    // 4. ANIMAZIONE OVERLAY SALVATAGGIO
+    // --- 4. SUBMIT ANIMATION & LOCK ---
     function handleGradesSubmit(e) {
         e.preventDefault(); 
         
         const form = document.getElementById('grades-form');
         
-        // Controllo validità HTML5
+        // Native HTML5 validity check
         if(!form.checkValidity()) {
             form.reportValidity();
             return;
@@ -356,13 +202,13 @@
         const iconContainer = document.getElementById('success-icon');
         const message = document.getElementById('success-message');
         
-        // Reset stato overlay
+        // Reset overlay state
         iconContainer.classList.remove('done'); 
         message.innerHTML = 'Salvataggio voti nel database in corso...';
         overlay.classList.add('active');
         document.body.style.overflow = 'hidden';
         
-        // Sequenza temporale per sensazione di "lavoro in background"
+        // Timing sequence to simulate "background processing" UX
         setTimeout(() => {
             iconContainer.classList.add('done');
             message.innerHTML = 'Voti registrati con successo!<br><span style="font-size:0.95rem; font-weight:400; color:rgba(255,255,255,0.7); display:block; margin-top:10px;">Ritorno alla dashboard...</span>';

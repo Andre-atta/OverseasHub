@@ -1,356 +1,674 @@
+<!--
+=======================================================================
+OverseasHub - Public Homepage
+=======================================================================
+Main landing page for unauthenticated users.
+
+The page includes:
+- Public navigation and footer components.
+- Hero, workflow, statistics, and contact sections.
+- Lazy-loaded partner and student imagery.
+- A deferred Globe.gl integration.
+- A backend-to-frontend data bridge through window.GLOBE_DATA.
+=======================================================================
+-->
 {% extends "base.html" %}
 
 {% block styles %}
-    <!-- Page-Specific Stylesheets -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/earth.css') }}">
+    <!-- Establish the CDN connection before deferred scripts are requested. -->
+    <link rel="preconnect" href="https://unpkg.com" crossorigin>
+
+    <!-- Page-specific stylesheets. -->
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/home.css') }}"
+    >
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/earth.css') }}"
+    >
+    <link
+    rel="preload"
+    as="image"
+    href="{{ url_for('static', filename='images/general/earth.jpg') }}"
+    fetchpriority="high"
+>
 {% endblock %}
 
 {% block content %}
-    <!-- Public Navbar Component Injection -->
     {% include 'components/public_navbar.html' %}
 
-    <div class="home-page">
+    <main class="home-page">
+        <!-- =============================================================
+             HERO SECTION
+             ============================================================= -->
+        <section class="hero" id="home">
+            <div class="hero-container">
+                <div class="hero-content-wrapper">
+                    <div class="kicker">
+                        La tua mobilità, semplice e organizzata
+                    </div>
 
-        <!-- =========================================
-           HERO SECTION
-           ========================================= -->
-<section class="hero" id="home">
-    <div class="hero-container">
-        
-        <!-- Colonna di Sinistra: Testo -->
-        <div class="hero-content-wrapper">
-            <div class="kicker">La tua mobilità, semplice e organizzata</div>
-            <h1>
-                Gestisci la tua <br>
-                <span>esperienza</span> Overseas <br>
-                in ogni fase
-            </h1>
-            <p>
-                OverseasHub ti accompagna prima della partenza, durante il soggiorno e dopo il rientro, semplificando ogni passaggio della tua mobilità internazionale.
-            </p>
-            <div class="hero-buttons">
-                <a href="/register" class="hero-btn btn-primary-custom">
-                    <i class="fa-regular fa-user"></i> Inizia ora
-                </a>
-                <a href="#come-funziona" class="hero-btn btn-outline">
-                    <i class="fa-solid fa-circle-info"></i> Scopri di più
-                </a>
+                    <h1>
+                        Gestisci la tua <br>
+                        <span>esperienza</span> Overseas <br>
+                        in ogni fase
+                    </h1>
+
+                    <p>
+                        OverseasHub ti accompagna prima della partenza,
+                        durante il soggiorno e dopo il rientro, semplificando
+                        ogni passaggio della tua mobilità internazionale.
+                    </p>
+
+                    <div class="hero-buttons">
+                        <a
+                            href="/register"
+                            class="hero-btn btn-primary-custom"
+                        >
+                            <i class="fa-regular fa-user" aria-hidden="true"></i>
+                            Inizia ora
+                        </a>
+
+                        <a
+                            href="#come-funziona"
+                            class="hero-btn btn-outline"
+                        >
+                            <i
+                                class="fa-solid fa-circle-info"
+                                aria-hidden="true"
+                            ></i>
+                            Scopri di più
+                        </a>
+                    </div>
+                </div>
             </div>
-        </div>
 
-    </div>
+            <!-- Above-the-fold image: load it with high priority. -->
+            <div class="hero-bleed-logo" aria-hidden="true">
+                <img
+                    src="{{ url_for('static', filename='images/logo/logo_Cafoscari3.png') }}"
+                    alt="Università Ca' Foscari Venezia"
+                    width="750"
+                    height="750"
+                    fetchpriority="high"
+                    decoding="async"
+                >
+            </div>
+        </section>
 
-    <!-- Logo posizionato in assoluto sul bordo destro per metà -->
-    <div class="hero-bleed-logo">
-        <img src="{{ url_for('static', filename='images/logo/logo_Cafoscari3.png') }}" alt="Università Ca' Foscari Venezia">
-    </div>
-</section>
-
-        <!-- =========================================
-           HOW IT WORKS SECTION
-           ========================================= -->
-        <section class="how-it-works-section" id="come-funziona">
+        <!-- =============================================================
+             HOW IT WORKS SECTION
+             ============================================================= -->
+        <section
+            class="how-it-works-section"
+            id="come-funziona"
+        >
             <div class="hiw-container">
-                
                 <div class="hiw-header">
                     <div class="kicker">Processo Semplificato</div>
-                    <h2>Tre step.<br>Zero burocrazia.</h2>
-                    <p>Non perdere tempo a rincorrere docenti e scartoffie. Tu concentrati sull'esperienza e sugli esami, la piattaforma gestisce tutto il resto in background.</p>
+
+                    <h2>
+                        Tre step.<br>
+                        Zero burocrazia.
+                    </h2>
+
+                    <p>
+                        Non perdere tempo a rincorrere docenti e scartoffie.
+                        Tu concentrati sull'esperienza e sugli esami, la
+                        piattaforma gestisce tutto il resto in background.
+                    </p>
                 </div>
 
                 <div class="steps-grid">
-                    <!-- Step 1 -->
                     <div class="step-card">
                         <div class="step-header">
                             <span class="step-number">01</span>
-                            <i class="fa-solid fa-suitcase"></i>
+                            <i
+                                class="fa-solid fa-suitcase"
+                                aria-hidden="true"
+                            ></i>
                         </div>
+
                         <h3>Prima della partenza</h3>
-                        <p>Costruisci il tuo Learning Agreement e ottieni il via libera dal docente referente con un click, tutto tracciato e approvato digitalmente.</p>
+
+                        <p>
+                            Costruisci il tuo Learning Agreement e ottieni il
+                            via libera dal docente referente con un click,
+                            tutto tracciato e approvato digitalmente.
+                        </p>
                     </div>
 
-                    <!-- Step 2 -->
                     <div class="step-card">
                         <div class="step-header">
                             <span class="step-number">02</span>
-                            <i class="fa-solid fa-plane-departure"></i>
+                            <i
+                                class="fa-solid fa-plane-departure"
+                                aria-hidden="true"
+                            ></i>
                         </div>
+
                         <h3>Durante la mobilità</h3>
-                        <p>Comunica le date di arrivo e richiedi variazioni al piano esami in tempo reale. Monitora l'approvazione della tua pratica direttamente dall'estero.</p>
+
+                        <p>
+                            Comunica le date di arrivo e richiedi variazioni al
+                            piano esami in tempo reale. Monitora l'approvazione
+                            della tua pratica direttamente dall'estero.
+                        </p>
                     </div>
 
-                    <!-- Step 3 -->
                     <div class="step-card">
                         <div class="step-header">
                             <span class="step-number">03</span>
-                            <i class="fa-solid fa-file-signature"></i>
+                            <i
+                                class="fa-solid fa-file-signature"
+                                aria-hidden="true"
+                            ></i>
                         </div>
+
                         <h3>Dopo il rientro</h3>
-                        <p>Carica il Transcript of Records ufficiale. La piattaforma guida la conversione dei voti per farti verbalizzare tutto in segreteria senza stress.</p>
+
+                        <p>
+                            Carica il Transcript of Records ufficiale. La
+                            piattaforma guida la conversione dei voti per farti
+                            verbalizzare tutto in segreteria senza stress.
+                        </p>
                     </div>
                 </div>
-
             </div>
         </section>
 
-        <!-- =========================================
-           EXPLORE SECTION (3D GLOBE)
-           ========================================= -->
+        <!-- =============================================================
+             EXPLORE SECTION
+             ============================================================= -->
         <section class="explore-section" id="esplora">
             <div class="explore-content">
                 <h2>Esplora le opportunità</h2>
-                <p>Il programma Overseas ti apre le porte di oltre 50 istituti d'eccellenza in tutto il mondo. Scegli la tua destinazione, scopri i corsi compatibili e preparati a partire.</p>
+
+                <p>
+                    Il programma Overseas ti apre le porte di oltre 50 istituti
+                    d'eccellenza in tutto il mondo. Scegli la tua destinazione,
+                    scopri i corsi compatibili e preparati a partire.
+                </p>
+
                 <ul class="destination-list">
-                    <li><i class="fa-solid fa-check"></i> Americhe</li>
-                    <li><i class="fa-solid fa-check"></i> Asia e Oceania</li>
-                    <li><i class="fa-solid fa-check"></i> Medio Oriente</li>
+                    <li>
+                        <i class="fa-solid fa-check" aria-hidden="true"></i>
+                        Americhe
+                    </li>
+                    <li>
+                        <i class="fa-solid fa-check" aria-hidden="true"></i>
+                        Asia e Oceania
+                    </li>
+                    <li>
+                        <i class="fa-solid fa-check" aria-hidden="true"></i>
+                        Medio Oriente
+                    </li>
                 </ul>
-                <a href="/register" class="btn-primary-custom">Scopri le mete</a>
+
+                <a href="/register" class="btn-primary-custom">
+                    Scopri le mete
+                </a>
             </div>
-            
+
             <div class="explore-globe">
-                <!-- 3D Globe WebGL Container Canvas -->
-                <div id="globeViz"></div>
+                <!-- Globe.gl creates its WebGL canvas inside this container. -->
+                <div
+                    id="globeViz"
+                    role="img"
+                    aria-label="Interactive globe showing partner institutions"
+                ></div>
             </div>
         </section>
 
-        <!-- =========================================
-           PARTNERS UNIVERSITIES TICKER
-           ========================================= -->
-        <!-- =========================================
-           PARTNERS UNIVERSITIES TICKER
-           ========================================= -->
-        <style>
-            .ticker-logo {
-                height: 50px;
-                width: 50px;
-                object-fit: contain;
-                border-radius: 50%;
-                background-color: #fff;
-                padding: 2px;
-                margin-right: 8px;
-                vertical-align: middle;
-                box-shadow: 0 2px 5px rgba(0,0,0,0.2);
-            }
-        /* 1. Rallenta il ticker (aumenta i secondi se lo vuoi ancora più lento) */
-            .ticker-track {
-                animation-duration: 120s !important; 
-            }
-
-            /* 2. Mette in pausa lo scorrimento quando ci passi sopra col mouse */
-            .partners-ticker:hover .ticker-track {
-                animation-play-state: paused !important;
-            }
-
-            /* 3. Stile per rendere i link puliti e interattivi */
-            a.ticker-item {
-                text-decoration: none;
-                color: inherit; /* Mantiene il colore del testo originale */
-                cursor: pointer;
-                transition: color 0.2s, transform 0.2s;
-            }
-
-            a.ticker-item:hover {
-                color: var(--primary-color);
-                transform: scale(1.05);
-            }
-        </style>
-        
-        <div class="partners-ticker">
+        <!-- =============================================================
+             PARTNER INSTITUTIONS TICKER
+             ============================================================= -->
+        <section
+            class="partners-ticker"
+            aria-label="Partner institutions"
+        >
             <div class="ticker-track">
-                <!-- Set 1 -->
+                <!-- First ticker set. -->
                 {% for inst in institutions %}
-                <a href="{{ inst.website or '#' }}" target="_blank" rel="noopener noreferrer" class="ticker-item">
-                    {% if inst.university_logo %}
-                        <img src="{{ inst.university_logo }}" alt="Logo {{ inst.institution_name }}" class="ticker-logo">
-                    {% else %}
-                        <i class="fa-solid fa-building-columns" style="margin-right: 8px;"></i>
-                    {% endif %}
-                    {{ inst.institution_name }}
-                </a>
+                    <a
+                        href="{{ inst.website or '#' }}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="ticker-item"
+                    >
+                        {% if inst.university_logo %}
+                            <img
+                                src="{{ inst.university_logo }}"
+                                alt="Logo {{ inst.institution_name }}"
+                                class="ticker-logo"
+                                width="50"
+                                height="50"
+                                loading="lazy"
+                                decoding="async"
+                            >
+                        {% else %}
+                            <i
+                                class="fa-solid fa-building-columns"
+                                aria-hidden="true"
+                            ></i>
+                        {% endif %}
+
+                        {{ inst.institution_name }}
+                    </a>
                 {% endfor %}
-                
-                <!-- Set 2 (Exact duplicate for seamless infinite scrolling loop) -->
+
+                <!--
+                    The second set creates the seamless CSS ticker loop.
+                    Browsers reuse cached image resources for duplicates.
+                -->
                 {% for inst in institutions %}
-                <a href="{{ inst.website or '#' }}" target="_blank" rel="noopener noreferrer" class="ticker-item">
-                    {% if inst.university_logo %}
-                        <img src="{{ inst.university_logo }}" alt="Logo {{ inst.institution_name }}" class="ticker-logo">
-                    {% else %}
-                        <i class="fa-solid fa-building-columns" style="margin-right: 8px;"></i>
-                    {% endif %}
-                    {{ inst.institution_name }}
-                </a>
+                    <a
+                        href="{{ inst.website or '#' }}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="ticker-item"
+                        aria-hidden="true"
+                        tabindex="-1"
+                    >
+                        {% if inst.university_logo %}
+                            <img
+                                src="{{ inst.university_logo }}"
+                                alt=""
+                                class="ticker-logo"
+                                width="50"
+                                height="50"
+                                loading="lazy"
+                                decoding="async"
+                            >
+                        {% else %}
+                            <i
+                                class="fa-solid fa-building-columns"
+                                aria-hidden="true"
+                            ></i>
+                        {% endif %}
+
+                        {{ inst.institution_name }}
+                    </a>
                 {% endfor %}
             </div>
-        </div>
+        </section>
 
-        <!-- =========================================
-           STATS SECTION
-           ========================================= -->
-        <section class="stats-section">
+        <!-- =============================================================
+             STATISTICS SECTION
+             ============================================================= -->
+        <section
+            class="stats-section"
+            aria-label="Platform statistics"
+        >
             <div class="stat-card">
-                <i class="fa-solid fa-earth-europe"></i>
+                <i
+                    class="fa-solid fa-earth-europe"
+                    aria-hidden="true"
+                ></i>
                 <h4>10+</h4>
                 <p>Istituti Partner</p>
             </div>
+
             <div class="stat-card">
-                <i class="fa-solid fa-file-contract"></i>
+                <i
+                    class="fa-solid fa-file-contract"
+                    aria-hidden="true"
+                ></i>
                 <h4>100%</h4>
                 <p>Pratiche Digitali</p>
             </div>
+
             <div class="stat-card">
-                <i class="fa-solid fa-users"></i>
+                <i
+                    class="fa-solid fa-users"
+                    aria-hidden="true"
+                ></i>
                 <h4>3</h4>
                 <p>Livelli di Accesso</p>
             </div>
         </section>
-<!-- =========================================
-             PROGRAM SECTION (HORIZONTAL SCROLL)
-             ========================================= -->
-        <section class="program-section" id="programma">
+
+        <!-- =============================================================
+             PROGRAM SECTION
+             ============================================================= -->
+        <section
+            class="program-section"
+            id="programma"
+        >
             <div class="program-header">
                 <h2>Il Programma Overseas</h2>
-                <p>Tre fasi. Zero burocrazia cartacea. Controllo totale sull'iter.</p>
+
+                <p>
+                    Tre fasi. Zero burocrazia cartacea. Controllo totale
+                    sull'iter.
+                </p>
             </div>
-            
+
             <div class="horizontal-scroll-wrapper">
                 <div class="horizontal-scroll-container">
-                    
-                    <div class="horizontal-panel">
+                    <article class="horizontal-panel">
                         <p class="panel-number">01</p>
-                        <h2 class="panel-title">Pre-Partenza &<br>Learning Agreement.</h2>
-                        <p>Seleziona l'Ateneo partner e mappa gli esami in autonomia. Carica il PDF e segui l'iter di autorizzazione blindato, dal Docente Referente fino al nulla osta dell'Ufficio Overseas.</p>
-                    </div>
-                    
-                    <div class="horizontal-panel">
+
+                        <h2 class="panel-title">
+                            Pre-Partenza &<br>
+                            Learning Agreement.
+                        </h2>
+
+                        <p>
+                            Seleziona l'Ateneo partner e mappa gli esami in
+                            autonomia. Carica il PDF e segui l'iter di
+                            autorizzazione blindato, dal Docente Referente fino
+                            al nulla osta dell'Ufficio Overseas.
+                        </p>
+                    </article>
+
+                    <article class="horizontal-panel">
                         <p class="panel-number">02</p>
-                        <h2 class="panel-title">In Mobilità &<br>Variazioni.</h2>
-                        <p>Registra le date effettive per attivare il soggiorno. Se l'offerta didattica estera cambia, sblocca la pratica per una "Modifica in Itinere" tracciata e approvata digitalmente.</p>
-                    </div>
-                    
-                    <div class="horizontal-panel">
+
+                        <h2 class="panel-title">
+                            In Mobilità &<br>
+                            Variazioni.
+                        </h2>
+
+                        <p>
+                            Registra le date effettive per attivare il
+                            soggiorno. Se l'offerta didattica estera cambia,
+                            sblocca la pratica per una "Modifica in Itinere"
+                            tracciata e approvata digitalmente.
+                        </p>
+                    </article>
+
+                    <article class="horizontal-panel">
                         <p class="panel-number">03</p>
-                        <h2 class="panel-title">Transcript &<br>Convalida Voti.</h2>
-                        <p>Al rientro, dichiara la chiusura della mobilità e fornisci il Transcript of Records. Inserisci i voti esteri e ottieni la conversione definitiva in CFU valida per il tuo libretto.</p>
-                    </div>
 
+                        <h2 class="panel-title">
+                            Transcript &<br>
+                            Convalida Voti.
+                        </h2>
+
+                        <p>
+                            Al rientro, dichiara la chiusura della mobilità e
+                            fornisci il Transcript of Records. Inserisci i voti
+                            esteri e ottieni la conversione definitiva in CFU
+                            valida per il tuo libretto.
+                        </p>
+                    </article>
                 </div>
-            </div>   
+            </div>
         </section>
-        <!-- =========================================
-           TARGET AUDIENCE SECTION
-           ========================================= -->
-        <section class="target-section" id="per-chi">
+
+        <!-- =============================================================
+             TARGET AUDIENCE SECTION
+             ============================================================= -->
+        <section
+            class="target-section"
+            id="per-chi"
+        >
             <div class="target-container">
-                
-                <!-- Horizontal Header Banner Image -->
                 <div class="section-divider-banner">
-                    <img src="{{ url_for('static', filename='images/students/banner.jpg') }}" alt="Esperienza Overseas">
+                    <img
+                        src="{{ url_for('static', filename='images/students/banner.jpg') }}"
+                        alt="Esperienza Overseas"
+                        width="1600"
+                        height="220"
+                        loading="lazy"
+                        decoding="async"
+                    >
                 </div>
 
-                <!-- Bottom Row (Content + Draggable Mosaic) -->
                 <div class="target-bottom-row">
                     <div class="target-content">
-                        <div class="kicker">Oltre i confini accademici</div>
+                        <div class="kicker">
+                            Oltre i confini accademici
+                        </div>
+
                         <h2>Per chi non si accontenta.</h2>
+
                         <p>
-                            Un'esperienza all'estero non è solo un esame superato in un'altra lingua. È una collisione con culture accademiche diverse, una sfida che ti spinge fuori dalla tua comfort zone e l'opportunità di costruire un network globale prima ancora di laurearti.
+                            Un'esperienza all'estero non è solo un esame
+                            superato in un'altra lingua. È una collisione con
+                            culture accademiche diverse, una sfida che ti spinge
+                            fuori dalla tua comfort zone e l'opportunità di
+                            costruire un network globale prima ancora di
+                            laurearti.
                         </p>
+
                         <p>
-                            OverseasHub è pensato per gli studenti che vogliono ampliare i propri orizzonti e prepararsi a un mercato del lavoro che non conosce confini. Che tu sia iscritto alla triennale o alla magistrale, se hai la spinta per metterti in gioco e ridefinire il tuo percorso, questo è il tuo punto di partenza.
+                            OverseasHub è pensato per gli studenti che vogliono
+                            ampliare i propri orizzonti e prepararsi a un
+                            mercato del lavoro che non conosce confini. Che tu
+                            sia iscritto alla triennale o alla magistrale, se
+                            hai la spinta per metterti in gioco e ridefinire il
+                            tuo percorso, questo è il tuo punto di partenza.
                         </p>
-                        <a href="/register" class="btn-primary-custom" style="margin-top: 20px; display: inline-block;">
+
+                        <a
+                            href="/register"
+                            class="btn-primary-custom"
+                            style="margin-top: 20px; display: inline-block;"
+                        >
                             Crea il tuo profilo
                         </a>
                     </div>
 
                     <div class="target-mosaic-wrapper">
                         <div class="target-mosaic-track">
-                            <img src="{{ url_for('static', filename='images/students/student1.png') }}" alt="Student" class="mosaic-item item-1">
-                            <img src="{{ url_for('static', filename='images/students/student2.png') }}" alt="Student" class="mosaic-item item-2">
-                            <img src="{{ url_for('static', filename='images/students/student3.jpg') }}" alt="Student" class="mosaic-item item-3">
-                            <img src="{{ url_for('static', filename='images/students/student4.jpg') }}" alt="Student" class="mosaic-item item-4">
-                            <img src="{{ url_for('static', filename='images/students/student5.jpg') }}" alt="Student" class="mosaic-item item-5">
-                            <img src="{{ url_for('static', filename='images/students/student6.png') }}" alt="Student" class="mosaic-item item-6">
-                            <img src="{{ url_for('static', filename='images/students/student7.jpg') }}" alt="Student" class="mosaic-item item-7">
+                            <img
+                                src="{{ url_for('static', filename='images/students/student1.png') }}"
+                                alt="Student"
+                                class="mosaic-item item-1"
+                                loading="lazy"
+                                decoding="async"
+                                draggable="false"
+                            >
+                            <img
+                                src="{{ url_for('static', filename='images/students/student2.png') }}"
+                                alt="Student"
+                                class="mosaic-item item-2"
+                                loading="lazy"
+                                decoding="async"
+                                draggable="false"
+                            >
+                            <img
+                                src="{{ url_for('static', filename='images/students/student3.jpg') }}"
+                                alt="Student"
+                                class="mosaic-item item-3"
+                                loading="lazy"
+                                decoding="async"
+                                draggable="false"
+                            >
+                            <img
+                                src="{{ url_for('static', filename='images/students/student4.jpg') }}"
+                                alt="Student"
+                                class="mosaic-item item-4"
+                                loading="lazy"
+                                decoding="async"
+                                draggable="false"
+                            >
+                            <img
+                                src="{{ url_for('static', filename='images/students/student5.jpg') }}"
+                                alt="Student"
+                                class="mosaic-item item-5"
+                                loading="lazy"
+                                decoding="async"
+                                draggable="false"
+                            >
+                            <img
+                                src="{{ url_for('static', filename='images/students/student6.png') }}"
+                                alt="Student"
+                                class="mosaic-item item-6"
+                                loading="lazy"
+                                decoding="async"
+                                draggable="false"
+                            >
+                            <img
+                                src="{{ url_for('static', filename='images/students/student7.jpg') }}"
+                                alt="Student"
+                                class="mosaic-item item-7"
+                                loading="lazy"
+                                decoding="async"
+                                draggable="false"
+                            >
                         </div>
                     </div>
                 </div>
-
             </div>
         </section>
 
-        <!-- =========================================
-           CONTACT SECTION
-           ========================================= -->
-        <section class="contact-section" id="contatti">
+        <!-- =============================================================
+             CONTACT SECTION
+             ============================================================= -->
+        <section
+            class="contact-section"
+            id="contatti"
+        >
             <div class="contact-container">
-                
                 <div class="contact-header">
                     <div class="kicker">Supporto e Assistenza</div>
+
                     <h2>Siamo qui per te.</h2>
-                    <p>Non lasciare nulla al caso. L'Ufficio Mobilità Internazionale è a tua disposizione per chiarimenti sul bando, sui requisiti o sulla gestione della pratica.</p>
+
+                    <p>
+                        Non lasciare nulla al caso. L'Ufficio Mobilità
+                        Internazionale è a tua disposizione per chiarimenti sul
+                        bando, sui requisiti o sulla gestione della pratica.
+                    </p>
                 </div>
 
                 <div class="contact-card">
                     <div class="contact-info-grid">
-                        
                         <div class="info-item">
-                            <div class="info-icon"><i class="fa-solid fa-location-dot"></i></div>
+                            <div class="info-icon">
+                                <i
+                                    class="fa-solid fa-location-dot"
+                                    aria-hidden="true"
+                                ></i>
+                            </div>
+
                             <div>
                                 <h4>Sede Ufficio</h4>
-                                <p>Dorsoduro 3246, 30123 Venezia (VE)<br>Campus Ca' Foscari</p>
+                                <p>
+                                    Dorsoduro 3246, 30123 Venezia (VE)<br>
+                                    Campus Ca' Foscari
+                                </p>
                             </div>
                         </div>
 
                         <div class="info-item">
-                            <div class="info-icon"><i class="fa-solid fa-envelope"></i></div>
+                            <div class="info-icon">
+                                <i
+                                    class="fa-solid fa-envelope"
+                                    aria-hidden="true"
+                                ></i>
+                            </div>
+
                             <div>
                                 <h4>Email</h4>
-                                <p><a href="mailto:overseas@unive.it">overseas@unive.it</a></p>
+                                <p>
+                                    <a href="mailto:overseas@unive.it">
+                                        overseas@unive.it
+                                    </a>
+                                </p>
                             </div>
                         </div>
 
                         <div class="info-item">
-                            <div class="info-icon"><i class="fa-solid fa-phone"></i></div>
+                            <div class="info-icon">
+                                <i
+                                    class="fa-solid fa-phone"
+                                    aria-hidden="true"
+                                ></i>
+                            </div>
+
                             <div>
                                 <h4>Telefono</h4>
-                                <p><a href="tel:+390412347566">+39 041 234 7566</a></p>
+                                <p>
+                                    <a href="tel:+390412347566">
+                                        +39 041 234 7566
+                                    </a>
+                                </p>
                             </div>
                         </div>
 
                         <div class="info-item">
-                            <div class="info-icon"><i class="fa-solid fa-clock"></i></div>
+                            <div class="info-icon">
+                                <i
+                                    class="fa-solid fa-clock"
+                                    aria-hidden="true"
+                                ></i>
+                            </div>
+
                             <div>
                                 <h4>Orari di Sportello</h4>
                                 <h4>(Zoom / Presenza)</h4>
-                                <p>Lun - Mer - Ven: 09:30 - 12:30<br>Mar: 14:30 - 16:30 (Solo su appuntamento)</p>
+                                <p>
+                                    Lun - Mer - Ven: 09:30 - 12:30<br>
+                                    Mar: 14:30 - 16:30
+                                    (Solo su appuntamento)
+                                </p>
                             </div>
                         </div>
-
                     </div>
                 </div>
-
             </div>
         </section>
+    </main>
 
-    </div>
-
-    <!-- Public Footer Component Injection -->
     {% include 'components/public_footer.html' %}
 {% endblock %}
 
 {% block scripts %}
-    <!-- CDN for Three.js & Globe.gl -->
-    <script src="https://unpkg.com/three"></script>
-    <script src="https://unpkg.com/globe.gl"></script>
-    
-    <!-- Home-Specific Scripts -->
-    <script>
-        window.GLOBE_DATA = {{ globe_data | safe }};
+    <!-- Load vendor libraries in order without blocking initial HTML parsing. -->
+    <script defer src="https://unpkg.com/three"></script>
+    <script defer src="https://unpkg.com/globe.gl"></script>
+
+    <!-- Backend data bridge for globe.js. -->
+    <script
+        id="globe-data-payload"
+        type="application/json"
+    >
+        {{ globe_data | safe }}
     </script>
 
-    <script src="{{ url_for('static', filename='js/globe.js') }}"></script>
-    <script src="{{ url_for('static', filename='js/home.js') }}"></script>
+    <script>
+        (() => {
+            "use strict";
+
+            const payload = document.getElementById(
+                "globe-data-payload"
+            );
+
+            if (!payload) {
+                window.GLOBE_DATA = [];
+                return;
+            }
+
+            try {
+                const parsedData = JSON.parse(payload.textContent || "[]");
+
+                window.GLOBE_DATA = Array.isArray(parsedData)
+                    ? parsedData
+                    : [];
+            } catch (error) {
+                console.error(
+                    "Unable to parse the globe data payload:",
+                    error
+                );
+
+                window.GLOBE_DATA = [];
+            }
+        })();
+    </script>
+
+    <!-- Optimized page-specific scripts. -->
+    <script
+        defer
+        src="{{ url_for('static', filename='js/globe.js') }}"
+    ></script>
+
+    <script
+        defer
+        src="{{ url_for('static', filename='js/home.js') }}"
+    ></script>
 {% endblock %}
