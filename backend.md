@@ -518,7 +518,7 @@ La dashboard seleziona le pratiche assegnate al docente autenticato. Colloca fra
 
 Il rifiuto richiede una motivazione. Se il documento viene trovato, ne vengono aggiornati stato, data e, in caso di rifiuto, ragione con il prefisso `[BLOCCO DOCENTE]`. `commit()` conclude le modifiche; l'eccezione gestita provoca `rollback()`.
 
-Il ripristino del piano dopo un rifiuto è un **rollback applicativo**: una decisione di business realizzata con nuove operazioni sul database. È diverso dal rollback tecnico invocato dopo un errore SQL. Dopo l'approvazione di una modifica, il vecchio insieme di esami viene eliminato fisicamente: non rimane uno storico completo di tutte le versioni.
+Il ripristino del piano dopo un rifiuto è un **rollback applicativo**: una decisione realizzata con nuove operazioni sul database. È diverso dal rollback tecnico invocato dopo un errore SQL. Dopo l'approvazione di una modifica, il vecchio insieme di esami viene eliminato fisicamente: non rimane uno storico completo di tutte le versioni.
 
 **Glossario del file**
 
