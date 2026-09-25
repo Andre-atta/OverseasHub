@@ -1067,9 +1067,3 @@ python seed_db.py
 ```
 
 Inserisce o aggiorna utenti, profili e istituzioni di base.
-
-```bash
-python heavy_seed.py
-```
-
-Ricrea lo schema e inserisce un dataset più esteso per testare dashboard, statistiche e stati. Il comando elimina i dati presenti e deve essere usato esclusivamente in un database di sviluppo.
