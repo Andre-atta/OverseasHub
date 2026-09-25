@@ -691,12 +691,13 @@ Le chiavi esterne impediscono riferimenti a studenti, docenti, istituti o pratic
 
 Le operazioni composte usano `flush()` quando serve ottenere un identificatore senza chiudere la transazione e `commit()` solo dopo aver completato tutti i record collegati. In caso di eccezione viene eseguito `rollback()` per evitare una sessione parzialmente applicata.
 
-Nel database di OverseasHub sono stati implementati diversi `trigger` per garantire l’integrità dei dati e impedire operazioni non coerenti con le regole del sistema. I controlli vengono eseguiti direttamente da PostgreSQL, in modo che alcuni vincoli fondamentali siano rispettati anche indipendentemente dai controlli già presenti nei blueprint.
+Nel database di OverseasHub sono stati implementati alcuni `trigger` per garantire l’integrità dei dati e impedire operazioni non coerenti con le regole dei vincoli strutturali e di stato. I controlli vengono eseguiti direttamente da PostgreSQL, in modo che alcuni vincoli fondamentali siano rispettati anche indipendentemente dai controlli già presenti nei blueprint.
 
 #### Un utente può appartenere a un solo ruolo
 Per mantenere una chiara distinzione tra i ruoli del sistema, è stato implementato un trigger che impedisce allo stesso utente di essere registrato contemporaneamente come studente, docente e personale Overseas. La funzione `check_ruolo_unico` controlla se lo `user_id` dell’utente è già presente in una delle altre tabelle di ruolo. Se il controllo risulta positivo, l’inserimento o la modifica vengono bloccati tramite un’eccezione. I trigger, eseguiti prima delle operazioni di inserimento o modifica nelle rispettive tabelle, garantiscono automaticamente il rispetto di questa regola.
 
 ```sql
+
 CREATE OR REPLACE FUNCTION check_ruolo_unico() RETURNS TRIGGER AS $$ 
 BEGIN 
     IF TG_TABLE_NAME = 'students' THEN 
@@ -715,22 +716,35 @@ BEGIN
             RAISE EXCEPTION 'Utente già associato a un altro ruolo'; 
         END IF; 
     END IF; 
-    
     RETURN NEW; 
 END; 
 $$ LANGUAGE plpgsql; 
 
+DROP TRIGGER IF EXISTS trg_ruolo_studente ON students;
 CREATE TRIGGER trg_ruolo_studente BEFORE INSERT OR UPDATE ON students FOR EACH ROW EXECUTE FUNCTION check_ruolo_unico(); 
+
+DROP TRIGGER IF EXISTS trg_ruolo_docente ON lecturers;
 CREATE TRIGGER trg_ruolo_docente BEFORE INSERT OR UPDATE ON lecturers FOR EACH ROW EXECUTE FUNCTION check_ruolo_unico(); 
+
+DROP TRIGGER IF EXISTS trg_ruolo_staff ON overseas_staff;
 CREATE TRIGGER trg_ruolo_staff BEFORE INSERT OR UPDATE ON overseas_staff FOR EACH ROW EXECUTE FUNCTION check_ruolo_unico();
+
 ```
 
 #### Controllo delle transizioni della pratica
 Per garantire il corretto svolgimento del workflow di mobilità, è stato implementato un trigger che controlla le transizioni tra i diversi stati della pratica. La funzione `check_transizione_stato` confronta lo stato precedente con quello nuovo e permette solamente i passaggi previsti dalla macchina a stati dell’applicazione (come l’invio del Learning Agreement al docente, la verifica dell’Ufficio Overseas, l’avvio della mobilità, il rientro e il successivo riconoscimento degli esami). Se viene richiesta una transizione non prevista, ad esempio il passaggio diretto da `Draft` a `Closed`, l’operazione viene bloccata.
 
 ```sql
+
 CREATE OR REPLACE FUNCTION check_transizione_stato() RETURNS TRIGGER AS $$ 
 BEGIN 
+    IF TG_OP = 'INSERT' THEN
+        IF NEW.application_status <> 'Draft' THEN
+            RAISE EXCEPTION 'Stato iniziale non valido: una nuova pratica deve nascere in stato Draft';
+        END IF;
+        RETURN NEW;
+    END IF;
+
     IF OLD.application_status = NEW.application_status THEN 
         RETURN NEW; 
     ELSIF OLD.application_status = 'Draft' AND NEW.application_status IN ('WaitingProf', 'Cancelled') THEN 
@@ -757,130 +771,10 @@ BEGIN
 END; 
 $$ LANGUAGE plpgsql; 
 
-CREATE TRIGGER trg_transizione_stato BEFORE UPDATE ON mobility_applications FOR EACH ROW EXECUTE FUNCTION check_transizione_stato();
-```
+DROP TRIGGER IF EXISTS trg_transizione_stato ON mobility_applications;
+CREATE TRIGGER trg_transizione_stato BEFORE INSERT OR UPDATE ON mobility_applications FOR EACH ROW EXECUTE FUNCTION check_transizione_stato();
 
-#### Autorizzazione alla partenza solo con Learning Agreement e mapping validi
-Per garantire che una pratica possa essere autorizzata alla partenza solo dopo il completamento della fase preliminare, la funzione `check_predeparture_ok` verifica che per la pratica esista un Learning Agreement approvato e almeno un mapping degli esami attivo. Se uno dei due requisiti non è rispettato, il passaggio di stato viene bloccato. Questo garantisce che una pratica non possa essere autorizzata dall’Ufficio Overseas senza la documentazione e il piano di studi necessari.
 
-```sql
-CREATE OR REPLACE FUNCTION check_predeparture_ok() RETURNS TRIGGER AS $$ 
-BEGIN 
-    IF NEW.application_status = 'PreDepartureOK' AND OLD.application_status <> 'PreDepartureOK' THEN 
-        IF NOT EXISTS (
-            SELECT 1 FROM documents 
-            WHERE application_id = NEW.application_id AND type = 'LA' AND approval_status = 'Approved'
-        ) THEN 
-            RAISE EXCEPTION 'Impossibile autorizzare la partenza: Learning Agreement non approvato'; 
-        END IF; 
-        
-        IF NOT EXISTS (
-            SELECT 1 FROM mapped_exams 
-            WHERE application_id = NEW.application_id AND status IN ('Pending', 'Approved') AND is_active = TRUE
-        ) THEN 
-            RAISE EXCEPTION 'Impossibile autorizzare la partenza: nessun mapping degli esami presente'; 
-        END IF; 
-    END IF; 
-    
-    RETURN NEW; 
-END; 
-$$ LANGUAGE plpgsql; 
-
-CREATE TRIGGER trg_check_predeparture_ok BEFORE UPDATE ON mobility_applications FOR EACH ROW EXECUTE FUNCTION check_predeparture_ok();
-```
-
-#### Invio al riconoscimento solo con Transcript ed esami completi
-Per garantire che la fase di riconoscimento degli esami inizi solamente quando sono disponibili tutte le informazioni necessarie, la funzione `check_invio_riconoscimento` verifica la presenza di un Transcript valido, di almeno un esame approvato e controlla che tutti gli esami approvati abbiano voto e data. Se uno di questi requisiti manca, il trigger impedisce l'avvio della fase di riconoscimento.
-
-```sql
-CREATE OR REPLACE FUNCTION check_invio_riconoscimento() RETURNS TRIGGER AS $$ 
-BEGIN 
-    IF NEW.application_status = 'WaitingProfRecognition' AND OLD.application_status <> 'WaitingProfRecognition' THEN 
-        IF NOT EXISTS (
-            SELECT 1 FROM documents 
-            WHERE application_id = NEW.application_id AND type = 'Transcript' AND approval_status IN ('Pending', 'Approved')
-        ) THEN 
-            RAISE EXCEPTION 'Impossibile inviare la pratica al riconoscimento: Transcript mancante'; 
-        END IF; 
-        
-        IF NOT EXISTS (
-            SELECT 1 FROM mapped_exams 
-            WHERE application_id = NEW.application_id AND status = 'Approved' AND is_active = TRUE
-        ) THEN 
-            RAISE EXCEPTION 'Impossibile inviare la pratica al riconoscimento: nessun esame approvato'; 
-        END IF; 
-        
-        IF EXISTS (
-            SELECT 1 FROM mapped_exams 
-            WHERE application_id = NEW.application_id AND status = 'Approved' AND is_active = TRUE 
-            AND (grade IS NULL OR grade = '' OR exam_date IS NULL)
-        ) THEN 
-            RAISE EXCEPTION 'Impossibile inviare la pratica al riconoscimento: voto o data mancanti'; 
-        END IF; 
-    END IF; 
-    
-    RETURN NEW; 
-END; 
-$$ LANGUAGE plpgsql; 
-
-CREATE TRIGGER trg_check_invio_riconoscimento BEFORE UPDATE ON mobility_applications FOR EACH ROW EXECUTE FUNCTION check_invio_riconoscimento();
-```
-
-#### Chiusura della pratica solo con riconoscimento completo
-Per impedire la chiusura di pratiche con dati di riconoscimento incompleti, è stato implementato un trigger che controlla il passaggio allo stato `Closed`. La funzione `check_chiusura_pratica` verifica che sia presente un Transcript valido, che esista almeno un esame approvato e che tutti gli esami approvati abbiano voto e data. Se i dati necessari al riconoscimento risultano incompleti, la chiusura viene bloccata.
-
-```sql
-CREATE OR REPLACE FUNCTION check_chiusura_pratica() RETURNS TRIGGER AS $$ 
-BEGIN 
-    IF NEW.application_status = 'Closed' AND OLD.application_status <> 'Closed' THEN 
-        IF NOT EXISTS (
-            SELECT 1 FROM documents 
-            WHERE application_id = NEW.application_id AND type = 'Transcript' AND approval_status IN ('Pending', 'Approved')
-        ) THEN 
-            RAISE EXCEPTION 'Impossibile chiudere la pratica: Transcript mancante o rifiutato'; 
-        END IF; 
-        
-        IF NOT EXISTS (
-            SELECT 1 FROM mapped_exams 
-            WHERE application_id = NEW.application_id AND status = 'Approved' AND is_active = TRUE
-        ) THEN 
-            RAISE EXCEPTION 'Impossibile chiudere la pratica: nessun esame approvato'; 
-        END IF; 
-        
-        IF EXISTS (
-            SELECT 1 FROM mapped_exams 
-            WHERE application_id = NEW.application_id AND status = 'Approved' AND is_active = TRUE 
-            AND (grade IS NULL OR grade = '' OR exam_date IS NULL)
-        ) THEN 
-            RAISE EXCEPTION 'Impossibile chiudere la pratica: voto o data mancanti'; 
-        END IF; 
-    END IF; 
-    
-    RETURN NEW; 
-END; 
-$$ LANGUAGE plpgsql; 
-
-CREATE TRIGGER trg_check_chiusura_pratica BEFORE UPDATE ON mobility_applications FOR EACH ROW EXECUTE FUNCTION check_chiusura_pratica();
-```
-
-#### Una pratica può utilizzare solo istituzioni ospitanti attive
-Per evitare che una pratica di mobilità venga associata a un’istituzione non più disponibile, la funzione `check_istituzione_attiva` verifica che l’`institution_id` associato alla pratica corrisponda a un record della tabella `host_institutions` con `is_active = TRUE`. Se l’istituzione risulta disattivata, la pratica viene bloccata. Questo garantisce che nuove pratiche o modifiche a pratiche esistenti possano utilizzare solamente istituzioni attualmente attive.
-
-```sql
-CREATE OR REPLACE FUNCTION check_istituzione_attiva() RETURNS TRIGGER AS $$ 
-BEGIN 
-    IF NOT EXISTS (
-        SELECT 1 FROM host_institutions 
-        WHERE institution_id = NEW.institution_id AND is_active = TRUE
-    ) THEN 
-        RAISE EXCEPTION 'Impossibile associare la pratica: istituzione ospitante non attiva'; 
-    END IF; 
-    
-    RETURN NEW; 
-END; 
-$$ LANGUAGE plpgsql; 
-
-CREATE TRIGGER trg_check_istituzione_attiva BEFORE INSERT OR UPDATE ON mobility_applications FOR EACH ROW EXECUTE FUNCTION check_istituzione_attiva();
 ```
 
 ### 5.2 Macchina a stati

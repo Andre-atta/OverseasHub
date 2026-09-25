@@ -27,7 +27,15 @@ Architectural Features & UX:
                 <span>OverseasHub</span>
             </div>
             <p class="footer-description">Pannello di gestione operativa per il programma di mobilità internazionale.</p>
+            
+            <!-- University Partner Logos -->
+            <div class="footer-logos">
+                <img src="{{ url_for('static', filename='images/logo/logo_Cafoscari.png') }}" alt="Logo Ca' Foscari" class="public-footer-logo-img">
+                <img src="{{ url_for('static', filename='images/logo/logo_Cafoscari3.png') }}" alt="Logo Ca' Foscari3" class="public-footer-logo-img">
+            </div>
         </div>
+
+        
         
         <!-- Navigation Quick Links (DYNAMIC VIA RBAC) -->
         <div class="footer-links">
@@ -74,7 +82,6 @@ Architectural Features & UX:
     <div class="footer-bottom footer-bottom-bar">
         <p class="footer-copyright-text">&copy; 2026 OverseasHub. Progetto di Basi di Dati.</p>
         
-        <!-- EASTER EGG: GOD MODE DB LINK (Obfuscated UI) -->
         <a href="{{ url_for('admin.view_db') }}" title="Database Admin" class="footer-admin-link">
             <i class="fa-solid fa-database"></i>
         </a>
