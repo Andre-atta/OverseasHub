@@ -1,6 +1,5 @@
 -- OverseasHub PostgreSQL schema.
 -- Execute this script in an empty development database.
--- It intentionally does not contain credentials or superuser commands.
 
 CREATE TYPE expected_period_enum AS ENUM (
     'FirstSemester', 'SecondSemester', 'FullYear'

@@ -3,9 +3,9 @@
 **Architettura, modello dei dati, flussi applicativi e glossari per file**  
 Revisione: 21 settembre 2026
 
-Questo documento riunisce gli appunti del progetto in una descrizione organica del backend di OverseasHub. Le descrizioni sono state confrontate con i file presenti nel progetto alla data di revisione. I glossari rimangono associati ai rispettivi file, così da collegare ogni concetto alla sua applicazione concreta.
+Questo documento riunisce gli appunti del progetto in una descrizione organica del backend di OverseasHub. Le descrizioni sono state confrontate con i file presenti nel progetto alla data di revisione.
 
-Il perimetro comprende configurazione, avvio, modelli, autenticazione, moduli operativi e script di servizio. Template e risorse statiche sono descritti per il loro collegamento con il backend. Le verifiche sono basate sulla lettura del codice: non costituiscono un collaudo del database o dell'applicazione in esecuzione.
+Il perimetro comprende configurazione, avvio, modelli, autenticazione, moduli operativi e script di servizio. Template e risorse statiche sono descritti per il loro collegamento con il backend.
 
 ## Indice
 
@@ -31,13 +31,14 @@ Il perimetro comprende configurazione, avvio, modelli, autenticazione, moduli op
 4. [Ciclo di vita della mobilità](#workflow)
 5. [Collegamento con template e dati statici](#frontend)
 6. [Concetti trasversali e precisazioni tecniche](#precisazioni)
-7. [Percorso di lettura per presentare il progetto](#presentazione)
 
 <a id="architettura"></a>
 
 ## 1. Finalità e architettura
 
-OverseasHub gestisce le pratiche di mobilità universitaria: dalla proposta del piano di studi al riconoscimento degli esami sostenuti all'estero. Il processo coinvolge tre attori:
+OverseasHub gestisce le pratiche di mobilità universitaria: dalla proposta del piano di studi al riconoscimento degli esami sostenuti all'estero. 
+
+Il processo coinvolge tre attori:
 
 | Attore | Responsabilità nel processo |
 | --- | --- |
@@ -72,7 +73,7 @@ flowchart TD
 
 ### Tecnologie impiegate
 
-Le versioni riportate sono quelle dichiarate in `requirements.txt`, non una verifica dei pacchetti effettivamente installati.
+Le versioni riportate sono quelle dichiarate in `requirements.txt`.
 
 | Tecnologia | Versione dichiarata | Impiego |
 | --- | --- | --- |
@@ -128,21 +129,6 @@ OverseasHub/
             └── transcript/     # Transcript caricati
 ```
 
-### Nomi uniformati rispetto agli appunti
-
-| Nome presente negli appunti | Nome nel progetto esaminato |
-| --- | --- |
-| `clean_db.py` | `cleandb.py` |
-| `db_tester.py` | `test_db.py` |
-| `admin_bp.py` | `app/admin.py`; `admin_bp` è il nome della variabile Blueprint. |
-| `app/lecturer_bp.py` | `app/lecturer.py`; `lecturer_bp` è la variabile Blueprint. |
-| `heavy _seed.py` | `heavy_seed.py` |
-| `examlist.json` | `app/static/data/exams_list.json` |
-| `global.js` nella struttura iniziale | La directory esaminata contiene `globe.js`, `home.js`, `main.js` e `modals.js`. |
-
-L'eventuale file `overseas_hub.db` citato negli appunti non identifica il database configurato dal backend: `config.py` costruisce una connessione PostgreSQL. Le directory `venv/` e `__pycache__/` sono rispettivamente l'ambiente Python locale e la cache del bytecode, non moduli applicativi.
-
-<a id="file"></a>
 
 ## 3. Documentazione per file
 
@@ -190,7 +176,7 @@ Il modulo calcola `BASE_DIR`, carica `.env` e costruisce `SQLALCHEMY_DATABASE_UR
 
 Imposta inoltre:
 
-- `SQLALCHEMY_TRACK_MODIFICATIONS = False`, per disattivare il sistema aggiuntivo di segnalazione delle modifiche dell'estensione;
+
 - `MAX_CONTENT_LENGTH = 16 * 1024 * 1024`, cioè **16 MiB per il corpo della richiesta**, non per ogni singolo file;
 - `SECRET_KEY`, letta dall'ambiente con un valore di ripiego dichiaratamente destinato allo sviluppo.
 
@@ -258,7 +244,7 @@ L'hook `add_header()` inserisce direttive `Cache-Control`, `Pragma` ed `Expires`
 | Separazione delle responsabilità | Organizzazione del codice per funzioni distinte: configurazione, autenticazione, ruoli e dati. |
 | Callback | Funzione registrata per essere richiamata dal framework; `load_user()` ne è un esempio. |
 | Decoratore | Sintassi Python usata, tra l'altro, per registrare rotte e applicare `login_required`. |
-| Hook `after_request` | Funzione eseguita sulla risposta prima dell'invio. È un hook Flask, non necessariamente un middleware WSGI separato. |
+| Hook `after_request` | Funzione eseguita sulla risposta prima dell'invio. |
 | HTTP Cache-Control | Header che comunica le politiche di memorizzazione della risposta. |
 | JSON / serializzazione | Trasformazione di strutture dati in testo utilizzabile anche da JavaScript. JSON è uno dei formati possibili, non l'unico. |
 
@@ -283,15 +269,7 @@ L'hook `add_header()` inserisce direttive `Cache-Control`, `Pragma` ed `Expires`
 | `Document` / `documents` | `document_id` | Pratica, tipo, URL del file, date, stato di approvazione e motivazione del rifiuto. |
 | `MappedExam` / `mapped_exams` | `mapping_id` | Pratica, esame estero e locale, crediti, voto, lode, data, stato e flag di attività. |
 
-`User` include `UserMixin` e ridefinisce `get_id()` per restituire `user_id` come stringa, secondo l'interfaccia utilizzata da Flask-Login.
 
-#### Utenti e profili: associazioni uno a uno
-
-Ogni profilo usa una chiave primaria che è anche chiave esterna verso `users.user_id`. Il collegamento da `User` usa `uselist=False`. Si realizza quindi una **specializzazione relazionale con chiave condivisa**.
-
-Questa scelta è assimilabile, sul piano concettuale, a una separazione dei dati comuni e specifici. Nel codice, però, `Student`, `Lecturer` e `OverseasStaff` ereditano da `db.Model`, non da `User`: non è configurata la joined-table inheritance polimorfica dell'ORM.
-
-`User.role` è una property calcolata: restituisce `student`, `lecturer`, `overseas_staff` oppure `unknown`, in quest'ordine di verifica. Non esiste una colonna `role`. Lo schema non contiene un vincolo che imponga l'esclusività tra le tre tabelle di profilo: la creazione di un solo profilo è affidata alla logica applicativa.
 
 ```mermaid
 erDiagram
@@ -443,7 +421,6 @@ I percorsi della tabella sono relativi al prefisso del Blueprint.
 
 Tutte le rotte hanno `login_required`. Le query sulle pratiche combinano l'ID eventualmente ricevuto con `student_id == current_user.user_id`; molte rotte verificano anche esplicitamente il ruolo. Il controllo di proprietà è distinto dall'autenticazione: conoscere l'ID di una pratica non basta per selezionarla tramite queste query.
 
-Alcune funzioni, in assenza di `application_id`, selezionano l'ultima pratica compatibile con lo stato richiesto. `delete_draft()` può invece selezionare tutte le bozze dello studente se non viene indicato un ID.
 
 #### Creazione della pratica e del piano di studi
 
@@ -469,7 +446,7 @@ La pratica viene inserita in stato `Draft`. Dopo `flush()`, il suo ID viene asse
 
 `confirm_dates()` verifica l'ordine delle date, il limite di 400 giorni e le sovrapposizioni. Il limite dei 400 giorni è presente in questa rotta, non in ogni funzione che può impostare date. `attiva_mobilita()` richiede lo stato `PreDepartureOK` e date presenti; `close_mobility()` porta da `InMobility` a `Returned`.
 
-`valutazione_esami()` aggiorna voto, data e lode degli esami approvati. `submit_recognition()` verifica la presenza di voto e data per tali esami e blocca un precedente Transcript rifiutato prima di passare a `WaitingProfRecognition`. Il codice non impone, in questa rotta, l'esistenza di almeno un Transcript o di almeno un esame approvato.
+`valutazione_esami()` aggiorna voto, data e lode degli esami approvati. `submit_recognition()` verifica la presenza di voto e data per tali esami e blocca un precedente Transcript rifiutato prima di passare a `WaitingProfRecognition`.
 
 `dashboard()` prepara `display_exams` selezionando proposte o esami approvati secondo lo stato. `mie_pratiche()` mostra lo storico, mentre `sedi()` restituisce le istituzioni attive e i dati JSON per la loro presentazione geografica.
 
@@ -518,7 +495,6 @@ La dashboard seleziona le pratiche assegnate al docente autenticato. Colloca fra
 
 Il rifiuto richiede una motivazione. Se il documento viene trovato, ne vengono aggiornati stato, data e, in caso di rifiuto, ragione con il prefisso `[BLOCCO DOCENTE]`. `commit()` conclude le modifiche; l'eccezione gestita provoca `rollback()`.
 
-Il ripristino del piano dopo un rifiuto è un **rollback applicativo**: una decisione realizzata con nuove operazioni sul database. È diverso dal rollback tecnico invocato dopo un errore SQL. Dopo l'approvazione di una modifica, il vecchio insieme di esami viene eliminato fisicamente: non rimane uno storico completo di tutte le versioni.
 
 **Glossario del file**
 
@@ -583,8 +559,7 @@ I risultati sono raccolti nel dizionario `analytics` e passati al template. Le a
 
 `save_institution()` inserisce o aggiorna un'istituzione, valida alcuni dati testuali e converte le coordinate in numeri. Il logo viene salvato nel filesystem; nel database viene conservato il percorso. `toggle_institution()` cambia `is_active`; `delete_institution()` permette la cancellazione solo se non risultano pratiche collegate, con ulteriore gestione degli errori di integrità.
 
-La disattivazione nasconde una sede dalle liste delle nuove richieste mantenendone i riferimenti storici. Le pagine docenti e studenti effettuano join con `User` per mostrare l'anagrafica. È presente una rotta di modifica del docente, mentre per gli studenti il modulo espone la consultazione.
-
+La disattivazione nasconde una sede dalle liste delle nuove richieste mantenendone i riferimenti storici. Le pagine docenti e studenti effettuano join con `User` per mostrare l'anagrafica. 
 
 
 **Glossario del file**
@@ -619,7 +594,7 @@ La disattivazione nasconde una sede dalle liste delle nuove richieste mantenendo
 
 `MODEL_REGISTRY` associa nomi ammessi alle classi ORM. La selezione del modello avviene tramite questo dizionario, senza interpolare un nome di tabella arbitrario in SQL.
 
-`view_db()` carica tutte le righe delle otto entità e le passa a `db_admin.html`. `delete_record()` recupera un oggetto e usa `db.session.delete()`. `clear_table()` usa invece `query.delete()`, cioè una cancellazione massiva SQL. Il secondo percorso non esegue le cascate ORM oggetto per oggetto: restano rilevanti le FK e le azioni configurate nel database.
+`view_db()` carica tutte le righe delle otto entità e le passa a `db_admin.html`. `delete_record()` recupera un oggetto e usa `db.session.delete()`. `clear_table()` usa invece `query.delete()`, cioè una cancellazione massiva SQL. 
 
 `IntegrityError` viene intercettato nel percorso massivo per mostrare un messaggio sui vincoli. Le altre eccezioni gestite provocano rollback e messaggi di esito. Nel percorso singolo, il `get_or_404()` è all'interno di un `except Exception` ampio: un record assente può quindi essere trasformato in messaggio e redirect invece di arrivare al client come normale risposta 404.
 
@@ -651,14 +626,13 @@ All'importazione viene chiamata `create_app()`. Subito dopo, un contesto `app.ap
 
 Il blocco finale legge `FLASK_DEBUG` e `PORT` e chiama `app.run(host='0.0.0.0', ...)`. Il debug è attivo per impostazione predefinita; la porta di ripiego è `5000`. Il binding riguarda tutte le interfacce IPv4, ma la raggiungibilità dipende anche da firewall e configurazione di rete.
 
-`create_all()` crea le tabelle mancanti descritte dai modelli caricati. Non aggiorna automaticamente la struttura delle tabelle già esistenti e non sostituisce un sistema di migrazioni. Il file espone un'applicazione WSGI; `app.run()` avvia però il server di sviluppo Flask. [Riferimento: Flask, avvio e server di sviluppo](https://flask.palletsprojects.com/en/stable/quickstart/#a-minimal-application).
+`create_all()` crea le tabelle mancanti descritte dai modelli caricati.
 
 **Glossario del file**
 
 | Termine | Significato nel progetto |
 | --- | --- |
 | Entry point | Punto di ingresso per avviare il programma. |
-| WSGI | Interfaccia standard fra applicazioni web Python e server WSGI. Un reverse proxy non coincide necessariamente con un server WSGI. |
 | Application Factory | Funzione `create_app()` richiamata per costruire l'istanza. |
 | Application context | Contesto che rende disponibili l'app corrente e le estensioni anche fuori da una richiesta HTTP. |
 | DDL | Operazioni sulla struttura del database, come creazione o eliminazione di tabelle. |
@@ -671,7 +645,7 @@ Il blocco finale legge `FLASK_DEBUG` e `PORT` e chiama `app.run(host='0.0.0.0', 
 
 ### 3.11 `test_db.py` — Diagnostica della connessione
 
-**Sorgente:** [test_db.py](test_db.py). Negli appunti è indicato anche come `db_tester.py`.
+**Sorgente:** [test_db.py](test_db.py).
 
 **Responsabilità.** Controlla la possibilità di interrogare PostgreSQL ed elenca le tabelle visibili, senza creare tabelle né modificare i record.
 
@@ -733,19 +707,16 @@ Il dataset previsto comprende **3 studenti, 3 docenti, 3 membri dello staff e 16
 
 <a id="heavy-seed"></a>
 
-### 3.13 `heavy_seed.py` — Dataset dimostrativo esteso
+### 3.13 `heavy_seed.py` — Dataset dimostrativo esteso e test d'integrità
 
 **Sorgente:** [heavy_seed.py](heavy_seed.py).
 
-**Responsabilità.** Ricrea lo schema mappato e genera dati sintetici più numerosi, utili a esplorare dashboard, archivi e grafici.
+**Responsabilità.** Ricrea uno scenario di dati sintetici voluminoso e realistico utile a esplorare dashboard, archivi e grafici.
 
-**Effetto della procedura:** esegue `db.drop_all()` e `db.create_all()` prima del popolamento. Elimina quindi le tabelle mappate e i relativi dati; diversamente da `cleandb.py`, non richiede conferme interattive. Il successivo `db.session.rollback()` non garantisce il recupero dei dati eliminati dalle precedenti operazioni sullo schema.
 
 Le liste di nomi, città, dipartimenti, corsi ed esami sono il vocabolario della generazione casuale. `generate_full_user()` costruisce l'utente e ne ottiene l'ID con `flush()`. `generate_coherent_dates()` sceglie date in intervalli coerenti con il semestre o l'anno intero; `HISTORY_PROFILES` seleziona combinazioni di anni accademici e periodi.
 
 La procedura crea **3 membri dello staff, 7 docenti, 35 studenti e 16 istituzioni**. Per ciascuno studente genera una o due pratiche, quindi **da 35 a 70 pratiche**, con un numero di esami dipendente dal catalogo del corso.
-
-Per le fasi previste vengono aggiunti metadati dei documenti; `file_url='#'` è un segnaposto e non crea alcun PDF. Nelle fasi finali vengono generati anche voti, date d'esame e possibili lodi.
 
 
 Il file costituisce un generatore di scenari dimostrativi, non una prova della correttezza del workflow né un benchmark di prestazioni.
@@ -758,22 +729,17 @@ Il file costituisce un generatore di scenari dimostrativi, non una prova della c
 | Factory function | Funzione che costruisce oggetti configurati; qui `generate_full_user()`. |
 | Foreign Key | Collegamento che richiede di creare prima i record referenziati, per esempio l'utente prima del profilo. |
 | Relazione 1:1 | Legame a chiave condivisa fra utente e singolo profilo. |
-| DDL / `drop_all()` | Eliminazione delle strutture mappate, distinta dal cascade delete dei record. |
-| Cascade delete | Propagazione di una cancellazione fra righe; non è il nome corretto dell'intera operazione `drop_all()`. |
-| List / dictionary comprehension | Sintassi di costruzione delle collezioni; il catalogo viene filtrato per corso tramite list comprehension. |
-| Hash collision | Uguaglianza di hash derivati da input diversi. Riutilizzare deliberatamente un hash demo non è una collisione. |
-| State machine | Processo che il dataset cerca di rappresentare; l'inserimento diretto non ne esegue le transizioni. |
 | Determinismo | Riproducibilità degli stessi risultati con gli stessi ingressi e stato iniziale. |
 
 <a id="clean-db"></a>
 
 ### 3.14 `cleandb.py` — Svuotamento dei record
 
-**Sorgente:** [cleandb.py](cleandb.py). Negli appunti è indicato anche come `clean_db.py`.
+**Sorgente:** [cleandb.py](cleandb.py).
 
 **Responsabilità.** Elimina i record delle otto tabelle mantenendone la struttura. La funzione principale è `wipe_database()`.
 
-Prima di creare l'applicazione richiede una frase di conferma e due ulteriori risposte affermative. Queste verifiche riducono l'esecuzione accidentale; la frase è contenuta nel sorgente e non costituisce un sistema di autenticazione amministrativa.
+Prima di creare l'applicazione richiede una frase di conferma e due ulteriori risposte affermative. Queste verifiche riducono l'esecuzione accidentale.
 
 Le cancellazioni massive sono ordinate in base alle dipendenze:
 
@@ -782,7 +748,6 @@ MappedExam → Document → MobilityApplication → HostInstitution
            → Student → Lecturer → OverseasStaff → User
 ```
 
-Le entità che fanno riferimento ad altre vengono eliminate prima dei relativi genitori. Il codice usa `query.delete()`, non `DROP TABLE` né `TRUNCATE`. Un solo `commit()` conferma lo svuotamento; in caso di eccezione viene eseguito `rollback()`.
 
 La procedura non elimina PDF o loghi dal filesystem e non contiene istruzioni esplicite per reimpostare le sequenze degli identificatori.
 
@@ -807,7 +772,7 @@ La procedura non elimina PDF o loghi dal filesystem e non contiene istruzioni es
 
 **Responsabilità.** Elenca i pacchetti necessari con versioni esplicite. Comprende le librerie principali riportate nella sezione 1 e dipendenze di supporto come Click, Blinker, MarkupSafe, Greenlet, Colorama e typing_extensions.
 
-La notazione `pacchetto==versione` fissa la versione richiesta. Facilita l'allineamento degli ambienti, ma non descrive da sola sistema operativo, versione dell'interprete, configurazione PostgreSQL o tutti gli elementi di un ambiente riproducibile. Nel file non sono elencati un framework di test, un sistema di migrazioni o un server WSGI aggiuntivo.
+La notazione `pacchetto==versione` fissa la versione richiesta. Facilita l'allineamento degli ambienti, ma non descrive da sola sistema operativo, versione dell'interprete, configurazione PostgreSQL o tutti gli elementi di un ambiente riproducibile.
 
 **Glossario del file**
 
@@ -827,7 +792,7 @@ La notazione `pacchetto==versione` fissa la versione richiesta. Facilita l'allin
 
 **Responsabilità.** Definisce quali file non aggiungere normalmente al repository: ambiente virtuale, cache Python, file `.db`, `.env`, directory `uploads/` e `instance/`, oltre ai file di sistema indicati.
 
-Le regole mantengono separati sorgenti, artefatti locali e configurazione. Non cancellano la cronologia e non rimuovono automaticamente dal tracciamento file già aggiunti a Git. La regola `uploads/` non equivale inoltre a un'esclusione generale di tutte le immagini: i loghi sono salvati in una directory diversa.
+Le regole mantengono separati sorgenti, artefatti locali e configurazione.
 
 **Glossario del file**
 
@@ -883,7 +848,6 @@ Il diagramma rappresenta il percorso applicativo previsto. Le verifiche degli in
 | `MobilityModificationPending` | Salvataggio esami e upload LA | Invariato | Conserva il piano `Approved` e salva la proposta `Pending`. |
 | `MobilityModificationPending` | Docente approva | `InMobility` | Sostituisce gli esami approvati con quelli proposti, se presenti. |
 | `MobilityModificationPending` | Docente rifiuta | `InMobility` | Elimina le proposte e mantiene il piano approvato. |
-| `MobilityModificationPending` | Studente annulla la modifica | `InMobility` | Elimina gli esami proposti; non ripristina una copia storica di ogni altro campo. |
 | `WaitingProf` o `WaitingOffice` | Rifiuto dell'attore competente | `Draft` | Permette la correzione della pratica. |
 | `WaitingProfRecognition` o `WaitingOfficeRecognition` | Rifiuto dell'attore competente | `Returned` | Permette la revisione dei dati per il riconoscimento. |
 | `Draft` | Eliminazione della bozza | Record eliminato | Rimuove dal DB pratica, esami e documenti associati. |
@@ -919,7 +883,7 @@ Questo meccanismo protegge il piano vigente durante la decisione, senza realizza
 | Ufficio | `staff_dashboard.html`, `staff_archive.html`, `staff_statistics.html`, `staff_institutions.html`, `staff_lecturers.html`, `staff_students.html`. |
 | Utility database | `db_admin.html`. |
 
-Le classi CSS e gli script di interfaccia organizzano la presentazione, ma non sostituiscono le verifiche del backend. Nascondere un pulsante nel template non impedisce, da solo, di inviare una richiesta al relativo endpoint.
+
 
 ### 5.2 `app/static/data/departments.json`
 
@@ -935,9 +899,9 @@ Le classi CSS e gli script di interfaccia organizzano la presentazione, ma non s
 
 ### 5.3 `app/static/data/exams_list.json`
 
-**Responsabilità.** Contiene un catalogo sotto la chiave `exams`. Ogni elemento associa `study_course`, `local_code`, `local_title` e `local_credits`. È richiamato dai template di registrazione e di nuova mobilità per costruire le opzioni relative a corsi ed esami.
+**Responsabilità.** Contiene un catalogo sotto la chiave `exams`. Ogni elemento associa `study_course`, `local_code`, `local_title` e `local_credits`. È richiamato dai template di registrazione e di nuova mobilità per costruire le opzioni relative a corsi ed esami locali.
 
-Il catalogo aiuta la compilazione dell'interfaccia. Nei modelli non c'è una tabella autonoma degli esami locali: `MappedExam` conserva i dati ricevuti per ogni abbinamento. La presenza del catalogo nel browser non equivale a una validazione server-side di ogni valore inviato.
+Il catalogo aiuta la compilazione dell'interfaccia. Nei modelli non c'è una tabella autonoma degli esami locali: `MappedExam` conserva i dati ricevuti per ogni abbinamento.
 
 **Glossario del file**
 
@@ -946,7 +910,7 @@ Il catalogo aiuta la compilazione dell'interfaccia. Nei modelli non c'è una tab
 | Catalogo degli esami | Raccolta dei codici, titoli e crediti disponibili nell'interfaccia. |
 | Mapping | Abbinamento di un esame estero a un esame locale nella pratica. |
 | Crediti | Quantità numerica associata all'attività formativa e conservata nel record. |
-| Snapshot dei dati | Copia dei dati del corso/esame nel singolo abbinamento, distinta dal file catalogo. |
+
 
 ### 5.4 File caricati e risorse grafiche
 
@@ -968,8 +932,7 @@ Il database contiene riferimenti ai file, non i contenuti binari. Un backup comp
 Le operazioni di inserimento o modifica vengono raccolte nella sessione SQLAlchemy. 
 `flush()` le invia al database senza concludere la transazione;
 `commit()` le conferma;
-`rollback()` annulla quelle non confermate. La presenza di un `try/except` organizza la gestione degli errori, ma non è da sola la definizione delle proprietà ACID.
-
+`rollback()` annulla quelle non confermate. La presenza di un `try/except` organizza la gestione degli errori.
 
 
 ### 6.2 Autenticazione, ruolo e singola risorsa
@@ -982,7 +945,7 @@ I controlli rispondono a tre domande diverse:
 | Autorizzazione per ruolo | Può usare questa funzione? | Verifica di `current_user.role`. |
 | Autorizzazione sulla risorsa | Può operare su questa specifica pratica? | Filtro sullo studente o sul docente referente. |
 
-Il terzo livello non è implicito nei primi due. Questo spiega la differenza tra le query sulle pratiche dello studente e il recupero per solo ID nella valutazione del docente. Le rotte dell'utility amministrativa costituiscono un ulteriore caso distinto, perché non applicano i primi due controlli.
+Il terzo livello non è implicito nei primi due. Questo spiega la differenza tra le query sulle pratiche dello studente e il recupero per solo ID nella valutazione del docente. 
 
 ### 6.3 Matrice degli script di servizio
 
@@ -994,35 +957,5 @@ Il terzo livello non è implicito nei primi due. Questo spiega la differenza tra
 | `cleandb.py` | Sì, nell'esecuzione delle operazioni | No | Sì | No | Sì |
 | `run.py` | Sì, per la creazione delle tabelle mancanti | Nessun dato demo | No | No | No |
 
-Nessuno di questi script viene eseguito per redigere questa documentazione. La descrizione dei loro effetti deriva dalle istruzioni presenti nei file.
 
-### 6.4 Distinzioni da mantenere nella relazione
 
-| Concetto | Formulazione corretta |
-| --- | --- |
-| Modularità | I Blueprint dividono le responsabilità; non dimostrano da soli un'architettura a microservizi o un'adozione completa del Domain-Driven Design. |
-| Hashing e cifratura | Le password sono verificate tramite hash; non vengono «decifrate» durante il login. |
-| Sessione firmata | La firma protegge l'integrità del cookie, non la riservatezza del contenuto. |
-| ENUM e workflow | Un ENUM limita i valori; le transizioni consentite richiedono ulteriori condizioni applicative. |
-| Cascade e filesystem | Le cascate eliminano record; la rimozione fisica dei file richiede logica dedicata. |
-| Soft delete e storico | Disattivare una sede mantiene i suoi record; lo shadowing degli esami non conserva ogni versione dopo l'approvazione. |
-| Prestazioni | Le query aggregate riducono i dati da elaborare in Python; i tempi effettivi richiedono misurazioni. |
-| Test e dati demo | Verificare la connessione o generare record non equivale a verificare tutti i flussi applicativi. |
-| Diagnostica dello schema | Elencare le tabelle non dimostra che colonne, tipi e vincoli corrispondano interamente ai modelli. |
-
-<a id="presentazione"></a>
-
-## 7. Percorso di lettura per presentare il progetto
-
-Una presentazione tecnica può seguire lo stesso ordine con cui il sistema viene costruito e utilizzato:
-
-1. **Finalità e attori:** spiegare quale processo universitario viene gestito e le responsabilità dei tre ruoli.
-2. **Configurazione e factory:** collegare `.env`, `config.py`, `create_app()` e registrazione dei Blueprint.
-3. **Schema relazionale:** partire da `User` e dai profili, poi mostrare la centralità della pratica e le relazioni con documenti ed esami.
-4. **Transazione concreta:** usare la registrazione o la creazione della pratica per spiegare `flush()`, chiavi esterne e `commit()`.
-5. **Workflow:** seguire il percorso da `Draft` a `Closed`, distinguendo valutazione accademica e amministrativa.
-6. **Modifiche in itinere:** illustrare il confronto fra esami `Approved` e `Pending` e la differenza fra rollback applicativo e rollback DB.
-7. **Concorrenza e statistiche:** presentare il lock della valutazione d'ufficio e un'aggregazione per anno o stato.
-8. **Strumenti di supporto:** distinguere diagnostica, seeding delle anagrafiche, dataset esteso e svuotamento.
-
-Per ogni passaggio, il glossario del file corrispondente fornisce le definizioni collegate al codice. Le osservazioni sull'implementazione permettono di descrivere con precisione il lavoro presente, senza attribuirgli funzionalità soltanto previste nei commenti.
