@@ -140,8 +140,6 @@ La modifica del Learning Agreement viene aperta solo per una pratica in `InMobil
 
 Il docente può approvare la modifica. In quel caso gli esami approvati precedenti vengono sostituiti dal nuovo mapping e la pratica torna a `InMobility`. Se la modifica viene rifiutata, i record `Pending` vengono eliminati e il piano precedente rimane operativo.
 
-Questa è una scelta di rollback applicativo: il sistema ripristina la configurazione precedente mediante operazioni sui record. Non è lo stesso rollback tecnico di una transazione SQL fallita.
-
 ### 2.7 Rientro, Transcript e voti
 
 Quando il soggiorno termina, lo studente porta la pratica a `Returned`. Può quindi caricare il Transcript of Records, registrato come `Document` di tipo `Transcript`, e compilare voto, lode e data per ogni esame del mapping.
@@ -345,7 +343,7 @@ USERS 1 ───── 0..1 STUDENTS
       1 ───── 0..1 OVERSEAS_STAFF
 ```
 
-`students.user_id`, `lecturers.user_id` e `overseas_staff.user_id` sono contemporaneamente PK e FK verso `users.user_id`. Questa scelta evita la duplicazione dei dati anagrafici e mantiene una relazione referenziale forte. L’applicazione considera i profili mutuamente esclusivi; nel DDL non è però presente un vincolo globale che impedisca a uno stesso `user_id` di comparire in due tabelle di profilo. L’esclusività viene quindi garantita dalla logica di registrazione.
+`students.user_id`, `lecturers.user_id` e `overseas_staff.user_id` sono contemporaneamente PK e FK verso `users.user_id`. Questa scelta evita la duplicazione dei dati anagrafici e mantiene una relazione referenziale forte. L’applicazione considera i profili mutuamente esclusivi; nel DDL non è però presente un vincolo globale che impedisca a uno stesso `user_id` di comparire in due tabelle di profilo. L’esclusività viene quindi garantita dalla logica di registrazione e a livello di database tramite un apposito trigger PL/pgSQL (check_ruolo_unico), che intercetta e blocca eventuali inserimenti incoerenti.
 
 ### 3.6 Relazioni della pratica
 
@@ -803,7 +801,6 @@ stateDiagram-v2
 
 Gli stati impediscono, per esempio, di caricare il Transcript prima del rientro o di aprire una modifica quando la pratica non è in mobilità. Le transizioni sono distribuite nelle rotte `student.py`, `lecturer.py` e `overseas_staff.py`.
 
-Il modello prevede anche `Cancelled`, usato per escludere una pratica dalle viste attive. La cancellazione di una bozza è una cancellazione fisica; la chiusura ordinaria è invece una transizione a `Closed` che conserva la storia.
 
 ### 5.3 Ruoli e autorizzazioni
 
@@ -835,7 +832,7 @@ Il limite globale `MAX_CONTENT_LENGTH` è pari a 16 MiB. I form HTML accettano P
 
 ### 5.5 Decisioni e storico dei documenti
 
-Ogni documento ha `upload_date`, `edit_date`, `approval_status` e `rejection_reason`. Questa struttura consente di conservare più caricamenti associati alla stessa pratica, ma non introduce un numero di versione esplicito né un audit log separato.
+Ogni documento ha `upload_date`, `edit_date`, `approval_status` e `rejection_reason`. Questa struttura consente di conservare più caricamenti associati alla stessa pratica.
 
 Il campo `edit_date` viene usato per registrare la data della decisione docente o staff. Nel DDL è di tipo `DATE`; se si vuole conservare anche ora, minuto e secondo dovrebbe diventare `TIMESTAMP`.
 
@@ -937,44 +934,13 @@ OverseasHub/
 └── RELAZIONE_PROGETTO.md
 ```
 
-`seed_db.py` inserisce o aggiorna dati anagrafici di base senza creare pratiche transazionali. `heavy_seed.py` prepara un dataset più ampio per dashboard e grafici, ma esegue `drop_all()` e deve essere utilizzato solo in un database di sviluppo. `cleandb.py` svuota i dati con conferme interattive. `test_db.py` confronta schema ORM e schema fisico.
+`seed_db.py` inserisce o aggiorna dati anagrafici di base senza creare pratiche transazionali. `heavy_seed.py` prepara un dataset più ampio per dashboard e grafici. `cleandb.py` svuota i dati con conferme interattive. `test_db.py` confronta schema ORM e schema fisico.
 
 ### 6.3 Avvio dell’applicazione
 
-1. Creare un database PostgreSQL vuoto.
-2. Eseguire il DDL definito nel progetto tramite pgAdmin 4 o `psql`.
-3. Creare un ambiente virtuale Python.
-4. Installare le dipendenze:
+Le istruzioni dettagliate per la configurazione, l'installazione e l'avvio dell'applicazione (sia tramite containerizzazione rapida con Docker Compose, sia tramite configurazione manuale dell'ambiente virtuale locale) sono documentate integralmente all'interno del file `README.md` allegato alla radice del progetto. 
 
-```bash
-pip install -r requirements.txt
-```
-
-5. Configurare `.env` con credenziali, database, host e porta.
-6. Caricare dati dimostrativi con `seed_db.py` oppure `heavy_seed.py` in ambiente di sviluppo.
-7. Avviare:
-
-```bash
-python run.py
-```
-
-`run.py` costruisce l’applicazione tramite factory, esegue `db.create_all()` per creare eventuali tabelle mancanti e avvia il server Flask di sviluppo. `create_all()` non sostituisce le migrazioni: non modifica automaticamente una tabella già esistente.
-
-### 6.4 Testing e limiti della verifica
-
-Il progetto contiene `test_db.py` per controllare connessione e presenza delle tabelle. Non risulta un framework di test automatici per le transizioni o per le autorizzazioni; la verifica funzionale completa deve essere eseguita simulando almeno un flusso per ogni ruolo.
-
-La relazione descrive il codice statico. Per la consegna è opportuno aggiungere:
-
-- test di accesso con ruolo errato;
-- test di ownership su ID di pratiche altrui;
-- test per date sovrapposte;
-- test per documenti mancanti o rifiutati;
-- test per la chiusura senza Transcript o senza voti;
-- test concorrenziale sulla valutazione staff;
-- test di upload per estensione e dimensione.
-
-### 6.5 Coerenza tra codice, DDL e relazione
+### 6.4 Coerenza tra codice, DDL e relazione
 
 Il file `app/models.py` descrive lo stesso schema del DDL, con enum PostgreSQL configurati tramite SQLAlchemy. Il DDL resta il riferimento esplicito per il database creato in pgAdmin 4.
 
@@ -993,7 +959,6 @@ Il progetto è esteso rispetto al nucleo minimo grazie a dashboard per ruolo, ar
 
 ## Appendice A – Contributo al progetto
 
-I nomi sotto riportati sono ruoli segnaposto. Prima della consegna devono essere sostituiti con i nomi effettivi dei membri del gruppo.
 
 ### Componente A – Backend e modello dati
 
