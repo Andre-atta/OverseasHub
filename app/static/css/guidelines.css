@@ -7,6 +7,7 @@ OverseasHub - Guidelines Stylesheet
 /* =========================================
    1. GUIDELINES PAGE LAYOUT
    ========================================= */
+
 .guidelines-page {
     min-height: 100vh;
     width: 100%;
@@ -35,6 +36,7 @@ OverseasHub - Guidelines Stylesheet
 /* =========================================
    2. PAGE HEADER
    ========================================= */
+
 .guidelines-header {
     display: flex;
     justify-content: space-between;
@@ -81,6 +83,7 @@ OverseasHub - Guidelines Stylesheet
 /* =========================================
    3. MOBILITY STEPS CARDS
    ========================================= */
+
 .guidelines-steps {
     display: flex;
     flex-direction: column;
@@ -161,6 +164,7 @@ OverseasHub - Guidelines Stylesheet
 /* =========================================
    4. FORMS & DOWNLOADS SECTION
    ========================================= */
+
 .guidelines-downloads {
     margin-top: 50px;
 }
@@ -245,6 +249,7 @@ OverseasHub - Guidelines Stylesheet
 /* =========================================
    5. RESPONSIVE DESIGN
    ========================================= */
+   
 @media (max-width: 768px) {
     .guidelines-container {
         padding: 120px 5% 50px 5%;

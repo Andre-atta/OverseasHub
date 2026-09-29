@@ -187,3 +187,18 @@ $$ LANGUAGE plpgsql;
 DROP TRIGGER IF EXISTS trg_transizione_stato ON mobility_applications;
 CREATE TRIGGER trg_transizione_stato BEFORE INSERT OR UPDATE ON mobility_applications FOR EACH ROW EXECUTE FUNCTION check_transizione_stato();
 
+
+-- =======================================================================
+-- VINCOLI DI INTEGRITÀ (CHECK CONSTRAINTS)
+-- =======================================================================
+
+-- Impedisce l'inserimento di crediti nulli o negativi negli esami mappati
+ALTER TABLE mapped_exams
+    ADD CONSTRAINT ck_foreign_credits_positive CHECK (foreign_credits > 0),
+    ADD CONSTRAINT ck_local_credits_positive CHECK (local_credits > 0);
+
+-- Forza la motivazione testuale obbligatoria in caso di rifiuto di un documento
+ALTER TABLE documents
+    ADD CONSTRAINT ck_rejection_reason_required CHECK (
+        approval_status <> 'Rejected' OR rejection_reason IS NOT NULL
+    );

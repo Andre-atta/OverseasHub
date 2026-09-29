@@ -2,10 +2,8 @@
 =======================================================================
 OverseasHub - Optimized 3D Globe Styles
 =======================================================================
-
 The stylesheet keeps marker effects lightweight and avoids unnecessary
 GPU layers on small screens.
-
 =======================================================================
 */
 
@@ -31,7 +29,6 @@ GPU layers on small screens.
     overflow: visible;
 }
 
-/* Custom HTML markers */
 .marker-wrapper {
     position: relative;
     display: flex;
@@ -138,7 +135,6 @@ GPU layers on small screens.
     transform: translateY(0) scale(1);
 }
 
-/* Reduce expensive visual effects on small screens. */
 @media (max-width: 768px) {
     .marker-pin,
     .marker-tooltip {
@@ -155,7 +151,6 @@ GPU layers on small screens.
     }
 }
 
-/* Respect the user's motion preference. */
 @media (prefers-reduced-motion: reduce) {
     .marker-wrapper,
     .marker-pin,
@@ -163,17 +158,6 @@ GPU layers on small screens.
         transition: none;
     }
 }
-
-/*
-=======================================================================
-Stable Globe Marker Positioning
-=======================================================================
-
-Globe.gl controls the transform of .globe-marker.
-Only the nested .marker-wrapper may be transformed by CSS.
-
-=======================================================================
-*/
 
 .globe-marker {
     position: relative;

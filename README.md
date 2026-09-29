@@ -277,7 +277,7 @@ Verificare che l'ambiente virtuale sia attivo e che il comando usato sia `python
 ```powershell
 Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 ```
-x
+
 ## 6. Riferimenti
 
 - [Relazione tecnica](RELAZIONE_PROGETTO.md)

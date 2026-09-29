@@ -7,6 +7,7 @@ OverseasHub - Dashboard Stylesheet
 /* =========================================
    DASHBOARD LAYOUT & CARDS
    ========================================= */
+
 .dash-container {
     max-width: 1280px;
     margin: 120px auto 60px;
@@ -52,7 +53,7 @@ OverseasHub - Dashboard Stylesheet
     align-items: start;
 }
 
-/* Glassmorphism Cards */
+/* Cards */
 .dash-card {
     background: var(--bg-card-glass);
     backdrop-filter: blur(16px);
@@ -100,6 +101,7 @@ OverseasHub - Dashboard Stylesheet
 /* =========================================
    PROGRESS STEPPER
    ========================================= */
+
 .stepper-wrapper {
     display: flex;
     justify-content: space-between;
@@ -177,7 +179,7 @@ OverseasHub - Dashboard Stylesheet
     height: 3px;
     background: var(--primary-color);
     z-index: 1;
-    width: 35%; /* Width overridden by inline styles/JS */
+    width: 35%; 
     box-shadow: 0 0 10px rgba(var(--primary-rgb), 0.5);
     transition: width 0.5s ease;
 }
@@ -185,6 +187,7 @@ OverseasHub - Dashboard Stylesheet
 /* =========================================
    SIDEBAR ELEMENTS & LISTS
    ========================================= */
+
 .info-list {
     list-style: none;
 }
@@ -223,6 +226,7 @@ OverseasHub - Dashboard Stylesheet
 /* =========================================
    RESPONSIVE DESIGN
    ========================================= */
+
 @media (max-width: 900px) {
     .dash-grid {
         grid-template-columns: 1fr;
@@ -238,7 +242,7 @@ OverseasHub - Dashboard Stylesheet
         gap: 30px;
     }
     .stepper-wrapper::before, .stepper-progress {
-        display: none; /* Hide horizontal connector on mobile */
+        display: none; 
     }
     .step {
         flex-direction: row;
@@ -364,7 +368,7 @@ OverseasHub - Dashboard Stylesheet
     font-size: 0.95rem;
 }
 
-/* Glass Data Table */
+/* Data Table */
 .glass-table-wrapper {
     width: 100%;
     overflow-x: auto;
@@ -432,6 +436,7 @@ OverseasHub - Dashboard Stylesheet
 /* =========================================
    SEARCH & TOOLBAR
    ========================================= */
+
 .dashboard-toolbar {
     display: flex;
     justify-content: space-between;
@@ -481,6 +486,7 @@ OverseasHub - Dashboard Stylesheet
 /* ==========================================================================
    LECTURER DASHBOARD
    ========================================================================== */
+
 :root {
     --glass-surface: rgba(18, 24, 38, 0.72);
     --glass-card: rgba(255, 255, 255, 0.03);
@@ -510,7 +516,6 @@ OverseasHub - Dashboard Stylesheet
     100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-/* --- Interactive KPI Cards --- */
 .kpi-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -552,7 +557,6 @@ OverseasHub - Dashboard Stylesheet
 .kpi-card-interactive.kpi-purple::after { background: var(--purple-accent); }
 .kpi-card-interactive.kpi-green::after { background: var(--emerald-accent); }
 
-/* --- Modern Academic Tabs & Search --- */
 .academic-tabs-container {
     display: flex; justify-content: space-between; align-items: center;
     margin-bottom: 30px; border-bottom: 1px solid var(--glass-border); padding-bottom: 20px; gap: 15px; flex-wrap: wrap;
@@ -583,7 +587,6 @@ OverseasHub - Dashboard Stylesheet
 
 @keyframes fadeUpTab { 0% { opacity: 0; transform: translateY(12px); } 100% { opacity: 1; transform: translateY(0); } }
 
-/* --- Academic Dossier Cards --- */
 .prof-dossier-card {
     background: var(--glass-surface);
     border: 1px solid var(--glass-border); border-radius: 20px;
@@ -603,7 +606,6 @@ OverseasHub - Dashboard Stylesheet
 .prof-info-box { background: rgba(0,0,0,0.22); border: 1px solid var(--glass-border); padding: 16px 18px; border-radius: 14px; }
 .dossier-footer-prof { background: rgba(0,0,0,0.28); padding: 18px 30px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--glass-border); flex-wrap: wrap; gap: 14px; }
 
-/* --- Lecturer Specific Modals & Icons --- */
 .btn-danger-outline { border: 1px solid rgba(239, 68, 68, 0.4); color: #f87171; background: rgba(239, 68, 68, 0.05); }
 .btn-danger-outline:hover { background: rgba(239, 68, 68, 0.15); border-color: #ef4444; color: #ef4444; transform: translateY(-1px); }
 
@@ -646,6 +648,7 @@ body.modal-open { overflow: hidden !important; height: 100vh !important; touch-a
     text-align: center; padding: 80px 20px; background: var(--glass-surface); 
     border: 1px dashed rgba(255,255,255,0.15); border-radius: 20px; margin-top: 10px; box-shadow: var(--glass-shadow);
 }
+
 .btn-danger-outline {
             background: transparent;
             border: 1px solid rgba(239, 68, 68, 0.35);
@@ -661,7 +664,7 @@ body.modal-open { overflow: hidden !important; height: 100vh !important; touch-a
             transition: all 0.2s ease;
         }
 
-        .btn-danger-outline:hover {
+.btn-danger-outline:hover {
             background: rgba(239, 68, 68, 0.12);
             border-color: #ef4444;
             color: #ef4444;
@@ -755,7 +758,6 @@ body.modal-open { overflow: hidden !important; height: 100vh !important; touch-a
     pointer-events: none;
 }
 
-/* Glass Navigation Button */
 .btn-glass-nav {
     padding: 10px 20px;
     font-size: 0.88rem;
@@ -1135,6 +1137,7 @@ body.modal-open { overflow: hidden !important; height: 100vh !important; touch-a
 /* ==========================================================================
    STUDENT HISTORY & DOSSIER VIEWS
    ========================================================================== */
+
 :root {
     --apple-glass-bg: rgba(20, 24, 34, 0.65);
     --apple-glass-border: rgba(255, 255, 255, 0.08);
@@ -1181,7 +1184,7 @@ body.modal-open { overflow: hidden !important; height: 100vh !important; touch-a
 }
 .history-row:hover { background: rgba(255,255,255,0.03); }
 
-/* Smooth Details Expansion */
+/* Details Expansion */
 .history-details-wrapper {
     display: grid;
     grid-template-rows: 0fr;
@@ -1190,6 +1193,7 @@ body.modal-open { overflow: hidden !important; height: 100vh !important; touch-a
     background: rgba(0,0,0,0.2);
     border-top: 1px solid rgba(255,255,255,0.05);
 }
+
 .history-details-wrapper.expanded {
     grid-template-rows: 1fr;
     opacity: 1;
@@ -1203,6 +1207,7 @@ body.modal-open { overflow: hidden !important; height: 100vh !important; touch-a
     grid-template-columns: 1fr;
     gap: 40px;
 }
+
 @media (min-width: 1024px) {
     .history-details-inner {
         grid-template-columns: 1.5fr 1fr; 
@@ -1227,9 +1232,9 @@ body.modal-open { overflow: hidden !important; height: 100vh !important; touch-a
     display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; transition: all 0.3s ease; text-decoration: none;
     background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.15); color: #fff;
 }
+
 .btn-outline:hover { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.3); transform: translateY(-2px); }
 
-/* Exams Glass Table */
 .glass-table-wrapper {
     background: rgba(0,0,0,0.15); border-radius: 12px; border: 1px solid rgba(255,255,255,0.05); overflow: hidden;
 }
@@ -1239,11 +1244,11 @@ body.modal-open { overflow: hidden !important; height: 100vh !important; touch-a
 .glass-table tr:last-child td { border-bottom: none; }
 .cfu-badge { background: rgba(255,255,255,0.05); padding: 4px 10px; border-radius: 8px; font-weight: 700; border: 1px solid rgba(255,255,255,0.1); }
 
-/* Vertical Chronological Timeline */
 .vertical-timeline {
     border-left: 2px solid rgba(255,255,255,0.1);
     margin: 10px 0 25px 15px; padding-left: 30px; list-style: none;
 }
+
 .timeline-item { position: relative; margin-bottom: 25px; }
 .timeline-item:last-child { margin-bottom: 0; }
 .timeline-item::before {
@@ -1417,7 +1422,6 @@ body.modal-open { overflow: hidden !important; height: 100vh !important; touch-a
     transform: scale(1.15);
 }
 
-/* --- Form Elements Overrides --- */
 .form-control {
     width: 100%;
     padding: 12px 16px;
@@ -1504,7 +1508,7 @@ select.form-control option {
 }
 .btn-submit:hover { transform: translateY(-2px); }
 
-/* --- Exam Blocks & Summary --- */
+/* --- Exam Summary --- */
 .exam-block {
     position: relative;
     padding: 30px;
@@ -1605,7 +1609,6 @@ select.form-control option {
     100% { transform: rotate(360deg); }
 }
 
-/* --- Premium Flatpickr Overrides --- */
 .date-pad-icon { padding-left: 48px !important; }
 
 .flatpickr-day.occupied-date {
@@ -1635,6 +1638,7 @@ select.form-control option {
 /* ==========================================================================
    STUDENT WIZARD: EDIT MOBILITY SPECIFICS 
    ========================================================================== */
+
 .edit-container { 
     max-width: 900px; 
     margin: 120px auto 60px; 
@@ -1665,6 +1669,7 @@ select.form-control option {
 /* ==========================================================================
    STUDENT GRADES TRANSCRIPTION 
    ========================================================================== */
+
 .grades-container { 
     max-width: 1100px; 
     margin: 105px auto 60px; 
@@ -1708,7 +1713,6 @@ select.form-control option {
     font-size: 0.82rem; color: var(--text-light); margin-bottom: 8px; display: block; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
 }
 
-/* Emerald Form Focus Overrides */
 .grades-container .form-control:focus,
 .grades-container input.flatpickr-input:focus, 
 .grades-container input.flatpickr-mobile:focus { 
@@ -1729,11 +1733,12 @@ select.form-control option {
     background: #0ea371; 
 }
 
-/* Honors Checkbox Logic (Lode) */
+/*Honors Checkbox Logic*/
 .lode-container-wrapper {
     opacity: 0; visibility: hidden; transform: translateX(-10px);
     transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
+
 .lode-container-wrapper.visible {
     opacity: 1; visibility: visible; transform: translateX(0);
 }
@@ -1744,8 +1749,10 @@ select.form-control option {
     background: rgba(252, 211, 77, 0.05); border: 1px dashed rgba(252, 211, 77, 0.35);
     border-radius: 10px; transition: all 0.3s; user-select: none;
 }
+
 .check-container:hover { background: rgba(252, 211, 77, 0.12); border-color: rgba(252, 211, 77, 0.6); }
 .check-container input { display: none; }
+
 .checkmark { 
     width: 24px; height: 24px; border: 2px solid rgba(252, 211, 77, 0.4); 
     border-radius: 6px; display: flex; align-items: center; justify-content: center; 
@@ -1759,7 +1766,6 @@ select.form-control option {
 .honors-text { font-weight: 700; color: rgba(252, 211, 77, 0.6); transition: color 0.3s; letter-spacing: 0.04em; text-transform: uppercase; font-size: 0.82rem;}
 .check-container input:checked ~ .honors-text { color: var(--amber-accent); }
 
-/* Success Overlay - Emerald Variant */
 #success-overlay.overlay-emerald .success-icon-container { background: rgba(16, 185, 129, 0.1); }
 #success-overlay.overlay-emerald .success-icon-container::before { border-top-color: var(--emerald-accent); border-right-color: var(--emerald-accent); }
 #success-overlay.overlay-emerald .success-icon-container.done { background: var(--emerald-accent); box-shadow: 0 0 35px rgba(16, 185, 129, 0.5); }

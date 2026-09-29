@@ -7,6 +7,7 @@ OverseasHub - Office Page Stylesheet
 /* =========================================
    1. OFFICE PAGE LAYOUT 
    ========================================= */
+
 .office-page {
     min-height: 100vh;
     width: 100%;
@@ -37,6 +38,7 @@ OverseasHub - Office Page Stylesheet
 /* =========================================
    2. PAGE HEADER
    ========================================= */
+
 .office-header {
     display: flex;
     justify-content: space-between;
@@ -83,6 +85,7 @@ OverseasHub - Office Page Stylesheet
 /* =========================================
    3. MAIN GRID & CARDS
    ========================================= */
+
 .office-grid {
     display: grid;
     grid-template-columns: 1.2fr 0.8fr;
@@ -265,8 +268,9 @@ OverseasHub - Office Page Stylesheet
 }
 
 /* =========================================
-   4. RESPONSIVE DESIGN
+   4. MEDIA QUERIES
    ========================================= */
+   
 @media (max-width: 900px) {
     .office-grid {
         grid-template-columns: 1fr;

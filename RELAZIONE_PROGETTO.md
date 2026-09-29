@@ -18,7 +18,7 @@
 6. [Ulteriori informazioni](#6-ulteriori-informazioni)
 7. [Conclusioni](#7-conclusioni)
 8. [Appendice A – Contributo al progetto](#appendice-a--contributo-al-progetto)
-9. [Appendice B – Avvio e verifica](#appendice-b--avvio-e-verifica)
+
 
 ---
 
@@ -771,7 +771,27 @@ $$ LANGUAGE plpgsql;
 
 DROP TRIGGER IF EXISTS trg_transizione_stato ON mobility_applications;
 CREATE TRIGGER trg_transizione_stato BEFORE INSERT OR UPDATE ON mobility_applications FOR EACH ROW EXECUTE FUNCTION check_transizione_stato();
+```
 
+#### Vincoli di Integrità (Check Constraints)
+Oltre ai vincoli relazionali standard, il database implementa dei `CHECK constraints` garantisce che i dati rimangano coerenti anche nell'eventualità di anomalie o bug lato backend:
+
+- **Prevenzione anomalie sui crediti:** I vincoli `ck_foreign_credits_positive` e `ck_local_credits_positive` sulla tabella `mapped_exams` impediscono l'inserimento di esami con crediti pari o inferiori a zero.
+
+- **Trasparenza nelle valutazioni:** Il vincolo `ck_rejection_reason_required` sulla tabella `documents` implementa (`approval_status <> 'Rejected' OR rejection_reason IS NOT NULL`). Se un docente o l'Ufficio Overseas rifiuta un documento (es. il Learning Agreement), il database esige che venga fornita una motivazione testuale. 
+
+```sql
+
+-- Impedisce l'inserimento di crediti nulli o negativi negli esami mappati
+ALTER TABLE mapped_exams
+    ADD CONSTRAINT ck_foreign_credits_positive CHECK (foreign_credits > 0),
+    ADD CONSTRAINT ck_local_credits_positive CHECK (local_credits > 0);
+
+-- Forza la motivazione testuale obbligatoria in caso di rifiuto
+ALTER TABLE documents
+    ADD CONSTRAINT ck_rejection_reason_required CHECK (
+        approval_status <> 'Rejected' OR rejection_reason IS NOT NULL
+    );
 
 ```
 
@@ -949,86 +969,22 @@ Il file `app/models.py` descrive lo stesso schema del DDL, con enum PostgreSQL c
 
 ## 7. Conclusioni
 
-OverseasHub realizza una piattaforma coerente con lo scenario Overseas e copre il ciclo principale della mobilità: creazione della pratica, preparazione del Learning Agreement, verifica docente e staff, mobilità, modifica del piano, rientro, Transcript, voti e chiusura.
 
-La progettazione utilizza un modello ad oggetti per descrivere il dominio e lo trasforma in un modello relazionale con partizionamento verticale degli utenti, chiavi esterne, enum e relazioni uno-a-molti. SQLAlchemy fornisce l’astrazione dal dialetto PostgreSQL, mentre la macchina a stati e i controlli dei blueprint mantengono il flusso applicativo.
+**OverseasHub** è stato sviluppato con Flask e PostgreSQL, mantenendo una struttura semplice e organizzata tra frontend, backend e database. Particolare attenzione è stata dedicata alla gestione delle pratiche di mobilità, dei ruoli, dei documenti, degli esami e dei controlli di integrità e sicurezza.
 
-Il progetto è esteso rispetto al nucleo minimo grazie a dashboard per ruolo, archivio globale, gestione delle sedi, statistiche, grafici, globo interattivo e documentazione tecnica. Per una versione finale orientata alla produzione andrebbero rafforzati autorizzazione della console admin, protezione CSRF e degli allegati, indici applicativi, test automatici.
+Il progetto è stato pensato per essere chiaro, facilmente manutenibile ed estendibile, lasciando spazio a eventuali miglioramenti futuri.
 
 ---
 
 ## Appendice A – Contributo al progetto
 
 
-### Componente A – Backend e modello dati
+Il progetto OverseasHub è stato realizzato da **Haddaoui Hakim, Michael Viale, Andrea Francesco Ivo Andreatta e Nicole Granello**.
 
-Si è occupato della progettazione e dell’implementazione del backend principale:
+**Haddaoui Hakim** si è occupato principalmente del frontend e ha collaborato alla parte backend, in particolare nel collegamento tra interfaccia e logica applicativa.
 
-- definizione delle entità e delle relazioni;
-- progettazione dello schema PostgreSQL;
-- scrittura del DDL e configurazione del database in pgAdmin 4;
-- implementazione dei modelli SQLAlchemy;
-- gestione della registrazione, autenticazione e ruoli;
-- implementazione delle rotte dello studente;
-- gestione delle transazioni, dei commit e dei rollback;
-- predisposizione dei dati dimostrativi e degli script di verifica.
+**Michael Viale** e *Andrea Francesco Ivo Andreatta* si sono occupati principalmente del backend, dell’integrazione con il database e dei controlli di sicurezza e autorizzazione.
 
-### Componente B – Backend e workflow applicativo
+**Nicole Granello** si è occupata principalmente degli schemi del database, dei trigger, dei vincoli di integrità e della documentazione.
 
-Si è occupato del secondo nucleo backend e della logica del processo:
-
-- implementazione della valutazione docente;
-- implementazione della verifica dell’Ufficio Overseas;
-- gestione delle transizioni della macchina a stati;
-- gestione delle modifiche in itinere e del rollback applicativo;
-- gestione di documenti, Transcript e mapping degli esami;
-- implementazione di archivio, statistiche e gestione delle istituzioni;
-- controllo dei vincoli di ruolo e proprietà delle pratiche;
-- gestione della concorrenza nella valutazione amministrativa.
-
-### Componente C – Collegamento backend/frontend e design frontend
-
-Si è occupato dell’integrazione tra dati server e interfaccia:
-
-- collegamento tra rotte Flask, template Jinja e form HTML;
-- definizione della navigazione per ruolo;
-- progettazione del design visuale glassmorphism e responsive;
-- realizzazione di dashboard, wizard e modali;
-- implementazione di validazioni client-side, calendari e filtri;
-- integrazione di Chart.js, jsPDF, Flatpickr, Three.js e Globe.gl;
-- gestione di upload, riepiloghi, timeline e feedback visuali;
-- verifica della coerenza tra ID DOM, endpoint e variabili Jinja.
-
-### Componente D – Documentazione, coordinamento e metodo di lavoro
-
-Si è occupato della gestione complessiva del progetto e della sua presentazione:
-
-- organizzazione delle attività e delle scadenze;
-- definizione del modus operandi e delle priorità;
-- coordinamento dei contributi backend e frontend;
-- strutturazione della documentazione tecnica e della relazione;
-- raccolta e verifica di DDL, schema ad oggetti e schema relazionale;
-- descrizione delle scelte procedurali e progettuali;
-- preparazione del materiale utile alla demo e alla consegna;
-- controllo finale della coerenza tra requisiti, codice e documentazione.
-
-
----
-
-## Appendice B – Avvio e verifica
-
-### Verifica minima del database
-
-```bash
-python test_db.py
-```
-
-Lo script esegue `SELECT 1`, legge le tabelle del database tramite inspector SQLAlchemy e confronta il risultato con le tabelle definite nei modelli.
-
-### Dataset dimostrativo
-
-```bash
-python seed_db.py
-```
-
-Inserisce o aggiorna utenti, profili e istituzioni di base.
+La suddivisione dei compiti non è stata rigida: durante lo sviluppo tutti i componenti hanno collaborato anche su aspetti diversi, confrontandosi e supportandosi nella risoluzione dei problemi.

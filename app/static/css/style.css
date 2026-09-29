@@ -38,6 +38,7 @@ body {
 /* =========================================
    DESIGN SYSTEM (GLOBAL VARIABLES)
    ========================================= */
+
 :root {
     --primary-color: #3d8bff;
     --primary-hover: #1266f1;
@@ -59,6 +60,7 @@ body {
 /* =========================================
    NAVBAR & HAMBURGER MENU (GLOBAL)
    ========================================= */
+
 .navbar-custom {
     position: fixed; top: 0; left: 0; z-index: 100; width: 100%; padding: 12px 6%;
     display: flex; align-items: center; justify-content: space-between; 
@@ -74,6 +76,7 @@ body {
     background: url("../images/icons/hamburger.png") no-repeat center center;
     background-size: contain; transition: opacity 0.3s ease, transform 0.3s ease;
 }
+
 .hamburger-menu:hover { opacity: 0.8; transform: scale(1.05); }
 
 .nav-links { display: flex; gap: 32px; position: absolute; left: 50%; transform: translateX(-50%); align-items: center; }
@@ -90,7 +93,6 @@ body {
 .nav-actions { display: flex; gap: 14px; z-index: 101; }
 .navbar-custom .btn-outline, .navbar-custom .btn-primary-custom { padding: 8px 20px; font-size: 13px; border-radius: 6px; height: auto; }
 
-/* --- Navbar Components Extensions --- */
 .navbar-bottom-border { border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
 .navbar-logo-link, .public-navbar-logo-link { color: inherit; text-decoration: none; display: flex; align-items: center; gap: 10px; }
 .navbar-logo-icon { color: var(--primary-color); }
@@ -104,6 +106,7 @@ body {
 /* =========================================
    SLIDE-IN MOBILE MENU 
    ========================================= */
+
 .desktop-only { display: flex; }
 
 .menu-overlay {
@@ -111,6 +114,7 @@ body {
     backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); opacity: 0; visibility: hidden;
     z-index: 900; transition: opacity 0.4s ease, visibility 0.4s ease;
 }
+
 .menu-overlay.open { opacity: 1; visibility: visible; }
 
 .menu-container {
@@ -120,6 +124,7 @@ body {
     border-right: 1px solid var(--border-glass); box-shadow: 40px 0 100px rgba(0, 0, 0, 0.4);
     transition: left 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.05); 
 }
+
 .menu-container.open { left: 0; }
 
 .menu-close { position: absolute; top: 25px; right: 30px; font-size: 28px; color: var(--text-muted); cursor: pointer; transition: color 0.3s ease; }
@@ -131,7 +136,6 @@ body {
 .items-section ul li a:hover { opacity: 1; color: var(--primary-color); }
 .project-section { margin-top: auto; display: flex; flex-direction: column; gap: 15px; }
 
-/* --- Mobile Components Extensions --- */
 .mobile-footer-section { margin-top: auto; border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 25px; }
 .mobile-user-badge { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; font-size: 1.1rem; color: var(--text-light); }
 .mobile-user-icon { font-size: 1.8rem; color: var(--primary-color); }
@@ -143,12 +147,14 @@ body {
 /* =========================================
    GLOBAL BUTTONS
    ========================================= */
+
 .btn-outline {
     padding: 14px 32px; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 12px; 
     background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); 
     color: var(--text-light); text-decoration: none; font-weight: 700;
     transition: background-color 0.3s ease, border-color 0.3s ease, transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
 }
+
 .btn-outline:hover { background: var(--border-glass); border-color: rgba(255, 255, 255, 0.5); transform: translateY(-2px); }
 
 .btn-primary-custom {
@@ -158,6 +164,7 @@ body {
     box-shadow: 0 8px 32px rgba(var(--primary-rgb), 0.25);
     transition: background 0.3s ease, border-color 0.3s ease, transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), box-shadow 0.3s ease;
 }
+
 .btn-primary-custom:hover {
     background: linear-gradient(135deg, rgba(var(--primary-rgb), 0.65), rgba(var(--primary-hover-rgb), 0.45));
     border-color: rgba(255, 255, 255, 0.35); transform: translateY(-2px); box-shadow: 0 12px 40px rgba(var(--primary-rgb), 0.4);
@@ -166,10 +173,12 @@ body {
 /* =========================================
    GLOBAL FOOTERS (Dashboard & Public)
    ========================================= */
+
 .footer-custom {
     background: var(--bg-footer); border-top: 1px solid var(--border-glass); padding: 60px 6% 20px;
     color: var(--text-muted); position: relative; z-index: 10;
 }
+
 .footer-container { display: flex; justify-content: space-between; gap: 40px; max-width: 1200px; margin: 0 auto 40px; flex-wrap: wrap; }
 .footer-brand { max-width: 350px; }
 .footer-brand .logo { font-size: 26px; margin-bottom: 15px; }
@@ -196,8 +205,9 @@ body {
 .public-footer-logo-img { max-width: 80px; margin-top: 15px; opacity: 0.6; }
 
 /* =========================================
-   UNIVERSAL CONFIRMATION MODAL SYSTEM
+   GLOBAL CONFIRMATION MODAL SYSTEM
    ========================================= */
+
 .global-confirm-modal {
     position: fixed; top: 0; left: 0; width: 100%; height: 100%;
     background: rgba(0,0,0,0.6); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
@@ -231,6 +241,7 @@ body {
 /* =========================================
    GLOBAL ANIMATIONS & MEDIA QUERIES
    ========================================= */
+   
 @keyframes blurIn {
     from { opacity: 0; transform: translate3d(0, 18px, 0); }
     to { opacity: 1; transform: translate3d(0, 0, 0); }

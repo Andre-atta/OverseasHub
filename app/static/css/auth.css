@@ -7,6 +7,7 @@ OverseasHub - Authentication Stylesheet
 /* =========================================
    1. LAYOUT & GENERAL AUTH STRUCTURE
    ========================================= */
+
 .auth-page {
     min-height: 100vh;
     width: 100%;
@@ -102,6 +103,7 @@ OverseasHub - Authentication Stylesheet
 /* =========================================
    2. FORM CONTROLS & INPUT GROUPS
    ========================================= */
+
 .auth-form {
     display: flex;
     flex-direction: column;
@@ -121,7 +123,6 @@ OverseasHub - Authentication Stylesheet
     align-items: center;
 }
 
-/* Primary left icon */
 .input-group-custom > i:first-child {
     position: absolute;
     left: 14px;
@@ -144,7 +145,6 @@ OverseasHub - Authentication Stylesheet
     transition: all 0.3s ease;
 }
 
-/* Dynamic right padding for multiple icons */
 .input-group-custom input[type="email"],
 .input-group-custom input[name="conferma_password"] {
     padding-right: 42px !important;
@@ -226,6 +226,7 @@ OverseasHub - Authentication Stylesheet
 /* =========================================
    3. BUTTONS & DIVIDERS
    ========================================= */
+
 .auth-submit {
     width: 100%;
     padding: 13px;
@@ -344,7 +345,6 @@ OverseasHub - Authentication Stylesheet
    4. PAGE-SPECIFIC STYLES
    ========================================= */
 
-/* Register Form Grid & Rows */
 .form-row {
     display: flex;
     gap: 15px;
@@ -358,7 +358,6 @@ OverseasHub - Authentication Stylesheet
     gap: 6px;
 }
 
-/* Custom Glass Select Styling */
 .input-group-custom select {
     width: 100%;
     padding: 13px 40px 13px 44px;
@@ -434,7 +433,6 @@ OverseasHub - Authentication Stylesheet
     animation: blurIn 0.3s ease forwards;
 }
 
-/* Asynchronous Validation Indicators */
 .email-validation-group {
     position: relative;
 }
@@ -505,7 +503,6 @@ OverseasHub - Authentication Stylesheet
     color: #ffffff;
 }
 
-/* Auth Alerts & Flash Messages */
 .auth-alert {
     padding: 12px 15px;
     border-radius: 8px;
@@ -537,7 +534,6 @@ OverseasHub - Authentication Stylesheet
     border: 1px solid #bae6fd;
 }
 
-/* OTP Grid (2FA Verification) */
 .otp-grid {
     display: flex;
     gap: 12px;
@@ -578,6 +574,7 @@ OverseasHub - Authentication Stylesheet
 /* =========================================
    5. FLATPICKR CUSTOM THEME
    ========================================= */
+
 .flatpickr-calendar {
     background: rgba(6, 18, 34, 0.85) !important;
     backdrop-filter: blur(25px) saturate(180%) !important;
@@ -641,9 +638,11 @@ OverseasHub - Authentication Stylesheet
 .flatpickr-current-month .numInputWrapper span.arrowUp:after {
     border-bottom-color: var(--primary-color) !important;
 }
+
 .flatpickr-current-month .numInputWrapper span.arrowDown:after {
     border-top-color: var(--primary-color) !important;
 }
+
 .flatpickr-current-month .numInputWrapper span:hover {
     background: rgba(255, 255, 255, 0.05) !important;
 }
@@ -652,6 +651,7 @@ OverseasHub - Authentication Stylesheet
     fill: #ffffff !important;
     color: #ffffff !important;
 }
+
 .flatpickr-prev-month:hover svg, .flatpickr-next-month:hover svg {
     fill: var(--primary-color) !important;
 }
@@ -659,6 +659,7 @@ OverseasHub - Authentication Stylesheet
 .flatpickr-weekdays {
     height: 35px !important;
 }
+
 span.flatpickr-weekday {
     color: rgba(255, 255, 255, 0.4) !important;
     font-size: 12px !important;
@@ -668,11 +669,13 @@ span.flatpickr-weekday {
 .flatpickr-days {
     width: 100% !important;
 }
+
 .dayContainer {
     width: 100% !important;
     min-width: 100% !important;
     max-width: 100% !important;
 }
+
 .flatpickr-day {
     color: #ffffff !important;
     border-radius: 8px !important;
@@ -707,6 +710,7 @@ span.flatpickr-weekday {
 /* =========================================
    6. UTILITY CLASSES
    ========================================= */
+
 .auth-card-narrow {
     max-width: 500px !important;
 }
@@ -779,6 +783,7 @@ span.flatpickr-weekday {
 /* =========================================
    7. RESPONSIVE MEDIA QUERIES
    ========================================= */
+   
 @media (max-width: 768px) {
     .auth-wrapper {
         padding: 20px 5%;

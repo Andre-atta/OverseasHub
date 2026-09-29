@@ -1,8 +1,14 @@
+/*
+=======================================================================
+OverseasHub - HomePage Stylesheet 
+=======================================================================
+*/
+
+
 /* =========================================
    HOME PAGE LAYOUT & SECTIONS 
    ========================================= */
 
-/* Base wrapper with parallax background */
 .home-page {
     min-height: 100vh;
     background: linear-gradient(90deg, rgba(5, 13, 26, 0.92) 0%, rgba(5, 13, 26, 0.72) 45%, rgba(5, 13, 26, 0.45) 100%), var(--bg-image-main);
@@ -24,7 +30,6 @@
     z-index: 0;
 }
 
-/* Elevate content above overlay */
 .hero, .features, .explore-section, .stats-section, .partners-ticker {
     position: relative;
     z-index: 1;
@@ -33,6 +38,7 @@
 /* =========================================
    HERO SECTION 
    ========================================= */
+
 .hero { 
     padding: 105px 6% 0; 
     max-width: 800px; 
@@ -132,6 +138,7 @@
 /* =========================================
    HOW IT WORKS SECTION
    ========================================= */
+
 .how-it-works-section {
     padding: 120px 6% 60px;
     position: relative;
@@ -166,7 +173,6 @@
     line-height: 1.6;
 }
 
-/* Steps Grid System */
 .steps-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -221,7 +227,6 @@
     transition: color 0.4s ease;
 }
 
-/* Step Card Interaction */
 .step-card:hover {
     border-top-color: var(--primary-color);
     transform: translateY(-5px);
@@ -238,6 +243,7 @@
 /* =========================================
    EXPLORE SECTION & 3D GLOBE CONTAINER
    ========================================= */
+
 .explore-section { 
     display: flex; 
     align-items: center; 
@@ -288,6 +294,7 @@
 /* =========================================
    PARTNERS TICKER (Infinite Scroll)
    ========================================= */
+
 .partners-ticker { 
     width: 100%; 
     overflow: hidden; 
@@ -299,7 +306,6 @@
     position: relative;
 }
 
-/* Gradient masks for smooth fade in/out */
 .partners-ticker::before, .partners-ticker::after { 
     content: ""; 
     position: absolute; 
@@ -333,6 +339,7 @@
     transition: color 0.3s ease; 
     cursor: default; 
 }
+
 .ticker-item i { 
     color: var(--primary-color); 
     font-size: 1.8rem; 
@@ -350,6 +357,7 @@
 /* =========================================
    STATS SECTION
    ========================================= */
+
 .stats-section { 
     display: flex; 
     justify-content: center; 
@@ -389,6 +397,7 @@
 /* =========================================
    PROGRAM SECTION (Horizontal Snap Scroll)
    ========================================= */
+
 .program-section {
     padding: 80px 0 40px;
     position: relative;
@@ -426,6 +435,7 @@
     padding-bottom: 40px; 
     scroll-padding-left: 6%; 
 }
+
 .horizontal-scroll-wrapper::-webkit-scrollbar {
     display: none; 
 }
@@ -437,7 +447,6 @@
     padding: 0 6%; 
 }
 
-/* Horizontal Cards */
 .horizontal-panel {
     flex-shrink: 0; 
     width: 650px;  
@@ -487,6 +496,7 @@
 /* =========================================
    TARGET AUDIENCE (Mosaic & Draggable Slider)
    ========================================= */
+
 .target-section {
     padding: 100px 0 100px 6%;
     position: relative;
@@ -526,7 +536,6 @@
     transform: scale(1.03);
 }
 
-/* Bottom Row Layout */
 .target-bottom-row {
     display: flex;
     align-items: center;
@@ -558,7 +567,6 @@
     margin-bottom: 20px;
 }
 
-/* Draggable Mosaic Track */
 .target-mosaic-wrapper {
     width: 63%;
     position: relative;
@@ -585,7 +593,6 @@
     padding-left: 20px;
 }
 
-/* Mosaic Items Staggering */
 .mosaic-item {
     border-radius: 14px;
     object-fit: cover;
@@ -597,7 +604,6 @@
     will-change: transform;
 }
 
-/* Custom transforms for scattered aesthetic */
 .item-1 { width: 220px; height: 300px; transform: translateY(-30px) rotate(-3deg); }
 .item-2 { width: 190px; height: 240px; transform: translateY(45px) rotate(4deg); }
 .item-3 { width: 260px; height: 340px; transform: translateY(-15px) rotate(-1deg); }
@@ -615,6 +621,7 @@
 /* =========================================
    CONTACT SECTION
    ========================================= */
+
 .contact-section {
     padding: 100px 6% 120px;
     position: relative;
@@ -647,7 +654,6 @@
     line-height: 1.6;
 }
 
-/* Glassmorphism Card */
 .contact-card {
     background: var(--bg-card-glass);
     border: 1px solid var(--border-glass);
@@ -720,8 +726,9 @@
 }
 
 /* =========================================
-   MEDIA QUERIES (HOME SPECIFIC)
+   MEDIA QUERIES 
    ========================================= */
+
 @media (max-width: 1100px) {
     .hero-bleed-logo {
         display: none;
@@ -775,9 +782,7 @@
     .contact-card { padding: 40px 24px; }
     .contact-header h2 { font-size: 38px; }
 }
-/* =========================================
-   HERO SECTION - MOBILE RESPONSIVE 
-   ========================================= */
+
 @media (max-width: 768px) {
     .hero {
         padding: 110px 5% 0;
@@ -829,9 +834,11 @@
         justify-content: center;
     }
 }
+
 /* =========================================
    PARTNERS UNIVERSITIES TICKER STYLES
    ========================================= */
+
 .ticker-logo {
     height: 50px;
     width: 50px;
@@ -865,20 +872,19 @@ a.ticker-item:hover {
     color: var(--primary-color);
     transform: scale(1.05);
 }
+
 /*
 =======================================================================
 Homepage interaction and rendering optimizations
 =======================================================================
 */
 
-/* Avoid forcing the entire page into a permanent GPU layer. */
 .home-page {
     transform: none;
     -webkit-backface-visibility: visible;
     backface-visibility: visible;
 }
 
-/* Keep horizontal dragging responsive without blocking vertical scrolling. */
 .target-mosaic-wrapper {
     touch-action: pan-x pan-y;
     overscroll-behavior-x: contain;
@@ -889,7 +895,6 @@ Homepage interaction and rendering optimizations
     user-select: none;
 }
 
-/* Only promote moving elements when they actually need compositing. */
 .ticker-track,
 .horizontal-panel,
 .mosaic-item {
@@ -897,12 +902,10 @@ Homepage interaction and rendering optimizations
     -webkit-backface-visibility: hidden;
 }
 
-/* Smooth anchor navigation. */
 html {
     scroll-behavior: smooth;
 }
 
-/* Disable expensive effects on smaller devices. */
 @media (max-width: 900px) {
     .horizontal-panel,
     .contact-card {
@@ -911,7 +914,6 @@ html {
     }
 }
 
-/* Respect reduced-motion accessibility preferences. */
 @media (prefers-reduced-motion: reduce) {
     html {
         scroll-behavior: auto;

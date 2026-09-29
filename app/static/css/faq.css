@@ -7,6 +7,7 @@ OverseasHub - FAQ Stylesheet
 /* =========================================
    1. FAQ PAGE LAYOUT
    ========================================= */
+
 .faq-page {
     min-height: 100vh;
     width: 100%;
@@ -19,7 +20,6 @@ OverseasHub - FAQ Stylesheet
     background-attachment: fixed;
     font-family: var(--font-main);
     overflow-x: hidden;
-    /* Hardware acceleration for GPU compositing */
     will-change: transform, opacity;
     transform: translateZ(0);
 }
@@ -36,6 +36,7 @@ OverseasHub - FAQ Stylesheet
 /* =========================================
    2. PAGE HEADER
    ========================================= */
+
 .faq-header {
     display: flex;
     justify-content: space-between;
@@ -82,6 +83,7 @@ OverseasHub - FAQ Stylesheet
 /* =========================================
    3. SEARCH INPUT
    ========================================= */
+
 .faq-search-wrapper {
     position: relative;
     margin-bottom: 40px;
@@ -124,8 +126,9 @@ OverseasHub - FAQ Stylesheet
 }
 
 /* =========================================
-   4. FAQ CATEGORIES & ACCORDION ITEMS
+   4. FAQ CATEGORIES 
    ========================================= */
+
 .faq-category-title {
     display: flex;
     align-items: center;
@@ -182,7 +185,7 @@ OverseasHub - FAQ Stylesheet
     pointer-events: none;
 }
 
-/* Answer State (Smooth Expand/Collapse) */
+/* Answer State (Expand/Collapse) */
 .faq-answer {
     max-height: 0;
     overflow: hidden;
@@ -198,7 +201,6 @@ OverseasHub - FAQ Stylesheet
     margin: 0;
 }
 
-/* Active Accordion State */
 .faq-item.active {
     border-color: var(--primary-color);
     background: rgba(6, 18, 34, 0.8);
@@ -219,6 +221,7 @@ OverseasHub - FAQ Stylesheet
 /* =========================================
    5. EMPTY STATES & ALERTS
    ========================================= */
+
 .faq-no-results {
     text-align: center;
     padding: 50px 20px;
@@ -236,6 +239,7 @@ OverseasHub - FAQ Stylesheet
 /* =========================================
    6. RESPONSIVE DESIGN
    ========================================= */
+   
 @media (max-width: 768px) {
     .faq-container {
         padding: 120px 5% 50px 5%;
