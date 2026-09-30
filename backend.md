@@ -648,7 +648,7 @@ Il blocco finale legge `FLASK_DEBUG` e `PORT` e chiama `app.run(host='0.0.0.0', 
 
 **Responsabilità.** Controlla la possibilità di interrogare PostgreSQL ed elenca le tabelle visibili, senza creare tabelle né modificare i record.
 
-`test_connection()` costruisce l'applicazione e ne apre il contesto. Esegue `db.session.execute(text('SELECT 1'))` per controllare la connessione, poi usa `inspect(db.engine).get_table_names()` per ottenere i nomi delle tabelle. Termina con codice `0` se ne trova almeno una; usa `1` se non ci sono tabelle o intercetta un `SQLAlchemyError`.
+`test_connection()` costruisce l'applicazione e ne apre il contesto. Esegue `db.session.execute(text('SELECT 1'))` per controllare la connessione, poi usa `inspect(db.engine).get_table_names()` per ottenere i nomi delle tabelle. Termina con codice `0` se trova tutte le tabelle ; usa `1` se non ci sono tabelle o intercetta un `SQLAlchemyError`.
 
 
 **Glossario del file**
@@ -932,29 +932,4 @@ Le operazioni di inserimento o modifica vengono raccolte nella sessione SQLAlche
 `flush()` le invia al database senza concludere la transazione;
 `commit()` le conferma;
 `rollback()` annulla quelle non confermate. La presenza di un `try/except` organizza la gestione degli errori.
-
-
-### 6.2 Autenticazione, ruolo e singola risorsa
-
-I controlli rispondono a tre domande diverse:
-
-| Livello | Domanda | Esempio nel progetto |
-| --- | --- | --- |
-| Autenticazione | L'utente ha effettuato l'accesso? | `login_required`. |
-| Autorizzazione per ruolo | Può usare questa funzione? | Verifica di `current_user.role`. |
-| Autorizzazione sulla risorsa | Può operare su questa specifica pratica? | Filtro sullo studente o sul docente referente. |
-
-Il terzo livello non è implicito nei primi due. Questo spiega la differenza tra le query sulle pratiche dello studente e il recupero per solo ID nella valutazione del docente. 
-
-### 6.3 Matrice degli script di servizio
-
-| File | Legge dati/schema | Inserisce o aggiorna | Elimina record | Elimina tabelle | Conferma interattiva |
-| --- | --- | --- | --- | --- | --- |
-| `test_db.py` | Sì | No | No | No | No |
-| `seed_db.py` | Sì | Sì | No | No | No |
-| `heavy_seed.py` | Sì | Sì | Sì, mediante ricreazione | Sì | No |
-| `cleandb.py` | Sì, nell'esecuzione delle operazioni | No | Sì | No | Sì |
-| `run.py` | Sì, per la creazione delle tabelle mancanti | Nessun dato demo | No | No | No |
-
-
 

@@ -144,23 +144,11 @@ I CSS sono fogli globali e non moduli isolati.
 
 Il foglio contiene anche la base visiva delle modali globali, ma non gestisce da solo la logica di apertura. Alcuni wrapper usano `transform: translateZ(0)` e `contain: content`; la home li sovrascrive dove serve per permettere lo scorrimento orizzontale e il globo.
 
-**Glossario del file:**
-
-- **Token tema:** variabili CSS per colori, font, sfondo e superfici.
-- **Nav slider:** linea animata che segue il link attivo della navbar.
-- **Breakpoint menu:** soglia responsive che sostituisce la navigazione desktop con il pannello mobile.
-
 ### `app/static/css/auth.css`
 
 Raccoglie il design delle pagine di autenticazione e dei form complessi. Comprende card glassmorphism, campi con icone, focus, input password, checkbox, righe a due colonne, select, campi dinamici per ruolo, indicatori di validazione e alert flash. Include anche il tema Flatpickr usato per le date e regole per OTP, date di nascita e form stretti.
 
 Il foglio viene riutilizzato da registrazione, login, recupero password, reset, OTP, impostazioni e wizard studente. Le pseudo-classi `:focus-within`, `:has(...)` e `select:valid` modificano l'aspetto in base allo stato del browser.
-
-**Glossario del file:**
-
-- **Dynamic field:** gruppo di campi mostrato in base al ruolo selezionato.
-- **Validation feedback:** icona, bordo o testo che riflette la validazione client-side.
-- **Flatpickr theme:** personalizzazione del calendario esterno per integrarlo nel tema.
 
 ### `app/static/css/dashboard.css`
 
@@ -168,23 +156,11 @@ Il foglio viene riutilizzato da registrazione, login, recupero password, reset, 
 
 Il suo perimetro è volutamente ampio: viene usato dalle pagine studente, docente, dashboard staff e amministrazione. Le regole per `.glass-modal`, `.modal-content`, `.btn-outline` e `.admin-table` possono essere rafforzate o sovrascritte da `staff.css` o dagli stili inline delle singole pagine.
 
-**Glossario del file:**
-
-- **Stepper:** indicatore sequenziale delle fasi di una pratica.
-- **Dossier:** card che riunisce stato, studente, sede, documenti ed esami.
-- **Timeline:** sequenza visuale delle date e delle decisioni di una pratica.
-
 ### `app/static/css/staff.css`
 
 Estende la dashboard per l'ufficio Overseas. Aggiunge superfici solide, header analytics, tab segmentate, ricerca e ordinamento, badge e avatar, tabelle scrollabili, dropzone e form per loghi, griglie di grafici, leaderboard e link di registro. I breakpoint principali coprono desktop largo, tablet e mobile; alcune griglie passano da colonne multiple a una colonna.
 
 Il foglio viene caricato dopo `dashboard.css` nelle pagine staff. La cascata dà quindi a `staff.css` precedenza pratica per token e componenti condivisi, anche se gli stili inline delle pagine possono ancora prevalere.
-
-**Glossario del file:**
-
-- **Segmented tab:** tab compatta per filtrare una vista operativa.
-- **Dropzone:** area visiva per selezionare o sostituire un logo.
-- **Leaderboard:** elenco ordinato delle istituzioni più selezionate.
 
 ### `app/static/css/home.css`
 
@@ -192,22 +168,10 @@ Gestisce la landing page: overlay scuro, hero, logo, sezione “come funziona”
 
 Il ticker usa un'animazione lunga, sospesa al passaggio del mouse; il mosaico può essere trascinato da `home.js`. Una regola `prefers-reduced-motion` riduce animazioni e transizioni. Il wrapper principale annulla alcune trasformazioni globali per non interferire con l'esperienza della home.
 
-**Glossario del file:**
-
-- **Ticker:** nastro continuo con i loghi delle istituzioni.
-- **Mosaic drag:** trascinamento orizzontale del mosaico degli obiettivi.
-- **Reduced motion:** modalità che riduce animazioni per preferenze di sistema.
-
 ### `app/static/css/earth.css`
 
 Definisce il contenitore e la superficie del globo, i marker delle sedi, il tooltip, gli effetti hover e il loader. La trasformazione geografica del marker esterno è gestita da Globe.gl; il foglio controlla il wrapper interno, il testo e il comportamento visuale.
 
-
-**Glossario del file:**
-
-- **Marker wrapper:** elemento HTML interno applicato a una coordinata geografica.
-- **Tooltip:** etichetta della sede mostrata vicino al marker.
-- **Globe loader:** indicatore visuale mostrato prima della prima inquadratura.
 
 ### `app/static/css/faq.css`
 
@@ -215,19 +179,10 @@ Implementa pagina FAQ e ricerca locale. `.faq-item.active` apre la risposta, ruo
 
 La ricerca viene eseguita da uno script inline in `faq.html` usando testo della domanda e della risposta; il CSS fornisce solo la presentazione di visibile/nascosto e dell'empty state.
 
-**Glossario del file:**
-
-- **Empty state:** messaggio quando la ricerca non trova risultati.
-
 ### `app/static/css/guidelines.css`
 
 Presenta le linee guida in card numerate, badge, elenchi e griglia di download. I link sono predisposti per documenti futuri; lo script della pagina intercetta il click e mostra un messaggio “work in progress”. 
 
-**Glossario del file:**
-
-- **Step card:** card che rappresenta una fase delle linee guida.
-- **Download grid:** griglia dei documenti disponibili.
-- **WIP state:** stato temporaneo per un link non ancora collegato a un file.
 
 ### `app/static/css/legal.css`
 
@@ -237,9 +192,6 @@ Concentra la tipografia di privacy e termini: wrapper, intestazione, data di agg
 
 Disegna la pagina ufficio pubblico: griglia principale/sidebar, card degli orari, contatti, staff e pulsante di prenotazione. Il layout passa da due colonne a una sotto 900/768 px. Il form di prenotazione è in realtà un link `mailto`, quindi il foglio presenta un invito al contatto.
 
-**Glossario del file:**
-
-- **Mailto booking:** collegamento che apre il client di posta con oggetto precompilato.
 
 <a id="javascript"></a>
 
@@ -249,9 +201,6 @@ Disegna la pagina ufficio pubblico: griglia principale/sidebar, card degli orari
 
 È lo script di navigazione globale. Al `DOMContentLoaded` collega hamburger, chiusura, pannello e overlay; `toggleMenu()` aggiunge o rimuove `.open`. Lo script implementa anche lo scroll spy: osserva le sezioni con `id`, confronta il link della navbar con `/#<id>`, aggiorna la classe attiva e sposta lo slider. Un listener `load` e uno `resize` ricalcolano posizione e larghezza dello slider.
 
-**Glossario del file:**
-
-- **Scroll spy:** sincronizzazione tra posizione di scroll e link attivo.
 
 
 ### `app/static/js/modals.js`
@@ -260,10 +209,6 @@ Espone funzioni globali per modali e alert. `closeModal(id)` rimuove `.active`; 
 
 La funzione usa `innerText` per titolo e testo, ma `innerHTML` per icone e label configurabili. Il codice presuppone la presenza dei relativi ID: se il componente non è nel DOM, l'invocazione fallisce. Nel layout attuale non risultano il payload flash e il modal alert corrispondente; diverse pagine usano quindi flash HTML propri. Inoltre non definisce `closeGlobalConfirm()`, nome chiamato dal componente condiviso e implementato localmente solo in alcune pagine.
 
-**Glossario del file:**
-
-- **Global confirm:** modale POST per azioni decisive.
-- **Flash payload:** JSON server-rendered contenente categoria e messaggio Flask.
 
 ### `app/static/js/home.js`
 
@@ -275,8 +220,6 @@ Inizializza il globo Globe.gl se esistono `#globeViz`, `window.Globe` e dati val
 
 Il globo usa materiale Three.js leggero, carica `earth.jpg` dopo il primo frame, configura poligoni da un GeoJSON remoto e osserva il resize del contenitore. Ferma l'autorotazione quando la pagina diventa hidden.
 
-**Glossario del file:**
-
 - **Globe.gl:** libreria Three.js che rende il globo e le coordinate.
 
 <a id="componenti"></a>
@@ -287,7 +230,7 @@ Il globo usa materiale Three.js leggero, carica `earth.jpg` dopo il primo frame,
 
 È il layout Jinja comune. Imposta lingua italiana, charset, viewport, titolo, preload dello sfondo, preconnect ai font, Urbanist e Font Awesome. Carica `style.css`, il blocco `styles`, il blocco `content`, il componente `global_confirm_modal.html`, `main.js`, `modals.js` e infine il blocco `scripts` locale.
 
-**Glossario:** `styles` è il blocco CSS aggiuntivo; `content` è il corpo della pagina; `scripts` è il punto di estensione JavaScript.
+`styles` è il blocco CSS aggiuntivo; `content` è il corpo della pagina; `scripts` è il punto di estensione JavaScript.
 
 ### `app/templates/components/public_navbar.html`
 
@@ -303,11 +246,11 @@ Footer della parte pubblica con logo Ca' Foscari, navigazione, supporto, termini
 
 ### `app/templates/components/dashboard_footer.html`
 
-Footer delle aree autenticate. Cambia link in base al ruolo, include risorse e anagrafiche staff e conserva alcuni placeholder `#` per funzioni future. Anche questo footer espone il collegamento amministrativo alla vista DB.
+Footer delle aree autenticate. Cambia link in base al ruolo, include risorse e anagrafiche staff e conserva alcuni placeholder `#` per funzioni future. 
 
 ### `app/templates/components/global_confirm_modal.html`
 
-Markup condiviso per titolo, testo, icona, annullamento e form POST. Gli ID sono `global-confirm-modal`, `global-confirm-title`, `global-confirm-text`, `global-confirm-icon`, `global-confirm-form` e `global-confirm-submit-btn`. Il pulsante annulla chiama `closeGlobalConfirm()`; il componente non definisce `role="dialog"`, focus trap o un action iniziale.
+Markup condiviso per titolo, testo, icona, annullamento e form POST. Gli ID sono `global-confirm-modal`, `global-confirm-title`, `global-confirm-text`, `global-confirm-icon`, `global-confirm-form` e `global-confirm-submit-btn`. Il pulsante annulla chiama `closeGlobalConfirm()`.
 
 
 <a id="pagine"></a>
@@ -322,7 +265,6 @@ Markup condiviso per titolo, testo, icona, annullamento e form POST. Gli ID sono
 
 Le statistiche “10+”, “100%” e “3” sono testo statico del marketing, non KPI ricavati in tempo reale. Il ticker duplica il contenuto, con la seconda copia `aria-hidden`, per ottenere una continuità visiva.
 
-**Glossario:** `hero` è l'intestazione di apertura; `globe data` sono coordinate serializzate; `ticker` è il nastro scorrevole dei partner.
 
 #### `app/templates/faq.html`
 
