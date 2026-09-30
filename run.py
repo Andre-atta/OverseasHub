@@ -15,11 +15,10 @@ created, and binds the server to the configured host and port.
 import os
 from app import create_app, db
 
-# Instantiate the Flask application via the factory pattern
+# Instantiate the Flask application via the factory pattern (create_app)
 app = create_app()
 
 # Initialize database schema automatically (Development & initial setup)
-# Note: For advanced production workflows, this should be handled via Flask-Migrate
 with app.app_context():
     db.create_all()
 

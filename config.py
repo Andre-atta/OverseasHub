@@ -1,8 +1,14 @@
 """
+=======================================================================
 Application Configuration
+=======================================================================
+
 ---------------------------------------
 Module for loading environment variables and setting the global
 Flask application configuration.
+
+=======================================================================
+
 """
 
 import os
@@ -21,7 +27,7 @@ class Config:
     for Flask, SQLAlchemy, and security policies.
     """
     
-    # Security key for signing session cookies and CSRF
+    # Security key for signing session cookies 
     SECRET_KEY = os.getenv("SECRET_KEY", "dev-fallback-secret-key-change-me")
 
     # ==========================================
@@ -42,9 +48,7 @@ class Config:
     # Disable SQLAlchemy event tracking to save memory
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     
-    # ==========================================
-    # APPLICATION SECURITY
-    # ==========================================
+    
     # Limit maximum upload size (e.g., PDFs) to 16 Megabytes
     # Prevents memory overload or DoS attacks via large payloads
     MAX_CONTENT_LENGTH = 16 * 1024 * 1024

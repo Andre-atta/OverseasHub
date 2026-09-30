@@ -11,6 +11,7 @@ inheriting from a base User class.
 
 The module also defines the domain entities for handling mobility applications,
 host institutions, required documents, and mapped exams.
+
 =======================================================================
 """
 

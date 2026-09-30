@@ -15,15 +15,14 @@ Backend Security & Validation Controls Implemented:
    - Password Complexity: Enforced >= 8 chars, 1 uppercase, 1 digit, 1 special char.
    - Cryptography: Passwords hashed via scrypt actual standard for password hashing by Werkzeug (no plaintext storage).
    - Uniqueness Constraints: strict DB checks for Email, Matriculation, and Staff Codes.
-   - Regex Validation: Strict structural validation for email formats.
+   - Email Validation: Strict structural validation for email formats.
 
 2. Business Logic Validations (Registration & Settings):
    - Legal Age Check: Server-side calculation blocking users < 18 years old.
    - ZIP Code Formatting: Enforced exactly 5 numeric digits.
    - Role-specific Validation: Rejects missing mandatory data based on selected role 
      (e.g., Study Course for students, Department for lecturers).
-   - Data Integrity: Full ACID compliance using db.session.rollback() on exceptions 
-     to prevent orphan rows (User without a specific Profile).
+   
 
 3. Access Control (Login & OTP):
    - Auth-State Routing: Authenticated users are forcefully redirected away from auth pages.
@@ -33,7 +32,7 @@ Backend Security & Validation Controls Implemented:
 
 4. Password Recovery Security:
    - Anti-Enumeration: The forgot-password endpoint returns a generic success message 
-     whether the email exists or not, preventing attacker reconnaissance.
+     whether the email exists or not, preventing attacker.
    - Token Security: URL-Safe timed tokens signed via 'itsdangerous', expiring in 15 minutes.
 
 
@@ -161,7 +160,7 @@ def register():
                 zip_code=zip_code, province=province, personal_phone=phone
             )
             db.session.add(new_user)
-            db.session.flush() # Generate ID without committing
+            db.session.flush() 
 
             # 3. Role-specific profile creation
             if role == "studente":
@@ -205,7 +204,6 @@ def register():
 
         except ValueError as ve:
             db.session.rollback()
-            # Distinguish between custom validation errors and strptime format errors
             error_msg = str(ve) if "time data" not in str(ve) else "Formato della data di nascita non valido."
             flash(error_msg, "danger")
             return redirect(url_for("auth.register"))
@@ -225,7 +223,6 @@ def login():
         return redirect_to_dashboard(current_user)
 
     if request.method == "POST":
-        # Clear any stale OTP sessions
         for key in ['pending_user_id', 'otp', 'otp_time', 'otp_attempts', 'pending_remember']:
             session.pop(key, None)
 

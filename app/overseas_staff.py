@@ -9,8 +9,7 @@ Handles institutional approvals, global application archives,
 system entities management (Institutions, Lecturers, Students),
 and the Analytics/Statistics dashboard.
 
-Security Controls:
-- Strict RBAC: All routes verify current_user.role == 'overseas_staff'.
+
 - Row-Level Locking: Uses .with_for_update() during application evaluations 
   to prevent race conditions by multiple staff members.
   
@@ -399,30 +398,6 @@ def manage_lecturers():
         
     lecturers = Lecturer.query.join(User).order_by(User.last_name.asc()).all()
     return render_template("staff_lecturers.html", lecturers=lecturers)
-
-
-@staff_bp.route('/lecturers/save', methods=['POST'])
-@login_required
-def save_lecturer_info():
-    """Updates basic contact and departmental info for Lecturers."""
-    if current_user.role != 'overseas_staff':
-        return redirect(url_for("index"))
-
-    user_id = request.form.get('user_id')
-    
-    try:
-        lecturer = Lecturer.query.get_or_404(user_id)
-        lecturer.department = request.form.get('department', '').strip()
-        lecturer.office_number = request.form.get('office_number', '').strip()
-        lecturer.personal_phone = request.form.get('personal_phone', '').strip() or None
-        
-        db.session.commit()
-        flash(f"Dati del docente {lecturer.user.first_name} {lecturer.user.last_name} aggiornati.", "success")
-    except Exception as e:
-        db.session.rollback()
-        flash(f"Errore di sistema: {str(e)}", "danger")
-
-    return redirect(url_for('overseas_staff.manage_lecturers'))
 
 
 # =======================================================

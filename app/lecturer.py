@@ -13,10 +13,7 @@ Handles three distinct state transitions:
 
 3. Phase 3 (Return): Grade and Transcript academic validation.
 
-Security & Architectural Notes:
-- Strict RBAC: All routes verify current_user.role == 'lecturer'.
-- Anti-IDOR: Route evaluations enforce lecturer_id == current_user.user_id.
-- State Guards: State transitions are blocked if application is in wrong state.
+
 =======================================================================
 """ 
 
@@ -156,7 +153,6 @@ def evaluate_application(app_id):
                 application.application_status = 'WaitingOffice'
                 msg = "Learning Agreement approvato. Inviato all'Ufficio Overseas."
             
-            # Essendo passati dal FIX 3, sappiamo per certo che "document" esiste
             document.approval_status = 'Approved'
             document.edit_date = datetime.now() # Register Approval Timestamp
             flash(msg, "success")
@@ -188,7 +184,6 @@ def evaluate_application(app_id):
                 application.application_status = 'Draft'
                 flash("Pratica rifiutata in pre-partenza.", "warning")
                 
-            # Essendo passati dal FIX 3, sappiamo per certo che "document" esiste
             document.approval_status = 'Rejected'
             document.rejection_reason = f"[BLOCCO DOCENTE] {rejection_reason}"
             document.edit_date = datetime.now() # Register Rejection Timestamp

@@ -11,13 +11,12 @@ DESIGN CHOICE JUSTIFICATION:
 This internal module was intentionally designed and implemented to 
 accelerate the testing phase. It provides developers with an immediate, 
 integrated visual feedback loop of the database state, avoiding the 
-friction of continuously querying PostgreSQL via external CLI or GUI 
+friction of continuously querying PostgreSQL via external GUI 
 tools (like pgAdmin 4) during rapid prototyping and CRUD validations.
 
 WARNING: This module grants direct CRUD access to the underlying tables.
 In a true production environment, these routes must be strictly protected 
-by high-level RBAC (Role-Based Access Control) decorators to prevent 
-unauthorized data manipulation.
+to prevent unauthorized data manipulation.
 
 =======================================================================
 
@@ -92,7 +91,7 @@ def delete_record(table_name, record_id):
 @admin_bp.route('/clear_table/<string:table_name>', methods=['POST'])
 def clear_table(table_name):
     """
-    Executes a bulk delete (logical TRUNCATE) on a specific table.
+    Executes a bulk delete on a specific table.
     Rejects the operation if dependent child records exist, enforcing DB integrity.
     """
     ModelClass = MODEL_REGISTRY.get(table_name)

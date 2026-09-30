@@ -2,7 +2,16 @@
 =======================================================================
 OverseasHub - Heavy Database Seeding Script (Testing Environment)
 =======================================================================
+
 WARNING: THIS SCRIPT CLEARS ALL EXISTING DATA IN THE DATABASE.
+
+RECOMMENDATION: 
+For standard development and unit testing, always use `seed_db.py` 
+(the idempotent, safe-seed module). 
+
+This heavy seeder is exclusively designed for UI/UX stress testing, 
+populating the overseas dashboard, and generating data 
+distributions for statistical visualizations during the final demo.
 
 This script populates the database with:
 - 3 Overseas Staff members
@@ -11,9 +20,9 @@ This script populates the database with:
 - 16 Host Institutions
 - ~50 Mobility Applications distributed deterministically across all statuses
 - Strict adherence to DB triggers: state machine transitions are stepped through.
+
 =======================================================================
 """
-
 import sys
 import random
 from datetime import date, timedelta

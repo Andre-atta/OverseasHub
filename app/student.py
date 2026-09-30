@@ -12,31 +12,19 @@ in-itinere modifications, and final grade submissions for recognition.
 Backend Security & Validation Controls Implemented:
 ===================================================
 
-1. Access Control & Anti-IDOR:
-   - Strict RBAC: All routes enforce `@login_required` and verify `current_user.role == 'student'`.
-   - Data Ownership (Anti-IDOR): All SQLAlchemy queries strictly filter by `student_id == current_user.user_id`. 
-     It is mathematically impossible for a student to view, modify another student's application.
-
-2. File Upload Security:
-   - Extension Whitelisting: `allowed_file()` restricts uploads strictly to `.pdf` formats.
-   - Unique & Unguessable Naming: Appends user ID, application ID, and a Unix timestamp to uploaded files 
-     (e.g., `LA_3_15_1694...pdf`) to prevent file overwriting and block direct URL guessing.
-
-3. Business Logic Validations (Mobility Rules):
    - Chronological Integrity: Server-side enforcement of `return_date > arrival_date`.
+
    - Duration Limits: Blocks mobility periods exceeding the maximum allowed threshold (400 days).
+
    - Temporal Overlaps: Iterates through active applications to guarantee requested dates do not 
      intersect with existing mobility periods.
+
    - Academic Term Conflicts: Prevents duplicate applications for the same semester or conflicting 
      'FullYear' requests within the same Academic Year.
+
    - State Machine Guards: Critical actions (e.g., uploading transcripts, activating mobility) are 
      gated strictly behind specific application statuses (e.g., only 'Returned' allows Transcript uploads).
 
-4. Database Integrity:
-   - ACID Compliance: Full encapsulation of database mutations (Adds, Updates, Deletes) within 
-     `try...except` blocks utilizing `db.session.rollback()` to prevent corrupted or partial DB states.
-   - Safe Deletions: Employs specific query cascading to clear shadow exams and documents before 
-     deleting a draft application.
 
 =======================================================================
 

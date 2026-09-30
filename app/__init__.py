@@ -3,7 +3,6 @@
 Application Factory
 =======================================================================
 
-
 ---------------------------------
 This module initializes the Flask application, 
 configures core extensions (SQLAlchemy, Flask-Login), 

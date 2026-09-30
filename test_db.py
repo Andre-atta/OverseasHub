@@ -6,7 +6,9 @@ Database Connection Tester (Enhanced)
 
 Diagnostic script to verify the connection to the PostgreSQL database 
 and ensure that ALL defined ORM models are correctly mapped to existing 
-tables. This script is strictly read-only and does not modify any data.
+tables.
+
+ This script is strictly read-only and does not modify any data.
 ======================================================================= 
 """
 
@@ -38,8 +40,6 @@ def test_connection():
             db_tables = set(inspector.get_table_names())
             
             # 3. Retrieve expected tables from SQLAlchemy Models (Logical Schema)
-            # db.metadata.tables.keys() restituisce i nomi delle tabelle definiti 
-            # nei tuoi file models.py (es. 'users', 'students', ecc.)
             expected_tables = set(db.metadata.tables.keys())
             
             if not expected_tables:
