@@ -24,7 +24,7 @@ La procedura Docker è il modo più rapido per una prima valutazione. La procedu
 | `config.py` | Lettura delle variabili d'ambiente e configurazione SQLAlchemy. |
 | `Dockerfile` | Immagine dell'applicazione Flask. |
 | `docker-compose.yml` | Servizi PostgreSQL e Flask collegati sulla stessa rete Docker. |
-| `RELAZIONE_PROGETTO.md` | Relazione tecnica completa. |
+| `RELAZIONE_PROGETTO.pdf` | Relazione tecnica completa. |
 | `docs/immagini/` | Schema ad oggetti e schema relazionale. |
 
 ## 2. Credenziali demo

@@ -529,7 +529,6 @@ Il rifiuto richiede una motivazione. Se il documento viene trovato, ne vengono a
 | POST | `/institutions/delete/<int:inst_id>` | `delete_institution(inst_id)` |
 | POST | `/institutions/toggle/<int:inst_id>` | `toggle_institution(inst_id)` |
 | GET | `/lecturers` | `manage_lecturers()` |
-| POST | `/lecturers/save` | `save_lecturer_info()` |
 | GET | `/students` | `manage_students()` |
 
 #### Valutazione amministrativa e concorrenza
