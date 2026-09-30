@@ -104,9 +104,9 @@ OverseasHub/
 ├── requirements.txt             # Dipendenze Python
 ├── test_db.py                   # Diagnostica della connessione e delle tabelle
 ├── seed_db.py                   # Inserimento/aggiornamento delle anagrafiche demo
-├── heavy_seed.py                # Ricreazione dello schema e dati demo estesi
+├── heavy_seed.py                # Test 
 ├── cleandb.py                   # Svuotamento dei record con conferme interattive
-├── DOCUMENTAZIONE_BACKEND.md    # Questo documento
+├── Backend.md                   # Questo documento
 └── app/
     ├── __init__.py              # Application Factory e rotte pubbliche
     ├── models.py                # Otto modelli relazionali
@@ -292,7 +292,7 @@ erDiagram
 | `DOC_TYPE_ENUM` | `LA`, `LAModification`, `Transcript` |
 | `APPROVAL_STATUS_ENUM` | `Pending`, `Approved`, `Rejected` |
 
-I campi di stato limitano il vocabolario dei dati, ma non codificano da soli le transizioni ammesse: queste sono implementate nelle rotte. L'argomento `create_type=False` presente negli appunti e nel codice non significa «usa VARCHAR e CHECK». La selezione del tipo nativo dipende da `native_enum`; l'eventuale CHECK non nativo è un'impostazione distinta. [Riferimento: SQLAlchemy, tipo Enum](https://docs.sqlalchemy.org/en/20/core/type_basics.html#sqlalchemy.types.Enum).
+I campi di stato limitano il vocabolario dei dati, ma non codificano da soli le transizioni ammesse: queste sono implementate nelle rotte.
 
 #### Vincoli e cancellazioni
 

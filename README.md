@@ -135,18 +135,6 @@ Il risultato atteso è:
 [✓] Schema verification passed!
 ```
 
-Per una verifica funzionale completa, eseguire il flusso seguente nel browser:
-
-1. accedere come studente;
-2. creare una pratica e inserire un mapping di esami;
-3. caricare il Learning Agreement;
-4. accedere come docente e approvare la pratica;
-5. accedere come Ufficio Overseas e approvare la partenza;
-6. inserire date di arrivo e rientro e attivare la mobilità;
-7. provare una modifica in itinere;
-8. chiudere la mobilità, caricare il Transcript e inserire i voti;
-9. completare il riconoscimento docente e la chiusura da parte dell'ufficio.
-
 Per interrompere il server premere `Ctrl+C`; per uscire dall'ambiente virtuale eseguire `deactivate`.
 
 ## 4. Procedura B - avvio con Docker Compose
@@ -278,11 +266,3 @@ Verificare che l'ambiente virtuale sia attivo e che il comando usato sia `python
 Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 ```
 
-## 6. Riferimenti
-
-- [Relazione tecnica](RELAZIONE_PROGETTO.md)
-- [Documentazione backend](backend.md)
-- [Documentazione frontend](frontend.md)
-- [Schema PostgreSQL](schema.sql)
-- [Schema ad oggetti](docs/immagini/schema-oggetti.jpeg)
-- [Schema relazionale](docs/immagini/schema-relazionale.jpeg)
