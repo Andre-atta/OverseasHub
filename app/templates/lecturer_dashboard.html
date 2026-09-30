@@ -2,8 +2,10 @@
 =======================================================================
 OverseasHub - Lecturer Dashboard
 =======================================================================
+
 Primary evaluation console for academic staff. Handles Learning 
 Agreements, in-flight modifications, and final grade transcriptions.
+
 =======================================================================
 -->
 {% extends "base.html" %}
@@ -38,7 +40,7 @@ Agreements, in-flight modifications, and final grade transcriptions.
         </div>
     </header>
 
-    <!-- INTERACTIVE KPI DASHBOARD -->
+    <!-- INTERACTIVE DASHBOARD -->
     <div class="kpi-grid">
         <div class="kpi-card-interactive kpi-yellow" onclick="switchTab('fase1')" title="Vai alle pratiche in Pre-partenza">
             <div style="background: rgba(245, 158, 11, 0.12); color: var(--amber-accent); width: 58px; height: 58px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; border: 1px solid rgba(245,158,11,0.25);">
@@ -173,7 +175,7 @@ Agreements, in-flight modifications, and final grade transcriptions.
                     </div>
                     {% endif %}
 
-                    <!-- Tabella Semplice Pre-Partenza -->
+                    <!-- Tabella Pre-Partenza -->
                     <div style="padding: 10px 30px 30px 30px;">
                         <h4 style="color: var(--primary-accent); font-size: 0.85rem; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700;">
                             <i class="fa-solid fa-file-contract"></i> Proposta Learning Agreement
@@ -621,7 +623,7 @@ Agreements, in-flight modifications, and final grade transcriptions.
 </div>
 
 <!-- =========================================================================
-     MODALE CONFERMA GLOBALE
+     MODALE CONFERMA (Approva Modifica / Valida Voti)
      ========================================================================= -->
 <div id="global-confirm-modal" class="glass-modal">
     <div class="modal-content" style="text-align: center; max-width: 440px; padding: 40px 32px;">

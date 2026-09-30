@@ -1,3 +1,15 @@
+<!--
+=======================================================================
+OverseasHub - Student Directory Management 
+=======================================================================
+
+Interface for Overseas Staff to consult the student directory.
+Allows for quick visualization of enrolled students, their contact 
+details, and a comprehensive multi-tier inspection modal architecture 
+for their mobility history.
+
+=======================================================================
+-->
 {% extends "base.html" %}
 
 {% block styles %}
@@ -6,27 +18,7 @@
 {% endblock %}
 
 {% block content %}
-<!--
-=======================================================================
-OverseasHub - Student Directory Management (manage_students.html)
-=======================================================================
-Interface for Overseas Staff to consult the student directory.
-Allows for quick visualization of enrolled students, their contact 
-details, and a comprehensive multi-tier inspection modal architecture 
-for their mobility history.
 
-Architectural Features & UX:
-- Client-Side Engine: Dynamic search and sorting implemented fully 
-  client-side to eliminate backend latency, using `textContent` for 
-  accurate parsing of hidden/visible states.
-- Two-Tier Detached Modal Architecture:
-    * Level 1 Modal (`applicationsModal`): Student-specific mobility list.
-    * Level 2 Modal (`detailsModal-<id>`): Full widescreen dossier with 
-      learning agreement mapping, timestamps, status, and PDF downloads.
-- DOM-Detached Mounting: Modals are mounted at the <body> level to 
-  completely bypass CSS stacking context and z-index limitations.
-=======================================================================
--->
 {% include 'components/dashboard_navbar.html' %}
 
 <main class="admin-container">
@@ -179,7 +171,7 @@ Architectural Features & UX:
         </div>
     </div>
 
-    <!-- LEVEL 1: HIDDEN APPLICATIONS TEMPLATES PER STUDENT -->
+    <!-- HIDDEN APPLICATIONS TEMPLATES PER STUDENT -->
     <div id="hidden-applications-data" style="display: none;">
         {% for student in students %}
             <div id="apps-student-{{ student.user_id }}">
@@ -249,9 +241,7 @@ Architectural Features & UX:
 
 </main>
 
-<!-- =========================================================================
-     LEVEL 1 MODAL: STUDENT APPLICATIONS LIST
-     ========================================================================= -->
+
 <div id="applicationsModal" class="glass-modal">
     <div class="modal-content hide-scrollbar">
         <button type="button" class="modal-close-btn" onclick="closeApplicationsModal()" title="Chiudi finestra">
@@ -276,7 +266,7 @@ Architectural Features & UX:
 </div>
 
 <!-- =========================================================================
-     LEVEL 2 MODALS: WIDESCREEN DOSSIER DETAILS (ONE PER APPLICATION)
+     MODALS: DOSSIER DETAILS (ONE PER APPLICATION)
      ========================================================================= -->
 {% for student in students %}
     {% for p in student.applications %}
@@ -614,7 +604,7 @@ Architectural Features & UX:
 
 {% block scripts %}
 <script>
-    // --- LEVEL 1 MODAL: LIST OF APPLICATIONS FOR A STUDENT ---
+    // --- LIST OF APPLICATIONS FOR A STUDENT ---
     function openApplicationsModal(id, name) {
         const modal = document.getElementById('applicationsModal');
         document.getElementById('modal_student_name').innerText = name;
@@ -647,7 +637,7 @@ Architectural Features & UX:
         }
     }
 
-    // --- LEVEL 2 MODAL: FULL WIDESCREEN DOSSIER DETAILS ---
+    // --- MODAL DOSSIER DETAILS ---
     function openDetailsModal(appId) {
         const modal = document.getElementById('detailsModal-' + appId);
         if (modal) {
@@ -663,7 +653,6 @@ Architectural Features & UX:
         const modal = document.getElementById('detailsModal-' + appId);
         if (modal) {
             modal.classList.remove('active');
-            // Keep page scroll locked if the parent level 1 modal is still visible
             const level1Modal = document.getElementById('applicationsModal');
             if (!level1Modal || !level1Modal.classList.contains('active')) {
                 document.body.classList.remove('modal-open');

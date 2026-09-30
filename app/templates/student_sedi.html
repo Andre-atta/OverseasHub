@@ -1,19 +1,11 @@
 <!--
 =======================================================================
-OverseasHub - Partner Institutions Directory (student_sedi.html)
+OverseasHub - Partner Institutions Directory 
 =======================================================================
+
 Interactive directory rendering the available Host Institutions for 
 student mobility programs.
 
-Architectural Features & UX:
-- Dynamic Grid Layout: Automatically responsive grid system adjusting 
-  to screen resolution.
-- Client-Side Live Search: Implements a zero-latency DOM-filtering 
-  search engine based on HTML data attributes (name, city, country) 
-  to minimize backend server load.
-- Contextual Application Tracking: Evaluates a server-injected hashmap 
-  (`status_sedi`) via Jinja2 to display persistent UI badges if the user 
-  has active or completed applications with a specific institution.
 =======================================================================
 -->
 {% extends "base.html" %}
@@ -33,7 +25,6 @@ Architectural Features & UX:
             padding: 0 20px;
         }
 
-        /* HEADER & SEARCH BAR */
         .search-box {
             background: var(--glass-bg);
             backdrop-filter: blur(25px);
@@ -97,7 +88,6 @@ Architectural Features & UX:
             box-shadow: 0 0 0 3px rgba(61, 139, 255, 0.15); 
         }
 
-        /* INSTITUTION CARDS GRID */
         .cards-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
@@ -139,7 +129,7 @@ Architectural Features & UX:
 
         .inst-info { 
             flex-grow: 1; 
-            overflow: hidden; /* Added to enable text ellipsis */
+            overflow: hidden; 
         }
         .inst-info h3 { font-size: 1.2rem; margin: 0 0 8px 0; color: #fff; line-height: 1.3; }
         .inst-info p { font-size: 0.95rem; color: var(--text-muted); margin: 0 0 12px 0; display: flex; align-items: center; gap: 8px; }
@@ -185,9 +175,7 @@ Architectural Features & UX:
             .inst-actions { width: 100%; }
         }
         
-        /* ==============================
-           APPLICATION STATUS BADGES (Non-clickable)
-           ============================== */
+       
         .status-indicator-pill {
             display: flex;
             align-items: center;
@@ -198,7 +186,7 @@ Architectural Features & UX:
             font-size: 0.78rem;
             font-weight: 600;
             width: 100%;
-            cursor: default; /* Indicates non-clickable element */
+            cursor: default;
             pointer-events: none;
             letter-spacing: 0.02em;
         }
@@ -258,7 +246,6 @@ Architectural Features & UX:
                 <p><i class="fa-solid fa-location-dot" style="color: var(--primary-color);"></i> {{ inst.city }}, {{ inst.country }}</p>
                 
                 {% if inst.website %}
-                <!-- CLEAN LINK (Strips https and www) -->
                 <a href="{{ inst.website }}" target="_blank" class="inst-website" title="{{ inst.website }}">
                     <i class="fa-solid fa-link"></i> {{ inst.website|replace('https://', '')|replace('http://', '')|replace('www.', '') }}
                 </a>
@@ -327,14 +314,13 @@ Architectural Features & UX:
 
                 // Check if the search term matches any of the data attributes
                 if (name.includes(term) || city.includes(term) || country.includes(term)) {
-                    card.style.display = 'flex'; // Restores normal grid display
+                    card.style.display = 'flex'; 
                     visibleCount++;
                 } else {
                     card.style.display = 'none';
                 }
             });
 
-            // Update the counter in the UI
             countDisplay.innerText = visibleCount;
         });
     });

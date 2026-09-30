@@ -3,9 +3,10 @@
  * OverseasHub - UI Modal & Alert Engine 
  * =======================================================================
  * 
- * Handles the instantiation, dynamic styling, and teardown of UI modals.
- * Integrates directly with Flask's flash messaging system to render 
- * backend validations dynamically upon DOMContentLoaded.
+ * Uses Flask's flash messaging system to inject a JSON payload into a 
+ * hidden DOM element. Once the page is ready (DOMContentLoaded), this 
+ * script parses the JSON, evaluates its severity (success, error, etc.), 
+ * and dynamically injects the data into a reusable client-side modal.
  * 
  * =======================================================================
  */
@@ -14,11 +15,16 @@
  * Universal function to close any modal by its ID.
  * @param {string} modalId - The DOM ID of the modal wrapper.
  */
+
 function closeModal(modalId) {
     const modal = document.getElementById(modalId);
     if (modal) {
         modal.classList.remove('active');
     }
+}
+
+function closeGlobalConfirm() {
+    closeModal('global-confirm-modal');
 }
 
 /**
@@ -30,6 +36,7 @@ function closeModal(modalId) {
  * @param {string} iconType - CSS class for color theming ('danger', 'warning', 'info').
  * @param {string} iconClass - FontAwesome icon class.
  */
+
 function openGlobalConfirm(actionUrl, title, text, confirmBtnText = 'Conferma', iconType = 'danger', iconClass = 'fa-solid fa-triangle-exclamation') {
     document.getElementById('global-confirm-title').innerText = title;
     document.getElementById('global-confirm-text').innerText = text;
@@ -116,7 +123,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const category = lastMessage[0]; // e.g., 'danger'
                 const text = lastMessage[1];     // The message string
                 
-                // Slight delay ensures CSS animations trigger correctly after page load
+                // Slight delay ensures animations trigger correctly after page load
                 setTimeout(() => {
                     openGlobalAlert(category, text);
                 }, 150);

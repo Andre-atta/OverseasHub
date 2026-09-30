@@ -1,3 +1,14 @@
+<!--
+=======================================================================
+OverseasHub - Lecturers Registry Management
+=======================================================================
+
+Interface for Overseas Staff to consult the academic lecturers directory.
+Allows for quick visualization of the teaching staff, their contact 
+details, and the current load of mobility applications assigned to them.
+
+=======================================================================
+-->
 {% extends "base.html" %}
 
 {% block styles %}
@@ -6,26 +17,7 @@
 {% endblock %}
 
 {% block content %}
-<!--
-=======================================================================
-OverseasHub - Lecturers Registry Management (manage_lecturers.html)
-=======================================================================
-Interface for Overseas Staff to consult the academic lecturers directory.
-Allows for quick visualization of the teaching staff, their contact 
-details, and the current load of mobility applications assigned to them.
 
-Architectural Features & UX:
-- Client-Side Engine: Dynamic search and sorting implemented fully 
-  client-side to eliminate backend latency, using `textContent` for 
-  accurate parsing of hidden/visible states.
-- DOM-Detached Modals: Modals are mounted at the <body> level to 
-  bypass CSS stacking context limitations, providing a clean overlay 
-  for inspecting assigned applications.
-- Data Encapsulation: Applications data for the modal is pre-rendered
-  in hidden HTML blocks and injected dynamically via JavaScript, 
-  avoiding synchronous AJAX calls and improving UI responsiveness.
-=======================================================================
--->
 {% include 'components/dashboard_navbar.html' %}
 
 <main class="admin-container">
@@ -178,7 +170,7 @@ Architectural Features & UX:
         </div>
     </div>
 
-    <!-- HIDDEN APPLICATIONS DATA FOR EACH LECTURER (Injected via JS) -->
+    <!-- HIDDEN APPLICATIONS DATA FOR EACH LECTURER -->
     <div id="hidden-applications-data" style="display: none;">
         {% for lecturer in lecturers %}
             <div id="apps-lecturer-{{ lecturer.user_id }}">
@@ -243,7 +235,6 @@ Architectural Features & UX:
 
 </main>
 
-<!-- MODALS OUTSIDE MAIN CONTAINER (PREVENTS STACKING CONFLICTS) -->
 <div id="applicationsModal" class="glass-modal">
     <div class="modal-content hide-scrollbar">
         <button type="button" class="modal-close-btn" onclick="closeApplicationsModal()" title="Chiudi finestra">
@@ -285,7 +276,6 @@ Architectural Features & UX:
             document.getElementById('modal_applications_content').innerHTML = "<p style='color: var(--text-muted); text-align: center;'>Nessun dato disponibile.</p>";
         }
 
-        // Guarantee modal is placed at <body> level to escape stacking context trap
         if (modal.parentElement !== document.body) {
             document.body.appendChild(modal);
         }

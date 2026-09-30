@@ -1,3 +1,14 @@
+<!--
+=======================================================================
+OverseasHub - Staff Console 
+=======================================================================
+
+Primary operational dashboard for the Overseas Office staff.
+Handles administrative validations for pre-departure documents and 
+post-mobility grade recognitions.
+
+=======================================================================
+-->
 {% extends "base.html" %}
 
 {% block styles %}
@@ -6,21 +17,7 @@
 {% endblock %}
 
 {% block content %}
-<!--
-=======================================================================
-OverseasHub - Staff Console (dashboard.html)
-=======================================================================
-Primary operational dashboard for the Overseas Office staff.
-Handles administrative validations for pre-departure documents and 
-post-mobility grade recognitions.
 
-Features:
-- Sub-divided task views (Phase 1 vs Phase 3).
-- Real-time client-side search filtering within active tabs.
-- DOM-detached modals for rejection and confirmation to prevent
-  stacking context issues with base layout components.
-=======================================================================
--->
 {% include 'components/dashboard_navbar.html' %}
 
 <!-- Jinja Data Segmentation for Staff Dashboard -->
@@ -673,9 +670,6 @@ Features:
     </div>
 </main>
 
-<!-- =========================================================================
-     MODALI FUORI DAL CONTENITORE: ZERO CONFLITTO NAVBAR/FOOTER
-     ========================================================================= -->
 
 <!-- MODALE SEGNALAZIONE IRREGOLARITÀ -->
 <div id="rejectModal" class="glass-modal">
@@ -755,9 +749,7 @@ Features:
         }
     }
 
-    /**
-     * Rejection Modal Control
-     */
+    // Rejection Modal Control
     function openRejectModal(appId, studentName, status, institution) {
         const modal = document.getElementById('rejectModal');
         if (modal) {
@@ -787,9 +779,7 @@ Features:
         }
     }
 
-    /**
-     * Global Confirmation Modal Control
-     */
+    // Global Confirmation Modal Control
     function askConfirm(event, title, text, formObj, iconClass, iconHtml) {
         event.preventDefault(); 
         const modal = document.getElementById('global-confirm-modal');
@@ -818,9 +808,8 @@ Features:
         }
     }
 
-    /**
-     * Dynamic Search specifically scoped to the active tab.
-     */
+    
+    //Dynamic Search specifically scoped to the active tab.
     document.querySelectorAll(".dossierSearch").forEach(input => {
         input.addEventListener("keyup", function() {
             const filter = this.value.toLowerCase().trim();

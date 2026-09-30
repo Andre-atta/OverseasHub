@@ -178,8 +178,7 @@ Performance decisions:
 
         const initializeGlobe = () => {
             /*
-             * Create the WebGL instance immediately.
-             * No IntersectionObserver is used here.
+             * Create the WebGL instance.
              */
             const globe = window
                 .Globe()(globeContainer)

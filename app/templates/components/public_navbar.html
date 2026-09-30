@@ -1,20 +1,12 @@
 <!--
 =======================================================================
-OverseasHub - Public Navbar & Mobile Menu (public_navbar.html)
+OverseasHub - Public Navbar & Mobile Menu 
 =======================================================================
-Global navigation component rendered on public-facing pages (Home, Auth).
-Features a fully responsive design with a dedicated slide-in menu for 
-mobile devices and a fixed header for desktop environments.
 
-Architectural Features & UX:
-- Separation of Concerns: HTML markup is strictly structural. All 
-  inline styles have been extracted into a dedicated <style> block 
-  to ensure clean IDE parsing and maintainability.
-- Dynamic State Routing: Evaluates user authentication and role 
-  (Student, Lecturer, Staff) via Jinja2 to dynamically expose 
-  contextual dashboard entry points or public authentication actions.
-- Fluid UX: Includes dedicated triggers and structures for mobile 
-  sidebars and smooth scroll navigation (managed by external JS).
+Global navigation bar component rendered on public-facing pages (Home, Auth).
+Features a fully responsive design with a dedicated slide-in menu for
+mobile devices, ensuring optimal usability across all screen sizes. 
+
 =======================================================================
 -->
 
@@ -61,7 +53,6 @@ Architectural Features & UX:
 
 <!-- Main fixed desktop/mobile header -->
 <header class="navbar-custom">
-    <!-- Brand Logo / Home redirect -->
     <div class="logo">
         <a href="/" class="public-navbar-logo-link">
             <i class="fa-solid fa-globe"></i>
@@ -90,7 +81,6 @@ Architectural Features & UX:
             {% elif current_user.role == 'lecturer' %}
                 <a href="{{ url_for('lecturer.dashboard') }}" class="btn-primary-custom">Area Docente</a>
             {% elif current_user.role == 'overseas_staff' %}
-                <!-- Note: The inline style here was extracted for consistency if needed, but left intact for strict logic parity -->
                 <a href="{{ url_for('overseas_staff.dashboard') }}" class="btn-primary-custom public-mobile-btn-center">Area Ufficio</a>
             {% endif %}
         {% else %}
@@ -99,6 +89,5 @@ Architectural Features & UX:
         {% endif %}
     </div>
 
-    <!-- Mobile hamburger trigger icon (PNG driven via CSS) -->
     <div class="hamburger-menu" id="hamburgerMenu"></div>
 </header>

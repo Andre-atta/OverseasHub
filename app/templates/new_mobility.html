@@ -1,3 +1,13 @@
+<!--
+=======================================================================
+OverseasHub - New Mobility Application
+=======================================================================
+
+A 4-step interactive wizard guiding students through the creation 
+of a new mobility dossier.
+
+=======================================================================
+-->
 {% extends "base.html" %}
 
 {% block styles %}
@@ -7,26 +17,7 @@
 {% endblock %}
 
 {% block content %}
-<!--
-=======================================================================
-OverseasHub - New Mobility Application Wizard (new_mobility.html)
-=======================================================================
-A 4-step interactive wizard guiding students through the creation 
-of a new mobility dossier.
 
-Frontend Controls & Mechanics:
-- Stepper Logic: JS handles panel toggling and progress bar width.
-- Date Pickers (Flatpickr): Dynamically adjusts max/min boundaries 
-  based on academic year/period selection. Blocks overlapping dates
-  using `availability_map` and `existing_dates` injected from backend.
-- Async Data Fetching: Fetches `exams_list.json` based on the user's 
-  study course to populate local equivalence dropdowns.
-- Form Building: Dynamically clones the `<template id="exam-template">` 
-  to allow multiple exam insertions.
-- Pre-flight Validation: A custom `buildSummary()` function extracts 
-  all data before final submission, preventing bad payloads.
-=======================================================================
--->
 {% include 'components/dashboard_navbar.html' %}
 
 <!-- Success Overlay -->
@@ -89,11 +80,11 @@ Frontend Controls & Mechanics:
         </div>
     </div>
 
-    <!-- MAIN FORM -->
+    <!-- Main Form -->
     <form action="{{ url_for('student.new_mobility') }}" method="POST" id="wizard-form">        
         
         <!-- ==========================================
-             STEP 1: INSTITUTION SELECTION 
+             STEP 1: INSTITUTION SELECTION
              ========================================== -->
         <div id="step-1" class="wizard-panel">
             <div style="text-align: center; margin-bottom: 30px;">
@@ -206,7 +197,7 @@ Frontend Controls & Mechanics:
         </div>
 
         <!-- ==========================================
-             STEP 3: LEARNING AGREEMENT / EXAMS 
+             STEP 3: LEARNING AGREEMENT / MAPPING EXAMS 
              ========================================== -->
         <div id="step-3" class="wizard-panel" style="display: none; max-width: 800px; margin: 0 auto;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
@@ -315,7 +306,7 @@ Frontend Controls & Mechanics:
     document.addEventListener("DOMContentLoaded", function() {
         
         // ==========================================
-        // 1. FLAT PICKR: OCCUPIED DATES HELPER
+        // FLAT PICKR: OCCUPIED DATES HELPER
         // ==========================================
         function getOccupiedLabel(dateObj) {
             let checkTime = dateObj.getTime();
@@ -330,8 +321,9 @@ Frontend Controls & Mechanics:
         }
 
         // ==========================================
-        // 2. DYNAMIC DATE BOUNDARIES UPDATER
+        // DYNAMIC DATE BOUNDARIES UPDATER
         // ==========================================
+
         function updateDateBoundaries() {
             const yearVal = document.getElementById('select_year').value;
             const periodVal = document.getElementById('select_period').value;
@@ -343,7 +335,7 @@ Frontend Controls & Mechanics:
 
             let minD, maxD;
 
-            // Adding a 1-month buffer for Welcome Weeks
+            //Adding a 1-month buffer for Welcome Weeks
             if (periodVal === 'FirstSemester') {
                 minD = `${startYear}-08-01`; 
                 maxD = `${endYear}-03-15`;   
@@ -355,7 +347,7 @@ Frontend Controls & Mechanics:
                 maxD = `${endYear}-09-30`;
             }
 
-            // PREVENTIVE CLEARING: Check if currently selected dates fall outside new boundaries
+            //Check if currently selected dates fall outside new boundaries
             let shouldClear = false;
             if (window.arrivalPicker && window.arrivalPicker.selectedDates.length > 0) {
                 let currArr = window.arrivalPicker.selectedDates[0];
@@ -379,7 +371,6 @@ Frontend Controls & Mechanics:
                 setTimeout(() => msgDiv.remove(), 4000);
             }
 
-            // ATOMIC BOUNDARY APPLICATION TO PREVENT CRASHES
             if (window.arrivalPicker) {
                  window.arrivalPicker.set({
                      minDate: minD,
@@ -411,8 +402,9 @@ Frontend Controls & Mechanics:
         }
 
         // ==========================================
-        // 3. SEMESTER LOCKING VALIDATION
+        // SEMESTER LOCKING VALIDATION
         // ==========================================
+
         const yearSelect = document.getElementById('select_year');
         const periodSelect = document.getElementById('select_period');
         
@@ -490,7 +482,7 @@ Frontend Controls & Mechanics:
         }
 
         // ==========================================
-        // 4. INIT FLATPICKR CALENDARS
+        // INIT FLATPICKR CALENDARS
         // ==========================================
         if (!isLockedMode) {
             window.returnPicker = flatpickr("#return_date", {
@@ -545,7 +537,7 @@ Frontend Controls & Mechanics:
         }
 
         // ==========================================
-        // 5. ASYNCHRONOUS EXAM FETCHING
+        // ASYNCHRONOUS EXAM FETCHING
         // ==========================================
         fetch("{{ url_for('static', filename='data/exams_list.json') }}")
             .then(response => response.json())
@@ -563,7 +555,7 @@ Frontend Controls & Mechanics:
             .catch(error => console.error("Exams list fetch error:", error));
 
         // ==========================================
-        // 6. INSTITUTION CARD SELECTION UX
+        // INSTITUTION CARD SELECTION UX
         // ==========================================
         if (!isLockedMode) {
             const uniCards = document.querySelectorAll('.uni-card');
@@ -658,7 +650,7 @@ Frontend Controls & Mechanics:
                 return; 
             }
             
-            // FRONTEND OVERLAP PREVENTION
+            // OVERLAP PREVENTION
             if(!isLockedMode) {
                 const d1 = new Date(arrVal);
                 const d2 = new Date(retVal);

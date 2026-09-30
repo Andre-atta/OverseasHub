@@ -1,3 +1,13 @@
+<!--
+=======================================================================
+OverseasHub - Edit Mobility Application 
+=======================================================================
+
+Allows students to edit existing mobility applications or submit 
+in-flight modifications (Learning Agreement changes).
+
+=======================================================================
+-->
 {% extends "base.html" %}
 
 {% block styles %}
@@ -7,27 +17,7 @@
 {% endblock %}
 
 {% block content %}
-<!--
-=======================================================================
-OverseasHub - Edit Mobility Application (edit_mobility.html)
-=======================================================================
-Allows students to edit existing mobility applications or submit 
-in-flight modifications (Learning Agreement changes).
 
-Frontend Controls & Mechanics:
-- Locked Mode: If application_status == 'MobilityModificationPending', 
-  core parameters (Institution, Dates, Period) are strictly locked via 
-  UI disabling and hidden inputs to prevent tampering.
-- Date Pickers (Flatpickr): Dynamically adjusts max/min boundaries 
-  based on academic year/period selection. Blocks overlapping dates.
-- Async Data Fetching: Fetches `exams_list.json` based on the user's 
-  study course to populate local equivalence dropdowns.
-- Form Building: Dynamically clones the `<template id="exam-template">` 
-  to allow multiple exam insertions.
-- Pre-flight Validation: Custom JS summary generation and double-submit 
-  prevention via success overlay.
-=======================================================================
--->
 {% include 'components/dashboard_navbar.html' %}
 
 <!-- Success Overlay -->
@@ -630,7 +620,6 @@ Frontend Controls & Mechanics:
     // PRE-FLIGHT VALIDATION & SUMMARY RENDERING
     // ==========================================
     function goToSummary() {
-        // HTML5 Base Validation Check
         const editForm = document.getElementById('edit-form');
         if (!editForm.checkValidity()) {
             editForm.reportValidity();
@@ -770,7 +759,7 @@ Frontend Controls & Mechanics:
         document.getElementById('summary-content').innerHTML = html;
     }
 
-    // --- FORM SUBMISSION W/ ANIMATION ---
+    // --- FORM SUBMISSION WITH ANIMATION ---
     function handleFormSubmit(e) {
         e.preventDefault(); 
         

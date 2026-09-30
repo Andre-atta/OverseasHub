@@ -1,14 +1,10 @@
 <!--
 =======================================================================
-OverseasHub - Login Page (login.html)
+OverseasHub - Login Page 
 =======================================================================
+
 Renders the primary authentication interface for all user roles.
 
-Frontend Controls & Interactions:
-- HTML5 Native Validation: Enforces required fields and email formatting.
-- Password Toggle: Custom JS to switch input visibility (password/text).
-- SSO Mocking: Custom JS intercepts OAuth/SPID triggers to dynamically 
-  inject temporary informational flash messages into the DOM.
 =======================================================================
 -->
 {% extends "base.html" %}
@@ -129,29 +125,23 @@ Frontend Controls & Interactions:
 
 {% block scripts %}
 <script>
-    /**
-     * DOM INTERACTIONS - LOGIN PAGE
-     * Handles form UX and simulates SSO integrations.
-     */
+   
 
-    // --- 1. Password Visibility Toggle ---
+    // --- Password Visibility Toggle ---
     const togglePassword = document.getElementById('togglePassword');
     const passwordInput = document.getElementById('passwordInput');
 
     if (togglePassword && passwordInput) {
         togglePassword.addEventListener('click', function () {
-            // Toggle the type attribute between 'password' and 'text'
             const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
             passwordInput.setAttribute('type', type);
             
-            // Toggle the FontAwesome icon
             this.classList.toggle('fa-eye');
             this.classList.toggle('fa-eye-slash');
         });
     }
 
-    // --- 2. SSO Placeholder Handling (Google / SPID) ---
-    // Uses a flag to prevent DOM flooding with multiple alerts
+    // ---SSO Placeholder Handling (Google / SPID) ---
     let isMockAlertActive = false;
 
     function showMockAlert(providerName) {
@@ -160,7 +150,6 @@ Frontend Controls & Interactions:
 
         let flashContainer = document.querySelector('.flash-messages');
         
-        // If a notification container doesn't exist, create it dynamically
         if (!flashContainer) {
             flashContainer = document.createElement('div');
             flashContainer.className = 'flash-messages flash-container';
@@ -182,7 +171,7 @@ Frontend Controls & Interactions:
             msgDiv.style.opacity = '0';
             setTimeout(() => {
                 msgDiv.remove();
-                isMockAlertActive = false; // Release the lock
+                isMockAlertActive = false; 
             }, 300);
         }, 5000);
     }

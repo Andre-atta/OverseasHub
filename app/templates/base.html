@@ -1,10 +1,12 @@
 <!--
 =======================================================================
-OverseasHub - Master Base Template (base.html)
+OverseasHub - Base Template 
 =======================================================================
+
 Core HTML skeleton extended by all application pages. Handles global 
 asset preloading, typography, base stylesheets, modal components, 
 and core JavaScript inclusion.
+
 =======================================================================
 -->
 <!DOCTYPE html>
@@ -13,8 +15,8 @@ and core JavaScript inclusion.
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>OverseasHub</title>
-
-    <!-- Critical asset preload: forces immediate background image download -->
+    
+    <!-- Background Image Preload -->
     <link rel="preload" as="image" href="{{ url_for('static', filename='images/background/back1.webp') }}" type="image/webp">
 
     <!-- Google Fonts (Urbanist) -->

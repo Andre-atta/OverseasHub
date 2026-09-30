@@ -2,17 +2,14 @@
 =======================================================================
 OverseasHub - Dynamic Dashboard Navigation Bar
 =======================================================================
-Role-Based Access Control (RBAC) navigation component. 
+Role-Based navigation Navbar. 
+
 Renders responsive top navigation for desktops and a slide-in menu 
 for mobile devices, adapting links based on user roles.
 
-Architectural Features & UX:
-- Separation of Concerns: All inline CSS has been fully extracted into 
-  a dedicated <style> block for optimal maintainability and clean IDE parsing.
-- Dynamic Routing: Jinja2 logic evaluates `current_user.role` to securely 
-  display authorized routes (Student, Lecturer, Overseas Staff).
-- State Highlighting: Checks `request.endpoint` to dynamically assign 
-  the 'active' class to the current page link.
+Dynamic Routing uses Jinja2 logic evaluates `current_user.role` to securely 
+display authorized routes (Student, Lecturer, Overseas Staff).
+
 =======================================================================
 -->
 
@@ -20,7 +17,7 @@ Architectural Features & UX:
 <!-- Backdrop blur overlay for mobile slide-in menu -->
 <div class="menu-overlay" id="menuOverlay"></div>
 
-<!-- Slide-in mobile navigation container (DYNAMIC BY ROLE) -->
+<!-- Slide-in mobile navigation container -->
 <div class="menu-container" id="menuContainer">
     <!-- Close icon trigger -->
     <div class="menu-close" id="closeMenu">
@@ -30,15 +27,18 @@ Architectural Features & UX:
     <!-- Mobile navigation links list -->
     <div class="items-section">
         <ul>
+
             {% if current_user.role == 'student' %}
                 <li><a href="{{ url_for('student.dashboard') }}" class="{% if request.endpoint == 'student.dashboard' %}active{% endif %}">La mia Scrivania</a></li>
                 <li><a href="{{ url_for('student.mie_pratiche') }}" class="{% if request.endpoint == 'student.mie_pratiche' %}active{% endif %}">Le mie Pratiche</a></li>
                 <li><a href="{{ url_for('student.sedi') }}" class="{% if request.endpoint == 'student.sedi' %}active{% endif %}">Cerca Sedi</a></li>
                 
+
             {% elif current_user.role == 'lecturer' %}
                 <li><a href="{{ url_for('lecturer.dashboard') }}" class="{% if request.endpoint == 'lecturer.dashboard' %}active{% endif %}">La mia Scrivania</a></li>
                 <li><a href="{{ url_for('lecturer.history') }}" class="{% if request.endpoint == 'lecturer.history' %}active{% endif %}">Archivio Storico</a></li>
                 
+
             {% elif current_user.role == 'overseas_staff' %}
                 <li><a href="{{ url_for('overseas_staff.dashboard') }}" class="{% if request.endpoint == 'overseas_staff.dashboard' %}active{% endif %}">Console Ufficio</a></li>
                 <li><a href="{{ url_for('overseas_staff.global_archive') }}" class="{% if request.endpoint == 'overseas_staff.global_archive' %}active{% endif %}">Archivio Globale</a></li>
@@ -76,7 +76,7 @@ Architectural Features & UX:
         </a>
     </div>
 
-    <!-- Centered desktop navigation links (DYNAMIC BY ROLE) -->
+    <!-- Desktop navigation links-->
     <nav class="nav-links desktop-only">
         
         {% if current_user.role == 'student' %}
@@ -84,9 +84,11 @@ Architectural Features & UX:
             <a href="{{ url_for('student.mie_pratiche') }}" class="{% if request.endpoint == 'student.mie_pratiche' %}active{% endif %}">Le mie Pratiche</a>
             <a href="{{ url_for('student.sedi') }}" class="{% if request.endpoint == 'student.sedi' %}active{% endif %}">Cerca Sedi</a>
             
+
         {% elif current_user.role == 'lecturer' %}
             <a href="{{ url_for('lecturer.dashboard') }}" class="{% if request.endpoint == 'lecturer.dashboard' %}active{% endif %}">La mia Scrivania</a>
             <a href="{{ url_for('lecturer.history') }}" class="{% if request.endpoint == 'lecturer.history' %}active{% endif %}">Archivio Storico</a>
+            
             
         {% elif current_user.role == 'overseas_staff' %}
             <a href="{{ url_for('overseas_staff.dashboard') }}" class="{% if request.endpoint == 'overseas_staff.dashboard' %}active{% endif %}">Console Ufficio</a>

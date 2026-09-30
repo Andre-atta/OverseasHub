@@ -1,17 +1,11 @@
 <!--
 =======================================================================
-OverseasHub - Lecturer Archive History (history.html)
+OverseasHub - Lecturer Archive History 
 =======================================================================
+
 Provides lecturers with a comprehensive, searchable archive of all 
 historical applications and mobility evaluations they have processed.
 
-Architectural Features & UX:
-- Client-Side Engine: Dynamic search implemented fully client-side 
-  using `textContent` to ensure hidden DOM text is parsed correctly.
-- DOM-Detached Modals: Detail modals are dynamically mounted at the 
-  <body> level to cleanly bypass CSS stacking context limitations.
-- Widescreen Layout: Detailed dossier view utilizing responsive CSS Grid 
-  for concurrent data inspection (Info, Mapping, Timeline).
 =======================================================================
 -->
 
@@ -20,9 +14,7 @@ Architectural Features & UX:
 {% block styles %}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
     <style>
-        /* ==========================================
-           PREMIUM APPLE GLASSMORPHISM ENGINE
-           ========================================== */
+       
         :root {
             --glass-surface: rgba(18, 24, 38, 0.72);
             --glass-surface-solid: rgba(22, 28, 44, 0.95);
@@ -171,7 +163,7 @@ Architectural Features & UX:
         }
 
         /* ==========================================
-           TABELLA ENTERPRISE ARCHIVIO
+           ARCHIVE TABLE
            ========================================== */
         .archive-table-container {
             background: var(--glass-surface);
@@ -280,7 +272,7 @@ Architectural Features & UX:
         }
 
         /* ==========================================
-           MODALE OVERLAY (RISOLTO CONFLITTO NAVBAR/FOOTER)
+           MODALE OVERLAY
            ========================================== */
         .glass-modal {
             position: fixed !important;
@@ -293,7 +285,7 @@ Architectural Features & UX:
             background: rgba(4, 8, 16, 0.82) !important;
             backdrop-filter: blur(18px) !important;
             -webkit-backdrop-filter: blur(18px) !important;
-            z-index: 9999999 !important; /* Forza la modale sopra qualsiasi navbar/footer */
+            z-index: 9999999 !important;
             display: flex !important;
             align-items: center !important;
             justify-content: center !important;
@@ -744,9 +736,7 @@ Architectural Features & UX:
     {% endif %}
 </main>
 
-<!-- =========================================================================
-     MODALS OUTSIDE <main>: Prevents stacking context conflicts
-     ========================================================================= -->
+
 {% if pratiche %}
     {% for p in pratiche %}
     <div id="detailsModal-{{ p.application_id }}" class="glass-modal">
@@ -1085,7 +1075,6 @@ Architectural Features & UX:
     function openDetailsModal(appId) {
         const modal = document.getElementById('detailsModal-' + appId);
         if (modal) {
-            // Absolute Guarantee: move modal directly as a child of <body> to break out of stacking context
             if (modal.parentElement !== document.body) {
                 document.body.appendChild(modal);
             }
@@ -1102,7 +1091,7 @@ Architectural Features & UX:
         }
     }
 
-    // --- CLIENT-SIDE DYNAMIC SEARCH ENGINE ---
+    // --- DYNAMIC SEARCH ENGINE ---
     const searchInput = document.getElementById("searchInput");
     const resultsCounter = document.getElementById("resultsCounter");
 
@@ -1113,7 +1102,6 @@ Architectural Features & UX:
             let visibleCount = 0;
             
             rows.forEach(row => {
-                // FIXED: Use textContent instead of innerText to parse hidden DOM elements accurately
                 const text = row.textContent.toLowerCase();
                 if (text.includes(filter)) {
                     row.style.display = "";

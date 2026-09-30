@@ -1,12 +1,20 @@
+<!--
+=======================================================================
+OverseasHub - Executive Analytics Dashboard 
+=======================================================================
+
+Provides high-level KPIs and trends regarding international mobility 
+flows, applications, and department loads.
+
+=======================================================================
+-->
 {% extends "base.html" %}
 
 {% block styles %}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/staff.css') }}">
     <style>
-        /* ==========================================
-           ANALYTICS SPECIFIC LAYOUT OVERRIDES
-           ========================================== */
+    
         .analytics-container {
             max-width: 1440px;
             margin: 105px auto 60px;
@@ -56,7 +64,6 @@
             margin: 0;
         }
 
-        /* KPI EXECUTIVE METRICS GRID */
         .executive-kpi-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -136,7 +143,6 @@
             line-height: 1;
         }
 
-        /* CHARTS EXECUTIVE GRID */
         .analytics-grid-layout {
             display: grid;
             grid-template-columns: repeat(12, 1fr);
@@ -206,7 +212,6 @@
             width: 100%;
         }
 
-        /* --- Top 5 Institutions Leaderboard --- */
         .leaderboard-list {
             display: flex; flex-direction: column; gap: 12px; height: 100%; justify-content: center;
         }
@@ -235,24 +240,7 @@
 {% endblock %}
 
 {% block content %}
-<!--
-=======================================================================
-OverseasHub - Executive Analytics Dashboard (global_statistics.html)
-=======================================================================
-Provides high-level KPIs and trends regarding international mobility 
-flows, applications, and department loads.
 
-Architectural Features & UX:
-- Interactive Data Visualization: Integrates Chart.js to render 
-  dynamic line, doughnut, and bar charts based on backend JSON payloads.
-- Dynamic HTML Leaderboard: Displays top host institutions with 
-  injected university logos.
-- Client-Side Structured PDF Export: Utilizes jsPDF native drawing and
-  text methods alongside Canvas serializations to create a true, paginated, 
-  and text-selectable PDF report completely in the browser, matching 
-  the original dark theme.
-=======================================================================
--->
 {% include 'components/dashboard_navbar.html' %}
 
 <main class="analytics-container">
@@ -526,10 +514,8 @@ Architectural Features & UX:
     for(let i = 0; i < instLabels.length; i++) {
         let instName = instLabels[i] || "Istituzione N/D";
         
-        // Estraiamo il logo dal database
         let logoUrl = instLogos[i];
         
-        // Fallback di sicurezza: se nel DB il logo è NULL, generiamo un'icona con l'iniziale
         if (!logoUrl || logoUrl === 'None') {
             let encodedName = encodeURIComponent(instName);
             logoUrl = `https://ui-avatars.com/api/?name=${encodedName}&background=1e293b&color=3d8bff&size=128&rounded=true&bold=true`;
@@ -611,7 +597,7 @@ Architectural Features & UX:
     });
 
     // ==============================================================
-    // 6. CHART: DEPARTMENTS (ACRONYM REGEX)
+    // 6. CHART: DEPARTMENTS ONLY ACRONYM LABELS 
     // ==============================================================
     const shortDeptLabels = analyticsData.departments.labels.map(label => {
         const match = label.match(/\(([^)]+)\)/);
@@ -660,11 +646,9 @@ Architectural Features & UX:
         const btn = this;
         const originalHtml = btn.innerHTML;
         
-        // UI Feedback
         btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Creazione Documento...';
         btn.style.pointerEvents = 'none';
 
-        // Wait a tiny bit for UI to update before blocking the thread
         setTimeout(() => {
             try {
                 const { jsPDF } = window.jspdf;
@@ -675,7 +659,6 @@ Architectural Features & UX:
                 const margin = 15;
                 let cursorY = 20;
 
-                // Dark theme background #0f141f
                 function drawBackground() {
                     pdf.setFillColor(15, 20, 31); 
                     pdf.rect(0, 0, pageWidth, pageHeight, 'F');
@@ -683,7 +666,6 @@ Architectural Features & UX:
 
                 drawBackground();
 
-                // 1. HEADER (Native Text - Selectable)
                 pdf.setTextColor(255, 255, 255); 
                 pdf.setFont("helvetica", "bold");
                 pdf.setFontSize(22);
@@ -701,7 +683,6 @@ Architectural Features & UX:
                 pdf.text(`Generato da: Operatore ${operatorName} | Data: ${dateStr} - Ora: ${timeStr}`, margin, cursorY);
                 cursorY += 16;
 
-                // 2. KPI SECTION (Native Text + Vector Shapes)
                 const kpis = [
                     { label: "Candidature Totali", value: analyticsData.total_apps.toString() },
                     { label: "Studenti Coinvolti", value: analyticsData.active_students.toString() },
@@ -820,7 +801,6 @@ Architectural Features & UX:
                     pdf.setDrawColor(50, 55, 70);
                     pdf.roundedRect(margin, cursorY, pageWidth - margin * 2, 12, 2, 2, 'FD');
                     
-                    // Extract and Draw Image safely with white background to prevent alpha transparency black-out in jsPDF
                     try {
                         const tempCanvas = document.createElement('canvas');
                         tempCanvas.width = imgEl.naturalWidth || 38;

@@ -1,21 +1,30 @@
 <!--
 =======================================================================
-OverseasHub - Registration Page (register.html)
+OverseasHub - Registration Page  (°W°)
 =======================================================================
-Renders the multi-role user registration interface.
 
-Frontend Controls & Interactions:
+Renders the multi-role user registration interface with dynamic field
+ toggling and real-time validation.
+
+Some key features include:
+
 - Datepicker: Flatpickr integration for Birth Date (min 18 years logic).
+
 - Dynamic Selects: Asynchronous population of Departments and Study 
   Courses via Fetch API from static JSON catalogues.
+
 - Role-Based Field Toggling: Dynamically shows/hides specific input 
   fields (Student, Lecturer, Office) based on the selected role.
-- Input Formatting: Real-time regex sanitization for Phone and ID.
+
 - Async Validation: Debounced email availability check via backend API.
+
 - Sync Validation: Real-time password complexity and match verification.
+
 - Form Guard: Disables submit button on submit to prevent double-posting.
+
 =======================================================================
 -->
+
 {% extends "base.html" %}
 
 {% block styles %}
@@ -262,13 +271,10 @@ Frontend Controls & Interactions:
 <script src="https://npmcdn.com/flatpickr/dist/l10n/it.js"></script>
 
 <script>
-    /**
-     * DOM INTERACTIONS & VALIDATION - REGISTRATION PAGE
-     */
+   
 
     document.addEventListener("DOMContentLoaded", function() {
         
-        // --- 1. INITIALIZATION & DATA FETCHING ---
         
         // Initialize Flatpickr (Minimum age constraint: 18 years)
         const today = new Date();
@@ -317,7 +323,7 @@ Frontend Controls & Interactions:
             .catch(err => console.error("Study courses catalog fetch error:", err));
     });
 
-    // --- 2. PASSWORD VISIBILITY TOGGLE ---
+    // --- Password Visibility Toggle ---
     const togglePassword = document.getElementById('togglePassword');
     const passwordInput = document.getElementById('passwordInput');
 
@@ -330,7 +336,7 @@ Frontend Controls & Interactions:
         });
     }
 
-    // --- 3. DYNAMIC ROLE FIELDS TOGGLING ---
+    // --- Dynamic Role Fields Toggling ---
     const ruoloSelect = document.getElementById('ruoloSelect');
     const fieldStudente = document.getElementById('fieldStudente');
     const fieldDocente = document.getElementById('fieldDocente');
@@ -371,7 +377,7 @@ Frontend Controls & Interactions:
         ruoloSelect.addEventListener('change', updateDynamicFields);
     }
 
-    // --- 4. PHONE NUMBER AUTO-FORMATTING (+39) ---
+    // --- Phone Number Auto-Formatting (+39) ---
     const telefonoInput = document.querySelector('input[name="telefono"]');
     if (telefonoInput) {
         telefonoInput.addEventListener('focus', function() {
@@ -394,7 +400,7 @@ Frontend Controls & Interactions:
         });
     }
 
-    // --- 5. POSTAL CODE (CAP) SOFT VALIDATION ---
+    // --- Cap Validation ---
     const capInput = document.querySelector('input[name="cap"]');
     if (capInput) {
         capInput.addEventListener('blur', function() {
@@ -413,7 +419,7 @@ Frontend Controls & Interactions:
         });
     }
 
-    // --- 6. ASYNCHRONOUS VALIDATIONS (Email & Password) ---
+    // --- Validation (Email & Password) ---
     const emailInput = document.getElementById('emailInput');
     const emailStatusIcon = document.getElementById('emailStatusIcon');
     const emailFeedbackMsg = document.getElementById('emailFeedbackMsg');
@@ -552,7 +558,7 @@ Frontend Controls & Interactions:
         });
     }
 
-    // --- 7. SUBMIT PREVENTION (DOUBLE-CLICK GUARD) ---
+    // --- Submit Prevention (Double-Click Guard) ---
     const registerForm = document.getElementById('registerForm');
     const submitBtn = document.getElementById('submitBtn');
 

@@ -1,3 +1,13 @@
+<!--
+=======================================================================
+OverseasHub - Student Grades Transcription 
+=======================================================================
+
+Interface for students to transcribe official grades obtained abroad 
+before final evaluation.
+
+=======================================================================
+-->
 {% extends "base.html" %}
 
 {% block styles %}
@@ -7,27 +17,10 @@
 {% endblock %}
 
 {% block content %}
-<!--
-=======================================================================
-OverseasHub - Student Grades Transcription (grades.html)
-=======================================================================
-Interface for students to transcribe official grades obtained abroad 
-before final evaluation.
 
-Frontend Controls & Mechanics:
-- Date Pickers (Flatpickr): Constrained by `data-arrival-date` and 
-  `data-return-date` to prevent users from inputting exams taken 
-  outside the official mobility period.
-- Honors Toggle: Real-time JS listener on the grade input. If the 
-  value is '30' or starts with 'A' (e.g., A, A+), it dynamically 
-  reveals the "Lode" (Honors) checkbox. Hiding it resets its value.
-- Submit Animation: Emerald-styled success overlay preventing 
-  double submissions while simulating a backend processing delay.
-=======================================================================
--->
 {% include 'components/dashboard_navbar.html' %}
 
-<!-- Success Animation Overlay (Emerald Variant) -->
+<!-- Success Animation Overlay -->
 <div id="success-overlay" class="overlay-emerald">
     <div class="success-icon-container" id="success-icon">
         <i class="fa-solid fa-check"></i>
@@ -130,9 +123,7 @@ Frontend Controls & Mechanics:
 <script src="https://npmcdn.com/flatpickr/dist/l10n/it.js"></script>
 
 <script>
-    /**
-     * DOM INTERACTIONS - GRADES TRANSCRIPTION
-     */
+    
 
     document.addEventListener("DOMContentLoaded", function() {
         
@@ -192,7 +183,6 @@ Frontend Controls & Mechanics:
         
         const form = document.getElementById('grades-form');
         
-        // Native HTML5 validity check
         if(!form.checkValidity()) {
             form.reportValidity();
             return;

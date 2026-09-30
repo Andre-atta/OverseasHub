@@ -1,15 +1,10 @@
 <!--
 =======================================================================
-OverseasHub - Public Footer Component (public_footer.html)
+OverseasHub - Public Footer Component
 =======================================================================
+
 Global footer component rendered on public-facing pages (Home, Auth).
 
-Architectural Features & UX:
-- Separation of Concerns: HTML markup is strictly structural. All 
-  visual parameters and inline styles have been extracted into a 
-  dedicated <style> block to prevent IDE warnings and parser issues.
-- Responsive Asset Layout: Flexbox alignment applied to institutional 
-  logos for consistent cross-browser rendering.
 =======================================================================
 -->
 
@@ -28,31 +23,31 @@ Architectural Features & UX:
             <!-- University Partner Logos -->
             <div class="footer-logos public-footer-logos">
                 <img src="{{ url_for('static', filename='images/logo/logo_Cafoscari.png') }}" alt="Logo Ca' Foscari" class="public-footer-logo-img">
-                <img src="{{ url_for('static', filename='images/logo/logo_Cafoscari3.png') }}" alt="Logo Ca' Foscari3" class="public-footer-logo-img">
+                <img src="{{ url_for('static', filename='images/logo/logo_Cafoscari3.png') }}" alt="Logo Ca' Foscari" class="public-footer-logo-img">
             </div>
         </div>
         
         <!-- Navigation Quick Links -->
         <div class="footer-links">
             <h4>Navigazione</h4>
-            <a href="/">Home</a>
-            <a href="/login">Accedi</a>
-            <a href="/register">Registrati</a>
+            <a href="{{ url_for('index') }}">Home</a>
+            <a href="{{ url_for('auth.login') }}">Accedi</a>
+            <a href="{{ url_for('auth.register') }}">Registrati</a>
         </div>
 
         <!-- Support & Resources Links -->
         <div class="footer-links">
             <h4>Supporto</h4>
-            <a href="/office">Ufficio Overseas</a>
-            <a href="/guidelines">Linee Guida</a>
-            <a href="/faq">FAQ</a>
+            <a href="{{ url_for('office') }}">Ufficio Overseas</a>
+            <a href="{{ url_for('guidelines') }}">Linee Guida</a>
+            <a href="{{ url_for('faq') }}">FAQ</a>
         </div>
 
         <!-- Legal Links -->
         <div class="footer-links">
             <h4>Note Legali</h4>
-            <a href="/terms">Termini di Servizio</a>
-            <a href="/privacy">Privacy Policy</a>
+            <a href="{{ url_for('terms') }}">Termini di Servizio</a>
+            <a href="{{ url_for('privacy') }}">Privacy Policy</a>
         </div>
 
     </div>

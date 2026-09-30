@@ -2,14 +2,12 @@
 =======================================================================
 OverseasHub - Public Homepage
 =======================================================================
-Main landing page for unauthenticated users.
 
-The page includes:
-- Public navigation and footer components.
-- Hero, workflow, statistics, and contact sections.
-- Lazy-loaded partner and student imagery.
-- A deferred Globe.gl integration.
-- A backend-to-frontend data bridge through window.GLOBE_DATA.
+Homepage for the OverseasHub platform. Provides an overview of the
+platform's features, benefits, and partner institutions. Includes
+interactive elements such as a globe visualization and a scrolling
+ticker of partner institutions.
+
 =======================================================================
 -->
 {% extends "base.html" %}
@@ -63,7 +61,7 @@ The page includes:
 
                     <div class="hero-buttons">
                         <a
-                            href="/register"
+                            href="{{ url_for('auth.register') }}"
                             class="hero-btn btn-primary-custom"
                         >
                             <i class="fa-regular fa-user" aria-hidden="true"></i>
@@ -84,7 +82,6 @@ The page includes:
                 </div>
             </div>
 
-            <!-- Above-the-fold image: load it with high priority. -->
             <div class="hero-bleed-logo" aria-hidden="true">
                 <img
                     src="{{ url_for('static', filename='images/logo/logo_Cafoscari3.png') }}"
@@ -206,7 +203,7 @@ The page includes:
                     </li>
                 </ul>
 
-                <a href="/register" class="btn-primary-custom">
+                <a href={{ url_for('auth.register') }} class="btn-primary-custom">
                     Scopri le mete
                 </a>
             </div>
@@ -444,7 +441,7 @@ The page includes:
                         </p>
 
                         <a
-                            href="/register"
+                            href="{{ url_for('auth.register') }}"
                             class="btn-primary-custom"
                             style="margin-top: 20px; display: inline-block;"
                         >
@@ -619,7 +616,6 @@ The page includes:
 {% endblock %}
 
 {% block scripts %}
-    <!-- Load vendor libraries in order without blocking initial HTML parsing. -->
     <script defer src="https://unpkg.com/three"></script>
     <script defer src="https://unpkg.com/globe.gl"></script>
 
@@ -661,7 +657,6 @@ The page includes:
         })();
     </script>
 
-    <!-- Optimized page-specific scripts. -->
     <script
         defer
         src="{{ url_for('static', filename='js/globe.js') }}"
@@ -671,4 +666,5 @@ The page includes:
         defer
         src="{{ url_for('static', filename='js/home.js') }}"
     ></script>
+    
 {% endblock %}

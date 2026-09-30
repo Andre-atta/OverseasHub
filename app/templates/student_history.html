@@ -1,3 +1,14 @@
+<!--
+=======================================================================
+OverseasHub - Student Archive History 
+=======================================================================
+
+Renders the student's personal mobility history. Features an 
+interactive expanding dossier layout with a dynamic timeline tracking 
+the status of documents and approvals.
+
+=======================================================================
+-->
 {% extends "base.html" %}
 
 {% block styles %}
@@ -5,15 +16,7 @@
 {% endblock %}
 
 {% block content %}
-<!--
-=======================================================================
-OverseasHub - Student Archive History (history.html)
-=======================================================================
-Renders the student's personal mobility history. Features an 
-interactive expanding dossier layout with a dynamic timeline tracking 
-the status of documents and approvals.
-=======================================================================
--->
+
 {% include 'components/dashboard_navbar.html' %}
 
 <main class="history-container">
@@ -31,7 +34,7 @@ the status of documents and approvals.
         {% for p in pratiche %}
         <article class="history-card">
             
-            <!-- RIGA COMPATTA (HEADER) -->
+            <!-- HEADER -->
             <div class="history-row" onclick="toggleDetails(this)">
                 <div style="flex-grow: 1;">
                     <span style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; font-weight: 700;">Pratica #{{ p.application_id }} • A.A. {{ p.academic_year }}</span>
@@ -82,12 +85,12 @@ the status of documents and approvals.
                 </div>
             </div>
 
-            <!-- CONTENUTO ESPANDIBILE ANIMATO A GRIGLIA -->
+            <!-- HISTORY DETAILS -->
             <div class="history-details-wrapper">
                 <div class="history-details">
                     <div class="history-details-inner">
                         
-                        <!-- COLONNA SINISTRA: DATI ED ESAMI -->
+                        <!-- LEFT COLUMN: INFO & EXAMS -->
                         <div class="dossier-main">
                             <div class="dossier-section-title">
                                 <i class="fa-solid fa-circle-info"></i> Informazioni Generali
@@ -117,7 +120,7 @@ the status of documents and approvals.
                             </div>
                             {% endif %}
 
-                            <!-- PIANO STUDI -->
+                            <!-- LEARNING AGREEMENT -->
                             <div class="dossier-section-title">
                                 <i class="fa-solid fa-book-bookmark"></i> Piano di Studi & Esami Convalidati
                             </div>
@@ -160,7 +163,7 @@ the status of documents and approvals.
                             </div>
                         </div>
 
-                        <!-- COLONNA DESTRA: TIMELINE E DOCUMENTI -->
+                        <!-- RIGHT COLUMN EXAMS -->
                         <div class="dossier-sidebar">
                             
                             <div class="dossier-section-title">
@@ -293,7 +296,7 @@ the status of documents and approvals.
                                     {% endif %}
                                 {% endif %}
 
-                                <!-- FASE 3 -->
+                                <!-- PHASE 3 -->
                                 {% set transcript_docs = p.documents | selectattr('type', 'equalto', 'Transcript') | sort(attribute='document_id') | list %}
                                 {% set last_transcript = transcript_docs | last if transcript_docs else none %}
 
@@ -398,11 +401,7 @@ the status of documents and approvals.
 {% endblock %}
 
 {% block scripts %}
-<!--
-=======================================================================
-Student History Interactivity Scripts
-=======================================================================
--->
+
 <script>
     /**
      * Toggles the expansion of the dossier details view and updates 

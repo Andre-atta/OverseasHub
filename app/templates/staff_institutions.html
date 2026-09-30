@@ -1,3 +1,13 @@
+<!--
+=======================================================================
+OverseasHub - Institutions Registry Management 
+=======================================================================
+
+Interface for Overseas Staff to manage partner universities.
+Allows for CRUD operations, status toggling, and logo uploads.
+
+=======================================================================
+-->
 {% extends "base.html" %}
 
 {% block styles %}
@@ -6,23 +16,7 @@
 {% endblock %}
 
 {% block content %}
-<!--
-=======================================================================
-OverseasHub - Institutions Registry Management (manage_institutions.html)
-=======================================================================
-Interface for Overseas Staff to manage partner universities.
-Allows for CRUD operations, status toggling, and logo uploads.
 
-Architectural Features & UX:
-- Client-Side Engine: Dynamic search and sorting implemented fully 
-  client-side to eliminate backend latency, using `textContent` for 
-  accurate parsing of hidden/visible states.
-- DOM-Detached Modals: Modals are mounted at the <body> level to 
-  bypass CSS stacking context limitations.
-- Safe Deletion: Backend blocks the deletion of institutions that 
-  have linked active applications to maintain database integrity.
-=======================================================================
--->
 {% include 'components/dashboard_navbar.html' %}
 
 <main class="admin-container">
@@ -204,9 +198,6 @@ Architectural Features & UX:
     </div>
 </main>
 
-<!-- =========================================================================
-     MODALS OUTSIDE MAIN CONTAINER (PREVENTS STACKING CONFLICTS)
-     ========================================================================= -->
 
 <!-- ADD / EDIT INSTITUTION MODAL -->
 <div id="institutionModal" class="glass-modal">

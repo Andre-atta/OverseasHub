@@ -1,18 +1,12 @@
 
 <!--
 =======================================================================
-OverseasHub - Global Applications Archive (staff_archive.html)
+OverseasHub - Global Applications Archive 
 =======================================================================
+
 Provides a comprehensive, searchable database of all mobility applications 
 ever registered in the system.
 
-Architectural Features & UX:
-- Real-time DOM Filtering: Implements client-side search across all table 
-  rows using `textContent` for high-performance querying without backend calls.
-- URL Parameter Pre-filtering: Automatically captures '?q=' parameters to 
-  pre-filter the archive when arriving from dashboard KPI shortcuts.
-- Detached Modals: Renders detail modals at the <body> level to completely 
-  bypass CSS stacking context limitations and z-index clipping.
 =======================================================================
 -->
 {% extends "base.html" %}
@@ -68,7 +62,6 @@ Architectural Features & UX:
                 <tbody>
                     {% for p in tutte_le_pratiche %}
                     
-                    <!-- MAIN CLICKABLE ROW -->
                     <tr class="dossier-card" onclick="openDetailsModal('{{ p.application_id }}')">
                         
                         <!-- ID -->
@@ -149,9 +142,6 @@ Architectural Features & UX:
     {% endif %}
 </main>
 
-<!-- =========================================================================
-     MODALS OUTSIDE <main>: Prevents stacking context conflicts
-     ========================================================================= -->
 {% if tutte_le_pratiche %}
     {% for p in tutte_le_pratiche %}
     <div id="detailsModal-{{ p.application_id }}" class="glass-modal">
@@ -539,7 +529,7 @@ Architectural Features & UX:
         });
     }
 
-    // URL QUERY PARAMETER SUPPORT (Pre-filter from Dashboard KPIs)
+    // URL QUERY PARAMETER SUPPORT (Pre-filter from Dashboard)
     document.addEventListener("DOMContentLoaded", function() {
         const urlParams = new URLSearchParams(window.location.search);
         const initialQuery = urlParams.get('q') || urlParams.get('search') || urlParams.get('filter');

@@ -1,26 +1,20 @@
 <!--
 =======================================================================
-OverseasHub - Mobility Guidelines Page (guidelines.html)
+OverseasHub - Mobility Guidelines Page 
 =======================================================================
+
 Public-facing informational portal. Displays a step-by-step breakdown 
 of the institutional mobility procedures, from pre-departure planning 
 to final grade recognition.
 
-Architectural Features & UX:
-
-- Content Accuracy: Instructions strictly mirror the actual application 
-  state machine and RBAC approval workflows implemented in the backend.
-
-- Developmental UX: Document download links are currently intercepted 
-  by a client-side JavaScript notification indicating a Work-In-Progress 
-  status, preventing broken link navigation.
 =======================================================================
--->{% extends "base.html" %}
+-->
+
+{% extends "base.html" %}
 
 {% block styles %}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/guidelines.css') }}">
     <style>
-        /* Temporary Custom Alert for Dev Mode */
         .wip-alert {
             position: fixed;
             bottom: 30px;
@@ -182,18 +176,15 @@ Architectural Features & UX:
 
         wipButtons.forEach(button => {
             button.addEventListener("click", function(event) {
-                event.preventDefault(); // Previene il salto a "#"
+                event.preventDefault(); 
                 
-                // Reset animazione
                 clearTimeout(alertTimeout);
                 alertBox.classList.remove("show");
                 
-                // Forza un reflow del DOM per riavviare l'animazione immediatamente
                 void alertBox.offsetWidth;
                 
                 alertBox.classList.add("show");
                 
-                // Nascondi dopo 3.5 secondi
                 alertTimeout = setTimeout(() => {
                     alertBox.classList.remove("show");
                 }, 3500);

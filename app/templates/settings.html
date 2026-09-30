@@ -1,19 +1,11 @@
 <!--
 =======================================================================
-OverseasHub - User Profile & Security Settings (settings.html)
+OverseasHub - User Profile & Security Settings 
 =======================================================================
+
 Centralized dashboard for managing personal information, contact details, 
 and account security credentials.
 
-Architectural Features & UX:
-- Clean Layout: Implements a widescreen engine with responsive 
-  min-height to keep elements centered while allowing scrolling for the footer.
-- Read-Only Toggling: The form initializes in a protected "View Mode". 
-  A DOM-manipulation script unlocks the inputs for editing only when 
-  explicitly requested by the user, preventing accidental overwrites.
-- Strict Security: Read-only visual feedback on academic and role data.
-- Centralized Styling: All presentation logic (including Flash message 
-  states) is strictly isolated within the <style> block.
 =======================================================================
 -->
 {% extends "base.html" %}
@@ -27,9 +19,7 @@ Architectural Features & UX:
     <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
     
     <style>
-        /* ==========================================
-           APPLE WIDESCREEN ENGINE
-           ========================================== */
+        
         :root {
             --apple-glass-bg: rgba(20, 24, 34, 0.72);
             --apple-glass-border: rgba(255, 255, 255, 0.08);
@@ -38,7 +28,7 @@ Architectural Features & UX:
 
         .settings-container { 
             max-width: 1320px; 
-            min-height: calc(100vh - 220px); /* Allows room for navbar and footer */
+            min-height: calc(100vh - 220px); 
             margin: 105px auto 60px auto; 
             padding: 0 20px; 
             display: flex;
@@ -73,9 +63,6 @@ Architectural Features & UX:
             margin: 0;
         }
 
-        /* ==========================================
-           FLASH ALERTS CSS EXTRACTED FROM HTML
-           ========================================== */
         .flash-message-wrapper {
             margin-bottom: 18px;
         }
@@ -108,9 +95,7 @@ Architectural Features & UX:
             border: 1px solid rgba(61,139,255,0.3);
         }
 
-        /* ==========================================
-           GRID LAYOUTS & FORMS
-           ========================================== */
+        
         .settings-grid {
             display: grid;
             grid-template-columns: 1fr;
@@ -192,7 +177,6 @@ Architectural Features & UX:
         .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
         .form-row-3 { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 14px; }
         
-        /* UTILITY CLASSES */
         .align-bottom { align-items: flex-end; }
         .mb-0 { margin-bottom: 0 !important; }
         .mt-15 { margin-top: 15px !important; }
@@ -213,7 +197,6 @@ Architectural Features & UX:
         .btn-flex-1 { flex: 1; }
         .btn-flex-2 { flex: 2; margin-top: 0; }
 
-        /* VIEW-MODE (Read-Only States) */
         #settingsForm.view-mode .form-control {
             background: rgba(255,255,255,0.015);
             border-color: transparent;
@@ -226,7 +209,6 @@ Architectural Features & UX:
             pointer-events: none;
         }
 
-        /* BUTTON COMPONENTS */
         .btn-primary-custom, .btn-outline {
             padding: 11px 20px; font-size: 0.92rem; font-weight: 600; border-radius: 11px;
             display: inline-flex; align-items: center; justify-content: center; gap: 8px;
@@ -237,7 +219,6 @@ Architectural Features & UX:
         .btn-outline { background: transparent; border: 1px solid rgba(255,255,255,0.2); color: #fff; width: 100%; }
         .btn-outline:hover { background: rgba(255,255,255,0.05); }
 
-        /* PROFILE SUMMARY CARD */
         .profile-summary {
             background: linear-gradient(145deg, rgba(61, 139, 255, 0.05) 0%, rgba(0, 0, 0, 0.25) 100%);
             border: 1px solid rgba(61, 139, 255, 0.15);
@@ -276,6 +257,7 @@ Architectural Features & UX:
 {% endblock %}
 
 {% block content %}
+
 {% include 'components/dashboard_navbar.html' %}
 
 <main class="settings-container">
@@ -286,7 +268,6 @@ Architectural Features & UX:
         </div>
     </header>
 
-    <!-- CLEAN JINJA FLASH MESSAGING ROUTING -->
     {% with messages = get_flashed_messages(with_categories=true) %}
         {% if messages %}
             <div class="flash-message-wrapper">
@@ -501,14 +482,13 @@ Architectural Features & UX:
         document.getElementById('action-buttons-view').style.display = 'none';
         document.getElementById('action-buttons-edit').style.display = 'flex';
         
-        // Auto-focus on the first field to signal interactivity
         document.getElementById('first_name').focus();
     }
 
     // Aborts edits, resets form values, and re-locks the form
     function cancelEditMode() {
         const form = document.getElementById('settingsForm');
-        form.reset(); // Restores original Jinja values
+        form.reset(); 
         form.classList.add('view-mode');
         
         document.getElementById('action-buttons-view').style.display = 'block';
