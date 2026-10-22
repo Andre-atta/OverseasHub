@@ -8,8 +8,6 @@ __pycache__/
 # File di sistema macOS
 .DS_Store
 
-# Database locale
-*.db
 
 # Variabili d'ambiente
 .env
@@ -20,4 +18,3 @@ instance/
 
 # File di configurazione
 config.py
-
