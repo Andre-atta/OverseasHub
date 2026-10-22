@@ -3,12 +3,12 @@ Configurazione centralizzata dell'applicazione Flask.
 Legge le variabili d'ambiente in modo sicuro e fallisce se mancano i parametri critici.
 """
 import os
-from dotenv import load_dotenv
+from dotenv import load_dotenv, find_dotenv
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 
 # Carica il file .env PRIMA di definire la classe Config
-load_dotenv(os.path.join(BASE_DIR, '.env'))
+load_dotenv(find_dotenv())
 
 class Config:
     # Chiave segreta per sessioni e token (obbligatoria in produzione)
@@ -22,7 +22,7 @@ class Config:
     DB_PASSWORD = os.getenv("DB_PASSWORD", "")
     DB_HOST = os.getenv("DB_HOST", "localhost")
     DB_PORT = os.getenv("DB_PORT", "5432")
-    DB_NAME = os.getenv("DB_NAME", "overseashub_db")
+    DB_NAME = os.getenv("DB_NAME", "overseashub")
 
     # Costruzione stringa di connessione PostgreSQL
     if DB_PASSWORD:
