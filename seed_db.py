@@ -125,7 +125,7 @@ def populate_database():
             # Insert fresh applications
             app1 = MobilityApplication(student_id=s1.user_id, lecturer_id=user_lecturer.user_id,
                                        institution_id=inst_tokyo.institution_id, academic_year="2026/2027",
-                                       expected_period="FirstSemester", application_status="WaitingLA")
+                                       expected_period="FirstSemester", application_status="WaitingProf")
             db.session.add(app1)
             db.session.flush()
 
@@ -141,7 +141,7 @@ def populate_database():
 
             app2 = MobilityApplication(student_id=s2.user_id, lecturer_id=user_lecturer.user_id,
                                        institution_id=inst_boston.institution_id, academic_year="2026/2027",
-                                       expected_period="FullYear", application_status="WaitingLA")
+                                       expected_period="FullYear", application_status="WaitingProf")
             db.session.add(app2)
             db.session.flush()
 
@@ -156,7 +156,7 @@ def populate_database():
 
             app3 = MobilityApplication(student_id=s3.user_id, lecturer_id=user_lecturer.user_id,
                                        institution_id=inst_melbourne.institution_id, academic_year="2025/2026",
-                                       expected_period="SecondSemester", application_status="InProgress")
+                                       expected_period="SecondSemester", application_status="InMobility")
             db.session.add(app3)
             db.session.flush()
 
@@ -170,7 +170,7 @@ def populate_database():
 
             app4 = MobilityApplication(student_id=s1.user_id, lecturer_id=user_lecturer.user_id,
                                        institution_id=inst_melbourne.institution_id, academic_year="2027/2028",
-                                       expected_period="FirstSemester", application_status="Created")
+                                       expected_period="FirstSemester", application_status="Draft")
             db.session.add(app4)
 
             # -----------------------------------------------------------------
