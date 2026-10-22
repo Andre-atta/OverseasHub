@@ -3,7 +3,7 @@
 **Template HTML, fogli CSS, JavaScript e contratti con Flask**  
 Revisione: 22 settembre 2026
 
-Questo documento descrive il frontend presente in `app/templates`, `app/static/css` e `app/static/js`. La documentazione è stata ricavata dalla lettura del codice attuale e segue la stessa impostazione della documentazione del backend in [`backend.md`](backend.md): architettura, inventario dei file, responsabilità, flussi, collegamenti.
+Questo documento descrive il frontend presente in `../app/templates`, `app/static/css` e `app/static/js`. La documentazione è stata ricavata dalla lettura del codice attuale e segue la stessa impostazione della documentazione del backend in [`backend.md`](backend.md): architettura, inventario dei file, responsabilità, flussi, collegamenti.
 
 Il frontend è server-rendered. Flask prepara il contesto, Jinja genera l'HTML e il browser applica CSS e JavaScript vanilla. Le interazioni sono quindi distribuite tra template, stili inline, quattro script condivisi e script locali incorporati in alcune pagine.
 
@@ -138,57 +138,57 @@ Le liste e gli oggetti sono serializzati nel markup tramite interpolazione Jinja
 
 I CSS sono fogli globali e non moduli isolati.
 
-### `app/static/css/style.css`
+### `../app/static/css/style.css`
 
 È il foglio fondazionale. Esegue il reset (`box-sizing`, margini, padding), imposta il tema scuro, la famiglia Urbanist, la superficie principale e l'immagine di sfondo. Definisce navbar fissa, slider di navigazione, menu desktop/mobile, footer, pulsanti generici e le regole condivise per i contenitori pubblici. Il menu desktop viene nascosto sotto 1000 px; l'hamburger viene attivato sotto 900 px. La navbar usa livelli `z-index` separati per overlay e pannello.
 
 Il foglio contiene anche la base visiva delle modali globali, ma non gestisce da solo la logica di apertura. Alcuni wrapper usano `transform: translateZ(0)` e `contain: content`; la home li sovrascrive dove serve per permettere lo scorrimento orizzontale e il globo.
 
-### `app/static/css/auth.css`
+### `../app/static/css/auth.css`
 
 Raccoglie il design delle pagine di autenticazione e dei form complessi. Comprende card glassmorphism, campi con icone, focus, input password, checkbox, righe a due colonne, select, campi dinamici per ruolo, indicatori di validazione e alert flash. Include anche il tema Flatpickr usato per le date e regole per OTP, date di nascita e form stretti.
 
 Il foglio viene riutilizzato da registrazione, login, recupero password, reset, OTP, impostazioni e wizard studente. Le pseudo-classi `:focus-within`, `:has(...)` e `select:valid` modificano l'aspetto in base allo stato del browser.
 
-### `app/static/css/dashboard.css`
+### `../app/static/css/dashboard.css`
 
 È il foglio centrale delle aree operative. Definisce contenitori dashboard, griglie KPI, card, dossier, stepper delle fasi, tab accademiche, timeline, tabelle amministrative, badge di stato, modali, form wizard, calendari occupati, riconoscimento voti e overlay di successo. Sono presenti animazioni per ingresso, espansione dello storico e conferma.
 
 Il suo perimetro è volutamente ampio: viene usato dalle pagine studente, docente, dashboard staff e amministrazione. Le regole per `.glass-modal`, `.modal-content`, `.btn-outline` e `.admin-table` possono essere rafforzate o sovrascritte da `staff.css` o dagli stili inline delle singole pagine.
 
-### `app/static/css/staff.css`
+### `../app/static/css/staff.css`
 
 Estende la dashboard per l'ufficio Overseas. Aggiunge superfici solide, header analytics, tab segmentate, ricerca e ordinamento, badge e avatar, tabelle scrollabili, dropzone e form per loghi, griglie di grafici, leaderboard e link di registro. I breakpoint principali coprono desktop largo, tablet e mobile; alcune griglie passano da colonne multiple a una colonna.
 
 Il foglio viene caricato dopo `dashboard.css` nelle pagine staff. La cascata dà quindi a `staff.css` precedenza pratica per token e componenti condivisi, anche se gli stili inline delle pagine possono ancora prevalere.
 
-### `app/static/css/home.css`
+### `../app/static/css/home.css`
 
 Gestisce la landing page: overlay scuro, hero, logo, sezione “come funziona”, passi, esplorazione del globo, ticker delle istituzioni, statistiche, programma orizzontale, mosaico degli obiettivi e contatti. Contiene animazioni e breakpoint per ridurre le colonne, disattivare alcuni blur e trasformare i pannelli in scorrimento orizzontale.
 
 Il ticker usa un'animazione lunga, sospesa al passaggio del mouse; il mosaico può essere trascinato da `home.js`. Una regola `prefers-reduced-motion` riduce animazioni e transizioni. Il wrapper principale annulla alcune trasformazioni globali per non interferire con l'esperienza della home.
 
-### `app/static/css/earth.css`
+### `../app/static/css/earth.css`
 
 Definisce il contenitore e la superficie del globo, i marker delle sedi, il tooltip, gli effetti hover e il loader. La trasformazione geografica del marker esterno è gestita da Globe.gl; il foglio controlla il wrapper interno, il testo e il comportamento visuale.
 
 
-### `app/static/css/faq.css`
+### `../app/static/css/faq.css`
 
 Implementa pagina FAQ e ricerca locale. `.faq-item.active` apre la risposta, ruota l'icona e gestisce l'altezza visiva; il campo di ricerca e il messaggio vuoto completano il componente. I breakpoint riducono spaziature e dimensioni su 768 px.
 
 La ricerca viene eseguita da uno script inline in `faq.html` usando testo della domanda e della risposta; il CSS fornisce solo la presentazione di visibile/nascosto e dell'empty state.
 
-### `app/static/css/guidelines.css`
+### `../app/static/css/guidelines.css`
 
 Presenta le linee guida in card numerate, badge, elenchi e griglia di download. I link sono predisposti per documenti futuri; lo script della pagina intercetta il click e mostra un messaggio “work in progress”. 
 
 
-### `app/static/css/legal.css`
+### `../app/static/css/legal.css`
 
 Concentra la tipografia di privacy e termini: wrapper, intestazione, data di aggiornamento, sezioni, paragrafi, liste e footer a larghezza piena. Il breakpoint mobile riduce margini e dimensione dei titoli. 
 
-### `app/static/css/office.css`
+### `../app/static/css/office.css`
 
 Disegna la pagina ufficio pubblico: griglia principale/sidebar, card degli orari, contatti, staff e pulsante di prenotazione. Il layout passa da due colonne a una sotto 900/768 px. Il form di prenotazione è in realtà un link `mailto`, quindi il foglio presenta un invito al contatto.
 
@@ -197,24 +197,24 @@ Disegna la pagina ufficio pubblico: griglia principale/sidebar, card degli orari
 
 ## 5. Documentazione JavaScript
 
-### `app/static/js/main.js`
+### `../app/static/js/main.js`
 
 È lo script di navigazione globale. Al `DOMContentLoaded` collega hamburger, chiusura, pannello e overlay; `toggleMenu()` aggiunge o rimuove `.open`. Lo script implementa anche lo scroll spy: osserva le sezioni con `id`, confronta il link della navbar con `/#<id>`, aggiorna la classe attiva e sposta lo slider. Un listener `load` e uno `resize` ricalcolano posizione e larghezza dello slider.
 
 
 
-### `app/static/js/modals.js`
+### `../app/static/js/modals.js`
 
 Espone funzioni globali per modali e alert. `closeModal(id)` rimuove `.active`; `openGlobalConfirm(...)` riempie titolo, testo, icona e action del form `#global-confirm-form`; `openGlobalAlert(...)` imposta tema e contenuto dell'alert. In `DOMContentLoaded` cerca `#flash-messages-payload`, interpreta il JSON, prende l'ultimo messaggio e apre l'alert dopo 150 ms.
 
 La funzione usa `innerText` per titolo e testo, ma `innerHTML` per icone e label configurabili. Il codice presuppone la presenza dei relativi ID: se il componente non è nel DOM, l'invocazione fallisce. Nel layout attuale non risultano il payload flash e il modal alert corrispondente; diverse pagine usano quindi flash HTML propri. Inoltre non definisce `closeGlobalConfirm()`, nome chiamato dal componente condiviso e implementato localmente solo in alcune pagine.
 
 
-### `app/static/js/home.js`
+### `../app/static/js/home.js`
 
 Gestisce il trascinamento del mosaico nella home con Pointer Events. Mantiene `startX`, `scrollLeft`, una soglia di cinque pixel e una richiesta `requestAnimationFrame` per limitare gli aggiornamenti. 
 
-### `app/static/js/globe.js`
+### `../app/static/js/globe.js`
 
 Inizializza il globo Globe.gl se esistono `#globeViz`, `window.Globe` e dati validi. Normalizza `lat`/`latitude` e `lng`/`lon`/`longitude`, scarta coordinate non numeriche o fuori intervallo e crea marker DOM con logo, testo e tooltip. Legge il colore primario dal CSS, riduce pixel ratio e interazioni su dispositivi compatti o con `saveData`, disattiva pan/zoom su touch quando possibile e limita l'autorotazione in modalità reduced motion.
 
@@ -226,29 +226,29 @@ Il globo usa materiale Three.js leggero, carica `earth.jpg` dopo il primo frame,
 
 ## 6. Documentazione dei componenti HTML
 
-### `app/templates/base.html`
+### `../app/templates/base.html`
 
 È il layout Jinja comune. Imposta lingua italiana, charset, viewport, titolo, preload dello sfondo, preconnect ai font, Urbanist e Font Awesome. Carica `style.css`, il blocco `styles`, il blocco `content`, il componente `global_confirm_modal.html`, `main.js`, `modals.js` e infine il blocco `scripts` locale.
 
 `styles` è il blocco CSS aggiuntivo; `content` è il corpo della pagina; `scripts` è il punto di estensione JavaScript.
 
-### `app/templates/components/public_navbar.html`
+### `../app/templates/components/public_navbar.html`
 
 Navbar pubblica con anchor verso `/#home`, `#come-funziona`, `#esplora`, `#programma`, `#per-chi` e `#contatti`, più versione mobile con hamburger e chiusura. Usa `current_user` per mostrare login/registrazione oppure il dashboard del ruolo autenticato.
 
-### `app/templates/components/dashboard_navbar.html`
+### `../app/templates/components/dashboard_navbar.html`
 
 Navbar autenticata con nome utente, impostazioni, logout e link specifici per studente, docente, staff. L'endpoint corrente determina la classe attiva; per lo staff raggruppa dashboard, archivio, statistiche e pagine anagrafiche. Il mobile panel usa gli stessi ID attesi da `main.js`.
 
-### `app/templates/components/public_footer.html`
+### `../app/templates/components/public_footer.html`
 
 Footer della parte pubblica con logo Ca' Foscari, navigazione, supporto, termini, privacy, contatto e copyright 2026. Il link admin alla vista DB è visivamente discreto ma resta presente nel markup.
 
-### `app/templates/components/dashboard_footer.html`
+### `../app/templates/components/dashboard_footer.html`
 
 Footer delle aree autenticate. Cambia link in base al ruolo, include risorse e anagrafiche staff e conserva alcuni placeholder `#` per funzioni future. 
 
-### `app/templates/components/global_confirm_modal.html`
+### `../app/templates/components/global_confirm_modal.html`
 
 Markup condiviso per titolo, testo, icona, annullamento e form POST. Gli ID sono `global-confirm-modal`, `global-confirm-title`, `global-confirm-text`, `global-confirm-icon`, `global-confirm-form` e `global-confirm-submit-btn`. Il pulsante annulla chiama `closeGlobalConfirm()`.
 
@@ -259,143 +259,143 @@ Markup condiviso per titolo, testo, icona, annullamento e form POST. Gli ID sono
 
 ### Pagine pubbliche
 
-#### `app/templates/index.html`
+#### `../app/templates/index.html`
 
 È la landing page completa. Include navbar/footer pubblici, `home.css` ed `earth.css`; presenta hero, percorso in tre fasi, globo, ticker di istituzioni, statistiche, programma Overseas, mosaico “per chi” e contatti. Riceve `institutions` per nomi e loghi e `globe_data` per le coordinate. Un blocco JSON sicuro imposta `window.GLOBE_DATA`; in fondo vengono caricati Three.js, Globe.gl, `globe.js` e `home.js`.
 
 Le statistiche “10+”, “100%” e “3” sono testo statico del marketing, non KPI ricavati in tempo reale. Il ticker duplica il contenuto, con la seconda copia `aria-hidden`, per ottenere una continuità visiva.
 
 
-#### `app/templates/faq.html`
+#### `../app/templates/faq.html`
 
 Presenta domande e risposte hardcoded con ricerca locale. Il listener click apre una sola `.faq-item` alla volta; il campo confronta domanda e risposta, chiude gli elementi non compatibili, nasconde le categorie durante la ricerca e mostra il messaggio vuoto. Non c'è chiamata al server per la ricerca.
 
-#### `app/templates/guidelines.html`
+#### `../app/templates/guidelines.html`
 
 Mostra le fasi operative, badge, elenchi e link per documenti. I link di download sono placeholder: lo script annulla il comportamento predefinito, mostra un alert WIP per circa 3,5 secondi e poi lo rimuove. Il template include `guidelines.css` e i componenti pubblici.
 
-#### `app/templates/office.html`
+#### `../app/templates/office.html`
 
 Pagina informativa dell'ufficio con orari, team, contatti e card di prenotazione. I contatti usano `mailto` e `tel`; la prenotazione prepara una e-mail con oggetto.
 
-#### `app/templates/privacy.html` e `app/templates/terms.html`
+#### `../app/templates/privacy.html` e `app/templates/terms.html`
 
 Sono documenti legali statici. Estendono il layout, usano `legal.css`, includono testo, titoli e data editoriale e non contengono script di consenso, tracking o accettazione interattiva.
 
 ### Autenticazione e account
 
-#### `app/templates/register.html`
+#### `../app/templates/register.html`
 
 Form POST per nome, cognome, data di nascita, telefono, indirizzo, e-mail, password e ruolo. Mostra gruppi dinamici per studente (matricola/corso) o docente (dipartimento/ufficio), checkbox termini e calendario Flatpickr con età minima di 18 anni. Carica dipartimenti da `departments.json` e corsi da `exams_list.json`, costruendo un elenco univoco ordinato.
 
 Lo script valida visivamente telefono, CAP, e-mail e complessità password; l'e-mail viene controllata con debounce tramite `auth.check_email`.
 
-#### `app/templates/login.html`
+#### `../app/templates/login.html`
 
 Form POST con e-mail, password, remember-me e link a recupero password e registrazione. Il toggle mostra/nasconde la password. I pulsanti Google, SPID e CIE sono mock: mostrano un alert informativo e non avviano un provider SSO.
 
-#### `app/templates/forgot_password.html`
+#### `../app/templates/forgot_password.html`
 
 Form minimale con e-mail verso `auth.forgot_password`, messaggi flash server e link di ritorno al login.
 
 
-#### `app/templates/reset_password.html`
+#### `../app/templates/reset_password.html`
 
 Riceve il token nella rotta e invia nuova password e conferma a `auth.reset_password`. Il toggle e la validazione visuale usano le convenzioni di `auth.css`.
 
 
-#### `app/templates/verify_otp.html`
+#### `../app/templates/verify_otp.html`
 
 Visualizza sei caselle OTP. Gli input sono gestiti come gruppo: digitazione numerica passa al campo successivo, Backspace torna indietro, paste distribuisce i primi sei caratteri e un campo hidden `otp` raccoglie il valore. Al submit evidenzia i campi mancanti per un secondo; il server esegue la verifica reale e la scadenza.
 
 
-#### `app/templates/settings.html`
+#### `../app/templates/settings.html`
 
 Form POST per dati personali e password. La vista iniziale mostra i valori correnti e una modalità visuale “read only”; il pulsante modifica abilita la form rimuovendo classi, mentre annulla esegue `form.reset()`.
 
 
 ### Area studente
 
-#### `app/templates/new_mobility.html`
+#### `../app/templates/new_mobility.html`
 
 Wizard in quattro passaggi per destinazione, periodo/date, docente e mapping esami. Riceve istituzioni, docenti, disponibilità e corso; carica gli esami locali da `exams_list.json`; usa Flatpickr e disabilita intervalli già occupati. Le regole client impostano limiti diversi per First Semester, Second Semester e Full Year e verificano sovrapposizioni tra intervalli.
 
 Il riepilogo viene costruito con `innerHTML` da dati di form; il form finale resta un POST normale. 
 
-#### `app/templates/student_edit_mobility.html`
+#### `../app/templates/student_edit_mobility.html`
 
 Wizard ridotto per una pratica esistente. Precompila `pratica` e `display_exams`, conserva `application_id`, blocca visivamente i campi quando la pratica è in uno stato non modificabile e permette di aggiornare destinazione, periodo, date, docente ed esami quando consentito. Esclude la pratica corrente dai conflitti di calendario.
 
 La schermata di riepilogo usa la stessa strategia `innerHTML` e il submit è ancora un POST.
 
-#### `app/templates/student_dashboard.html`
+#### `../app/templates/student_dashboard.html`
 
 Dashboard delle pratiche attive. Per ogni applicazione mostra fase, stato, studente, sede, documenti LA/transcript, esami, date e azioni coerenti con lo stato; include form per attivare, confermare date, iniziare o annullare modifica LA, caricare documenti, chiudere mobilità e inviare riconoscimento. Le modali di riepilogo e upload vengono spostate nel `body` prima dell'apertura.
 
 Le tab per più pratiche usano `sessionStorage.activeStudentAppId`. `localStorage.hiddenStudentApps` nasconde una pratica chiusa solo dal browser, non la elimina. Le date mostrano limiti diversi dal wizard nuovo: First Semester arriva al 31 marzo, Second e Full Year al 30 ottobre. 
 
-#### `app/templates/student_grades.html`
+#### `../app/templates/student_grades.html`
 
 Form POST di valutazione per gli esami della pratica, con voti, lode e data. I nomi dei campi includono l'ID del mapping; il datepicker limita la data tra arrivo e rientro, con fallback a oggi. La lode viene mostrata se il voto è `30` o inizia con `A` e viene deselezionata quando il voto cambia.
 
 Il submit verifica la form, mostra overlay di successo e usa il submit nativo dopo un ritardo. Come nelle altre pagine, l'animazione non è una risposta asincrona del server.
 
-#### `app/templates/student_history.html`
+#### `../app/templates/student_history.html`
 
 Elenca le pratiche storiche in card espandibili. Il dettaglio mostra note, esami e timeline di documenti/fasi costruita con Jinja, usando filtri per selezionare upload e rifiuti. L'ordine è derivato dalle date disponibili nei record. 
 
-#### `app/templates/student_sedi.html`
+#### `../app/templates/student_sedi.html`
 
 Mostra le istituzioni partner come card con ricerca client-side su nome, città e paese. Il contatore e lo stato delle sedi si aggiornano nascondendo le card non corrispondenti. Logo, sito e stato sono forniti dal server.
 
 
 ### Area docente
 
-#### `app/templates/lecturer_dashboard.html`
+#### `../app/templates/lecturer_dashboard.html`
 
 Raggruppa pratiche per studente e per fase di valutazione. Mostra documenti, esami precedenti/attuali e azioni di approvazione o rifiuto. I form puntano a `lecturer.evaluate`; il JavaScript apre una conferma o una modale di rifiuto, imposta action e hidden field e poi lascia al server il commit.
 
 La ricerca filtra il testo delle card visibili; le tab cambiano fase. Le modali vengono spostate nel `body` e chiuse da backdrop/Escape.
 
 
-#### `app/templates/lecturer_history.html`
+#### `../app/templates/lecturer_history.html`
 
 Archivio docente con righe ricercabili e modali di dettaglio pre-renderizzate per ogni pratica. Il dettaglio comprende dati pratica, documenti, esami e timeline Jinja. La ricerca aggiorna contatore e riga “nessun risultato” senza nuove richieste HTTP; Escape chiude la modale attiva.
 
 ### Area staff
 
-#### `app/templates/staff_dashboard.html`
+#### `../app/templates/staff_dashboard.html`
 
 Dashboard operativa dello staff con pratiche da gestire, tab “tutte”, fase 1 e fase 3, card dossier, documenti e mapping esami. Le azioni di valutazione usano form POST verso `staff.evaluate`; il rifiuto richiede motivazione nella modale. La ricerca agisce sul testo delle card e viene reinizializzata quando cambia tab.
 
 
-#### `app/templates/staff_archive.html`
+#### `../app/templates/staff_archive.html`
 
 Archivio globale delle pratiche con tabella, modali di dettaglio pre-renderizzate, timeline e filtri. 
 
-#### `app/templates/staff_statistics.html`
+#### `../app/templates/staff_statistics.html`
 
 Pagina analytics con KPI totali, studenti attivi, sedi partner e docenti, cinque grafici e leaderboard delle istituzioni. Riceve `data` serializzato con `tojson`. Chart.js costruisce linea per anni, doughnut per stati, barre per periodi, corsi e dipartimenti; il leaderboard viene composto in `innerHTML`, con fallback ui-avatars per loghi mancanti.
 
 Il pulsante PDF usa jsPDF: genera sfondo scuro, KPI, immagini dei canvas e righe leaderboard, quindi salva un file con data corrente. l'esportazione è interamente client-side e non crea un report lato server.
 
-#### `app/templates/staff_institutions.html`
+#### `../app/templates/staff_institutions.html`
 
 Registro delle istituzioni con ricerca, ordinamento e modale di modifica. La form multipart gestisce nome, paese, città, URL, coordinate, stato e logo; i pulsanti collegano salvataggio, cancellazione e toggle di attivazione. L'ordinamento legge il testo delle celle e riorganizza le righe DOM.
 
 Il client controlla lunghezze e formato numerico delle coordinate, ma non verifica l'intervallo geografico completo. L'eliminazione e il vincolo con pratiche esistenti devono essere garantiti dal backend.
 
-#### `app/templates/staff_lecturers.html`
+#### `../app/templates/staff_lecturers.html`
 
 Directory docenti in sola consultazione. Ricerca e ordinamento agiscono sulle righe; una modale mostra le pratiche del docente usando tabelle già presenti nel DOM e copia il contenuto nel pannello di dettaglio. 
 
-#### `app/templates/staff_students.html`
+#### `../app/templates/staff_students.html`
 
 Directory studenti in sola consultazione, con ricerca, ordinamento e modali di secondo livello per le pratiche. I dettagli di pratica, timeline ed esami sono pre-renderizzati e mostrati su richiesta; Escape chiude prima il dettaglio più interno. 
 
 ### Area amministrativa
 
-#### `app/templates/db_admin.html`
+#### `../app/templates/db_admin.html`
 
 È la vista DB con otto tab: Users, Students, Lecturers, Staff, Institutions, Applications, Documents e Mapped Exams. Ogni tab mostra colonne del modello, badge per valori null/booleani, logo o URL quando disponibili e azioni di cancellazione. I pulsanti di svuotamento chiamano `admin.clear_table`; le righe chiamano `admin.delete_record`.
 
@@ -404,11 +404,11 @@ Directory studenti in sola consultazione, con ricerca, ordinamento e modali di s
 
 ## 8. Dati statici e dipendenze esterne
 
-### `app/static/data/departments.json`
+### `../app/static/data/departments.json`
 
 Catalogo di dipartimenti usato dalla registrazione. Il JavaScript lo legge con `fetch`, crea option per il select e registra l'errore solo in console. Se il file non è raggiungibile, la pagina resta renderizzata ma il select può rimanere vuoto.
 
-### `app/static/data/exams_list.json`
+### `../app/static/data/exams_list.json`
 
 Catalogo degli esami locali e dei corsi di studio. Registrazione usa i corsi distinti; wizard studente filtra per `study_course` e popola codice, titolo e crediti.
 

@@ -12,22 +12,20 @@ Il perimetro comprende configurazione, avvio, modelli, autenticazione, moduli op
 1. [Finalità e architettura](#architettura)
 2. [Struttura del progetto e nomi dei file](#struttura)
 3. [Documentazione per file](#file)
-   - [`.env`](#env)
-   - [`config.py`](#config)
-   - [`app/__init__.py`](#factory)
-   - [`app/models.py`](#models)
-   - [`app/auth.py`](#auth)
-   - [`app/student.py`](#student)
-   - [`app/lecturer.py`](#lecturer)
-   - [`app/overseas_staff.py`](#staff)
-   - [`app/admin.py`](#admin)
-   - [`run.py`](#run)
-   - [`test_db.py`](#test-db)
-   - [`seed_db.py`](#seed)
+   - [`../.env`](#env)
+   - [`../config.py`](#config)
+   - [`../app/__init__.py`](#factory)
+   - [`../app/models.py`](#models)
+   - [`../app/auth.py`](#auth)
+   - [`../app/student.py`](#student)
+   - [`../app/lecturer.py`](#lecturer)
+   - [`../app/overseas_staff.py`](#staff)
+   - [`../app/admin.py`](#admin)
+   - [`../run.py`](#run)
+   - [`../seed_db.py`](#seed)
    - [`heavy_seed.py`](#heavy-seed)
-   - [`cleandb.py`](#clean-db)
-   - [`requirements.txt`](#requirements)
-   - [`.gitignore`](#gitignore)
+   - [`../requirements.txt`](#requirements)
+   - [`../.gitignore`](#gitignore)
 4. [Ciclo di vita della mobilità](#workflow)
 5. [Collegamento con template e dati statici](#frontend)
 6. [Concetti trasversali e precisazioni tecniche](#precisazioni)
@@ -73,7 +71,7 @@ flowchart TD
 
 ### Tecnologie impiegate
 
-Le versioni riportate sono quelle dichiarate in `requirements.txt`.
+Le versioni riportate sono quelle dichiarate in `../requirements.txt`.
 
 | Tecnologia | Versione dichiarata | Impiego |
 | --- | --- | --- |
@@ -83,7 +81,7 @@ Le versioni riportate sono quelle dichiarate in `requirements.txt`.
 | Flask-Login | 0.6.3 | Gestione dell'utente autenticato e protezione delle rotte con login. |
 | Werkzeug | 3.1.8 | Verifica delle password e trattamento dei nomi dei file. |
 | itsdangerous | 2.2.0 | Token firmati con scadenza per il recupero della password. |
-| python-dotenv | 1.2.3 | Caricamento della configurazione locale da `.env`. |
+| python-dotenv | 1.2.3 | Caricamento della configurazione locale da `../.env`. |
 | psycopg2-binary | 2.9.12 | Driver di connessione a PostgreSQL. |
 | Jinja2 | 3.1.6 | Generazione delle pagine HTML a partire dai template. |
 
@@ -136,9 +134,9 @@ Ogni scheda descrive responsabilità, funzionamento, collegamenti e termini tecn
 
 <a id="env"></a>
 
-### 3.1 `.env` — Parametri dell'ambiente
+### 3.1 `../.env` — Parametri dell'ambiente
 
-**Responsabilità.** Raccoglie i valori che dipendono dalla macchina o dall'ambiente di esecuzione. `config.py` ne richiede il caricamento con `load_dotenv()` usando un percorso relativo alla root del progetto. I valori reali del file non sono riportati in questa documentazione.
+**Responsabilità.** Raccoglie i valori che dipendono dalla macchina o dall'ambiente di esecuzione. `../config.py` ne richiede il caricamento con `load_dotenv()` usando un percorso relativo alla root del progetto. I valori reali del file non sono riportati in questa documentazione.
 
 | Variabile letta dal codice | Utilizzo |
 | --- | --- |
@@ -146,10 +144,10 @@ Ogni scheda descrive responsabilità, funzionamento, collegamenti e termini tecn
 | `DB_USER`, `DB_PASSWORD` | Credenziali di connessione al database. |
 | `DB_HOST`, `DB_PORT` | Indirizzo e porta del server PostgreSQL. |
 | `DB_NAME` | Nome del database da utilizzare. |
-| `FLASK_DEBUG` | Attivazione del debug nel percorso di avvio di `run.py`. |
-| `PORT` | Porta HTTP usata da `run.py`. |
+| `FLASK_DEBUG` | Attivazione del debug nel percorso di avvio di `../run.py`. |
+| `PORT` | Porta HTTP usata da `../run.py`. |
 
-La separazione tra codice e configurazione segue il principio di configurazione esterna comunemente associato alla metodologia Twelve-Factor App. Non dimostra, da sola, l'adozione di tutti i dodici fattori. `.gitignore` contiene la regola per escludere `.env` dal normale tracciamento dei nuovi file.
+La separazione tra codice e configurazione segue il principio di configurazione esterna comunemente associato alla metodologia Twelve-Factor App. Non dimostra, da sola, l'adozione di tutti i dodici fattori. `../.gitignore` contiene la regola per escludere `.env` dal normale tracciamento dei nuovi file.
 
 **Glossario del file**
 
@@ -166,13 +164,13 @@ La separazione tra codice e configurazione segue il principio di configurazione 
 
 <a id="config"></a>
 
-### 3.2 `config.py` — Configurazione dell'applicazione
+### 3.2 `../config.py` — Configurazione dell'applicazione
 
-**Sorgente:** [config.py](config.py).
+**Sorgente:** [config.py](../config.py).
 
 **Responsabilità.** Traduce i parametri dell'ambiente nella classe `Config`, poi caricata dall'Application Factory tramite `app.config.from_object()`.
 
-Il modulo calcola `BASE_DIR`, carica `.env` e costruisce `SQLALCHEMY_DATABASE_URI`. Se `DB_PASSWORD` è vuota, produce una URI priva della componente password. I valori predefiniti comprendono host `localhost`, porta `5432`, utente `postgres` e database `overseashub_db`.
+Il modulo calcola `BASE_DIR`, carica `../.env` e costruisce `SQLALCHEMY_DATABASE_URI`. Se `DB_PASSWORD` è vuota, produce una URI priva della componente password. I valori predefiniti comprendono host `localhost`, porta `5432`, utente `postgres` e database `overseashub_db`.
 
 Imposta inoltre:
 
@@ -182,14 +180,14 @@ Imposta inoltre:
 
 Il limite di dimensione limita le richieste accettate dall'applicazione; non è una protezione completa contro ogni forma di sovraccarico.
 
-**Collegamenti.** Utilizzato da `app/__init__.py`; influenza l'accesso al database, le sessioni e gli upload dei Blueprint.
+**Collegamenti.** Utilizzato da `../app/__init__.py`; influenza l'accesso al database, le sessioni e gli upload dei Blueprint.
 
 **Glossario del file**
 
 | Termine | Significato nel progetto |
 | --- | --- |
 | Classe di configurazione | Oggetto Python che raccoglie le impostazioni caricate nell'applicazione. |
-| `python-dotenv` | Libreria che legge le coppie chiave-valore del file `.env`. |
+| `python-dotenv` | Libreria che legge le coppie chiave-valore del file `../.env`. |
 | Fallback | Valore usato quando il parametro esterno non è disponibile. |
 | Dialetto SQL | Adattamento delle operazioni SQLAlchemy al motore utilizzato, qui PostgreSQL. |
 | Payload HTTP | Corpo di una richiesta, comprendente i dati dei form e degli upload. |
@@ -198,7 +196,7 @@ Il limite di dimensione limita le richieste accettate dall'applicazione; non è 
 
 <a id="factory"></a>
 
-### 3.3 `app/__init__.py` — Application Factory
+### 3.3 `../app/__init__.py` — Application Factory
 
 **Sorgente:** [app/__init__.py](app/__init__.py).
 
@@ -640,46 +638,20 @@ Il blocco finale legge `FLASK_DEBUG` e `PORT` e chiama `app.run(host='0.0.0.0', 
 | Binding | Associazione del server a interfaccia e porta. `127.0.0.1` limita al loopback; `0.0.0.0` indica tutte le interfacce IPv4. |
 | Migrazione | Modifica versionata dello schema esistente. Nel progetto esaminato non è presente una configurazione di migrazioni. |
 
-<a id="test-db"></a>
-
-### 3.11 `test_db.py` — Diagnostica della connessione
-
-**Sorgente:** [test_db.py](test_db.py).
-
-**Responsabilità.** Controlla la possibilità di interrogare PostgreSQL ed elenca le tabelle visibili, senza creare tabelle né modificare i record.
-
-`test_connection()` costruisce l'applicazione e ne apre il contesto. Esegue `db.session.execute(text('SELECT 1'))` per controllare la connessione, poi usa `inspect(db.engine).get_table_names()` per ottenere i nomi delle tabelle. Termina con codice `0` se trova tutte le tabelle ; usa `1` se non ci sono tabelle o intercetta un `SQLAlchemyError`.
-
-
-**Glossario del file**
-
-| Termine | Significato nel progetto |
-| --- | --- |
-| Script diagnostico | Programma di supporto che aiuta a isolare problemi di configurazione o accesso ai dati. |
-| Health check / ping | Controllo di raggiungibilità; qui è realizzato con `SELECT 1`. |
-| Raw SQL | Istruzione SQL scritta esplicitamente, racchiusa in `text()`. |
-| Introspezione / reflection | Lettura della struttura del database già esistente; qui limitata ai nomi delle tabelle. |
-| Metadati | Informazioni sulla struttura, distinte dai record applicativi. |
-| Engine | Componente SQLAlchemy che gestisce connessioni, pool e dialetto. |
-| Session | Unità di lavoro ORM che gestisce gli oggetti e le operazioni transazionali. È distinta dalla sessione utente Flask. |
-| Read-only / DQL | Consultazione senza operazioni di inserimento, aggiornamento o cancellazione. |
-| Exit code | Risultato numerico del processo, utilizzabile da un eventuale sistema di automazione. |
-| `.env` | Sorgente locale dei parametri di connessione che lo script suggerisce di controllare in caso di errore. |
-
-<a id="seed"></a>
 
 ### 3.12 `seed_db.py` — Anagrafiche dimostrative
 
 **Sorgente:** [seed_db.py](seed_db.py).
 
-**Responsabilità.** Inserisce o aggiorna una base di utenti e istituzioni utile a provare il flusso dell'applicazione partendo dalle anagrafiche. Non crea pratiche di mobilità, documenti o esami.
+**Responsabilità.** Si occupa di verificare/creare tutte le tabelle del database tramite db.create_all() sfruttando i modelli ORM, e successivamente inserisce o aggiorna una base di utenti e istituzioni utile a provare il flusso dell'applicazione.
 
-| Funzione | Criterio di ricerca | Comportamento |
-| --- | --- | --- |
-| `upsert_user(email, **kwargs)` | Email dell'utente | Aggiorna gli attributi oppure crea `User`, quindi esegue `flush()`. |
-| `upsert_profile(model_class, user_id, **kwargs)` | ID condiviso con l'utente | Aggiorna oppure inserisce il profilo specifico. |
-| `upsert_institution(name, **kwargs)` | Nome dell'istituzione | Aggiorna oppure inserisce la sede. |
-| `populate_database()` | Insieme dei dati demo | Esegue il popolamento e conferma le modifiche. |
+| Funzione | Comportamento |
+| ---  | --- |
+| `db.create_all()`| Inizializzazione dello schema (tabelle ed enum) sul database configurato. |
+| `upsert_user(email, **kwargs)`  | Aggiorna gli attributi oppure crea `User`, quindi esegue `flush()`. |
+| `upsert_profile(model_class, user_id, **kwargs)`  | Aggiorna oppure inserisce il profilo specifico. |
+| `upsert_institution(name, **kwargs)`  | Aggiorna oppure inserisce la sede. |
+| `populate_database()` | Esegue il popolamento e conferma le modifiche. |
 
 Le funzioni seguono lo schema applicativo **cerca → aggiorna oppure inserisci**. Non utilizzano un'istruzione PostgreSQL nativa `ON CONFLICT`. `flush()` consente di ottenere l'ID del nuovo utente prima di collegare il profilo, senza concludere la transazione.
 
@@ -730,40 +702,6 @@ Il file costituisce un generatore di scenari dimostrativi, non una prova della c
 | Relazione 1:1 | Legame a chiave condivisa fra utente e singolo profilo. |
 | Determinismo | Riproducibilità degli stessi risultati con gli stessi ingressi e stato iniziale. |
 
-<a id="clean-db"></a>
-
-### 3.14 `cleandb.py` — Svuotamento dei record
-
-**Sorgente:** [cleandb.py](cleandb.py).
-
-**Responsabilità.** Elimina i record delle otto tabelle mantenendone la struttura. La funzione principale è `wipe_database()`.
-
-Prima di creare l'applicazione richiede una frase di conferma e due ulteriori risposte affermative. Queste verifiche riducono l'esecuzione accidentale.
-
-Le cancellazioni massive sono ordinate in base alle dipendenze:
-
-```text
-MappedExam → Document → MobilityApplication → HostInstitution
-           → Student → Lecturer → OverseasStaff → User
-```
-
-
-La procedura non elimina PDF o loghi dal filesystem e non contiene istruzioni esplicite per reimpostare le sequenze degli identificatori.
-
-**Glossario del file**
-
-| Termine | Significato nel progetto |
-| --- | --- |
-| Wipe | Svuotamento completo dei dati interessati dalla procedura. |
-| Conferma multipla | Passaggi interattivi che aiutano a evitare avvii accidentali. |
-| Ordine delle dipendenze | Cancellazione dei record figli prima dei genitori a cui fanno riferimento. |
-| Entità foglia / radice | Record più dipendenti, come gli esami, e record di base, come gli utenti. |
-| DML / `DELETE` | Modifica delle righe che conserva la definizione delle tabelle. |
-| Atomicità | Conferma dell'intero insieme di cancellazioni oppure annullamento delle modifiche non confermate. |
-| Integrità referenziale | Coerenza delle FK che l'ordine di cancellazione intende rispettare. |
-| Rollback | Annullamento della transazione in caso di errore. |
-
-<a id="requirements"></a>
 
 ### 3.15 `requirements.txt` — Dipendenze Python
 
