@@ -1,0 +1,779 @@
+<!--
+=======================================================================
+OverseasHub - Lecturer Dashboard
+=======================================================================
+
+Primary evaluation console for academic staff. Handles Learning 
+Agreements, in-flight modifications, and final grade transcriptions.
+
+=======================================================================
+-->
+{% extends "base.html" %}
+
+{% block styles %}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+
+{% block content %}
+
+
+{% include 'components/dashboard_navbar.html' %}
+
+<!-- Application State Jinja Logic -->
+{% set pratiche_fase1 = pratiche_in_attesa | selectattr('application_status', 'equalto', 'WaitingProf') | list %}
+{% set pratiche_fase2 = pratiche_in_attesa | selectattr('application_status', 'equalto', 'MobilityModificationPending') | list %}
+{% set pratiche_fase3 = pratiche_in_attesa | selectattr('application_status', 'equalto', 'WaitingProfRecognition') | list %}
+{% set tutti_studenti = (pratiche_in_attesa|default([])) + (pratiche_storico|default([])) %}
+
+<main class="dash-container">
+    
+    <header class="dash-header" style="margin-bottom: 25px; padding-bottom: 15px; border-bottom: 1px solid var(--glass-border);">
+        <div class="user-info">
+            <h1 style="font-size: 2.4rem; color: #fff; font-weight: 700; letter-spacing: -0.5px;">Registro Valutazioni Docente</h1>
+            <p style="font-size: 1.05rem; margin-top: 8px;">
+                <span style="color: var(--text-light);"><i class="fa-solid fa-chalkboard-user" style="color: var(--primary-accent);"></i> Prof. <strong>{{ current_user.first_name }} {{ current_user.last_name }}</strong></span>
+                <span style="color: rgba(255,255,255,0.2); margin: 0 10px;">|</span>
+                <span style="color: var(--text-muted);"><i class="fa-solid fa-building-columns"></i> {{ current_user.lecturer.department if current_user.lecturer else 'Ateneo' }}</span>
+            </p>
+        </div>
+    </header>
+
+    <!-- INTERACTIVE DASHBOARD -->
+    <div class="kpi-grid">
+        <div class="kpi-card-interactive kpi-yellow" onclick="switchTab('fase1')" title="Vai alle pratiche in Pre-partenza">
+            <div style="background: rgba(245, 158, 11, 0.12); color: var(--amber-accent); width: 58px; height: 58px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; border: 1px solid rgba(245,158,11,0.25);">
+                <i class="fa-solid fa-file-signature"></i>
+            </div>
+            <div>
+                <span style="display: block; color: var(--text-muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; margin-bottom: 4px;">L.A. Pre-partenza</span>
+                <h3 style="color: #fff; font-size: 1.8rem; margin: 0; line-height: 1;">{{ pratiche_fase1|length }}</h3>
+            </div>
+            <i class="fa-solid fa-arrow-right" style="position: absolute; right: 25px; color: rgba(255,255,255,0.1); font-size: 1.3rem;"></i>
+        </div>
+        
+        <div class="kpi-card-interactive kpi-purple" onclick="switchTab('fase2')" title="Vai alle Modifiche in Itinere">
+            <div style="background: rgba(192, 132, 252, 0.12); color: var(--purple-accent); width: 58px; height: 58px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; border: 1px solid rgba(192,132,252,0.25);">
+                <i class="fa-solid fa-plane-up"></i>
+            </div>
+            <div>
+                <span style="display: block; color: var(--text-muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; margin-bottom: 4px;">Modifiche in Itinere</span>
+                <h3 style="color: #fff; font-size: 1.8rem; margin: 0; line-height: 1;">{{ pratiche_fase2|length }}</h3>
+            </div>
+            <i class="fa-solid fa-arrow-right" style="position: absolute; right: 25px; color: rgba(255,255,255,0.1); font-size: 1.3rem;"></i>
+        </div>
+        
+        <div class="kpi-card-interactive kpi-green" onclick="switchTab('fase3')" title="Vai alle pratiche di Riconoscimento">
+            <div style="background: rgba(16, 185, 129, 0.12); color: var(--emerald-accent); width: 58px; height: 58px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; border: 1px solid rgba(16,185,129,0.25);">
+                <i class="fa-solid fa-stamp"></i>
+            </div>
+            <div>
+                <span style="display: block; color: var(--text-muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; margin-bottom: 4px;">Convalida Voti</span>
+                <h3 style="color: #fff; font-size: 1.8rem; margin: 0; line-height: 1;">{{ pratiche_fase3|length }}</h3>
+            </div>
+            <i class="fa-solid fa-arrow-right" style="position: absolute; right: 25px; color: rgba(255,255,255,0.1); font-size: 1.3rem;"></i>
+        </div>
+    </div>
+
+    <!-- TABS NAVIGATION STRIP -->
+    <div class="academic-tabs-container">
+        <div class="modern-tabs">
+            <button class="tab-btn active" onclick="switchTab('fase1')">
+                <i class="fa-solid fa-file-contract"></i> Pre-partenza <span class="tab-badge">{{ pratiche_fase1|length }}</span>
+            </button>
+            <button class="tab-btn" onclick="switchTab('fase2')">
+                <i class="fa-solid fa-plane-departure"></i> In Mobilità <span class="tab-badge">{{ pratiche_fase2|length }}</span>
+            </button>
+            <button class="tab-btn" onclick="switchTab('fase3')">
+                <i class="fa-solid fa-graduation-cap"></i> Riconoscimento <span class="tab-badge">{{ pratiche_fase3|length }}</span>
+            </button>
+            <button class="tab-btn" onclick="switchTab('studenti')">
+                <i class="fa-solid fa-users"></i> I Miei Studenti <span class="tab-badge">{{ tutti_studenti | map(attribute='student_id') | unique | list | length }}</span>
+            </button>
+        </div>
+        
+        <div class="search-input-wrapper">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" class="dossierSearch" data-target="dynamicContainer" placeholder="Cerca matricola o studente...">
+        </div>
+    </div>
+
+    <!-- SYSTEM ALERTS -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div style="margin: 0 0 25px 0;">
+                {% for category, msg in messages %}
+                    <div style="padding: 15px 20px; border-radius: 12px; font-weight: 600; display: flex; align-items: center; gap: 10px; font-size: 0.92rem;
+                        {% if category == 'danger' %} background: rgba(239,68,68,0.1); color: #ef4444; border: 1px solid rgba(239,68,68,0.3);
+                        {% elif category == 'success' %} background: rgba(16,185,129,0.1); color: #10b981; border: 1px solid rgba(16,185,129,0.3);
+                        {% elif category == 'warning' %} background: rgba(252,211,77,0.1); color: #fcd34d; border: 1px solid rgba(252,211,77,0.3);
+                        {% else %} background: rgba(61,139,255,0.1); color: var(--primary-accent); border: 1px solid rgba(61,139,255,0.3); {% endif %}">
+                        <i class="fa-solid fa-circle-info"></i> {{ msg }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <div id="dynamicContainer">
+        
+        <!-- ==============================================
+             TAB 1: PRE-PARTENZA (Learning Agreement)
+             ============================================== -->
+        <div id="tab-fase1" class="tab-content active">
+            {% if pratiche_fase1 %}
+                {% for p in pratiche_fase1 %}
+                <article class="prof-dossier-card task-la dossier-wrapper">
+                    <div class="dossier-header-prof">
+                        <div style="display: flex; align-items: center; gap: 18px;">
+                            <img src="https://ui-avatars.com/api/?name={{ p.student.user.first_name }}+{{ p.student.user.last_name }}&background=1e2538&color=fff&size=56" alt="Avatar" style="border-radius: 50%; border: 2px solid rgba(255,255,255,0.15);">
+                            <div>
+                                <h3 style="font-size: 1.3rem; color: #ffffff; margin: 0 0 4px 0; font-weight: 700;">{{ p.student.user.last_name }} {{ p.student.user.first_name }}</h3>
+                                <span style="font-size: 0.85rem; color: var(--text-muted);">
+                                    Mat. <strong style="color: #fff;">{{ p.student.matriculation_number }}</strong> <span style="margin:0 6px; opacity: 0.4;">|</span> {{ p.student.study_course }}
+                                </span>
+                            </div>
+                        </div>
+                        <div>
+                            <span class="status-badge" style="background: rgba(245, 158, 11, 0.14); color: var(--amber-accent); border: 1px solid rgba(245, 158, 11, 0.35);"><i class="fa-solid fa-file-contract"></i> Nuovo Learning Agreement</span>
+                        </div>
+                    </div>
+
+                    <div class="prof-info-grid">
+                        <div class="prof-info-box">
+                            <span style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 5px; letter-spacing: 0.05em;">Istituzione Ospitante</span>
+                            <strong style="color: white; font-size: 1rem;"><i class="fa-solid fa-building-columns" style="color: var(--primary-accent); margin-right: 5px;"></i> {{ p.institution.institution_name }}</strong><br>
+                            <span style="font-size: 0.82rem; color: var(--text-muted);">{{ p.institution.city }}, {{ p.institution.country }}</span>
+                        </div>
+                        <div class="prof-info-box" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+                            <div>
+                                <span style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 5px; letter-spacing: 0.05em;">Periodo Previsto</span>
+                                <strong style="color: white; font-size: 1rem;">
+                                    {% if p.expected_period == 'FirstSemester' %}Primo Semestre
+                                    {% elif p.expected_period == 'SecondSemester' %}Secondo Semestre
+                                    {% else %}Intero Anno{% endif %}
+                                </strong><br>
+                                <span style="font-size: 0.82rem; color: var(--text-muted);">A.A. {{ p.academic_year }}</span>
+                            </div>
+                            <div style="text-align: right;">
+                                <span style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 5px; letter-spacing: 0.05em;">Date Mobilità</span>
+                                <strong style="color: white; font-size: 0.95rem;">
+                                    <i class="fa-regular fa-calendar-check" style="color: var(--amber-accent); margin-right: 5px;"></i>
+                                    {{ p.arrival_date.strftime('%d/%m/%Y') if p.arrival_date else 'N/D' }} ➔ {{ p.return_date.strftime('%d/%m/%Y') if p.return_date else 'N/D' }}
+                                </strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if p.notes %}
+                    <div style="padding: 0 30px 10px 30px;">
+                        <div style="background: rgba(61,139,255,0.04); padding: 14px 18px; border-radius: 12px; border-left: 3px solid var(--primary-accent);">
+                            <span style="font-size: 0.72rem; color: var(--primary-accent); text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 4px;"><i class="fa-solid fa-message"></i> Note Studente:</span>
+                            <p style="margin: 0; font-size: 0.88rem; color: var(--text-light); line-height: 1.45;">{{ p.notes }}</p>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Tabella Pre-Partenza -->
+                    <div style="padding: 10px 30px 30px 30px;">
+                        <h4 style="color: var(--primary-accent); font-size: 0.85rem; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700;">
+                            <i class="fa-solid fa-file-contract"></i> Proposta Learning Agreement
+                        </h4>
+                        <div class="glass-table-wrapper">
+                            <table class="glass-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 45%;">Esame Estero (Host)</th>
+                                        <th style="width: 10%; text-align: center;">CFU</th>
+                                        <th style="width: 45%;">Esame Ca' Foscari (Local)</th>
+                                        <th style="width: 10%; text-align: center;">CFU</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for exam in p.display_exams %}
+                                    <tr>
+                                        <td><span style="font-size: 0.72rem; color: var(--text-muted); font-family: monospace;">[{{ exam.foreign_code }}]</span> <strong style="color:#fff; font-size: 0.95rem;">{{ exam.foreign_title }}</strong></td>
+                                        <td style="text-align: center;"><span class="cfu-badge">{{ exam.foreign_credits }}</span></td>
+                                        <td><span style="font-size: 0.72rem; color: var(--text-muted); font-family: monospace;">[{{ exam.local_code }}]</span> <strong style="color:#fff; font-size: 0.95rem;">{{ exam.local_title }}</strong></td>
+                                        <td style="text-align: center;"><span class="cfu-badge">{{ exam.local_credits }}</span></td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="dossier-footer-prof">
+                        {% set doc = p.documents | selectattr('type', 'equalto', 'LA') | list | first %}
+                        {% if doc %}
+                        <a href="{{ doc.file_url }}" download target="_blank" class="btn-outline">
+                            <i class="fa-solid fa-file-pdf" style="color: #ef4444;"></i> Scarica PDF Proposta
+                        </a>
+                        {% else %}
+                        <span style="color: var(--danger-accent); font-size: 0.85rem;"><i class="fa-solid fa-triangle-exclamation"></i> Nessun PDF allegato</span>
+                        {% endif %}
+
+                        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                            <button type="button" class="btn-danger-outline" onclick="openRejectModal({{ p.application_id }}, '{{ p.student.user.first_name }} {{ p.student.user.last_name }}', 'WaitingProf')">
+                                <i class="fa-solid fa-xmark"></i> Richiedi Modifiche
+                            </button>
+                            <form action="{{ url_for('lecturer.evaluate_application', app_id=p.application_id) }}" method="POST" style="margin: 0;" onsubmit="askConfirm(event, 'Approva Learning Agreement', 'Stai per approvare il piano di studi iniziale per lo studente <strong style=\'color:#fff;\'>{{ p.student.user.first_name }} {{ p.student.user.last_name }}</strong>.<br><br>Il L.A. passerà all\'Ufficio Overseas per l\'autorizzazione definitiva alla partenza.', this, 'success', '<i class=\'fa-solid fa-file-signature\'></i>')">
+                                <input type="hidden" name="action" value="approve">
+                                <button type="submit" class="btn-primary-custom" style="background: var(--emerald-accent) !important;">
+                                    <i class="fa-solid fa-check"></i> Approva Proposta
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </article>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state-card">
+                    <div style="background: rgba(245, 158, 11, 0.08); width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
+                        <i class="fa-solid fa-file-contract" style="font-size: 2.5rem; color: var(--amber-accent);"></i>
+                    </div>
+                    <h3 style="color: #fff; font-size: 1.4rem; margin-bottom: 8px;">Nessuna pratica in valutazione</h3>
+                    <p style="color: var(--text-muted); font-size: 1rem; margin: 0; max-width: 400px; margin: 0 auto;">Hai già valutato tutti i Learning Agreement degli studenti in partenza.</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- ==============================================
+             TAB 2: IN MOBILITÀ (Modifiche in itinere)
+             ============================================== -->
+        <div id="tab-fase2" class="tab-content">
+            {% if pratiche_fase2 %}
+                {% for p in pratiche_fase2 %}
+                <article class="prof-dossier-card task-mod dossier-wrapper">
+                    <div class="dossier-header-prof">
+                        <div style="display: flex; align-items: center; gap: 18px;">
+                            <img src="https://ui-avatars.com/api/?name={{ p.student.user.first_name }}+{{ p.student.user.last_name }}&background=1e2538&color=fff&size=56" alt="Avatar" style="border-radius: 50%; border: 2px solid rgba(255,255,255,0.15);">
+                            <div>
+                                <h3 style="font-size: 1.3rem; color: #ffffff; margin: 0 0 4px 0; font-weight: 700;">{{ p.student.user.last_name }} {{ p.student.user.first_name }}</h3>
+                                <span style="font-size: 0.85rem; color: var(--text-muted);">
+                                    Mat. <strong style="color: #fff;">{{ p.student.matriculation_number }}</strong> <span style="margin:0 6px; opacity: 0.4;">|</span> {{ p.student.study_course }}
+                                </span>
+                            </div>
+                        </div>
+                        <div>
+                            <span class="status-badge" style="background: rgba(168, 85, 247, 0.14); color: var(--purple-accent); border: 1px solid rgba(168, 85, 247, 0.35);"><i class="fa-solid fa-plane-up"></i> Modifica in Itinere</span>
+                        </div>
+                    </div>
+
+                    <div class="prof-info-grid">
+                        <div class="prof-info-box">
+                            <span style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 5px; letter-spacing: 0.05em;">Istituzione Ospitante</span>
+                            <strong style="color: white; font-size: 1rem;"><i class="fa-solid fa-building-columns" style="color: var(--primary-accent); margin-right: 5px;"></i> {{ p.institution.institution_name }}</strong><br>
+                            <span style="font-size: 0.82rem; color: var(--text-muted);">{{ p.institution.city }}, {{ p.institution.country }}</span>
+                        </div>
+                        <div class="prof-info-box" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+                            <div>
+                                <span style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 5px; letter-spacing: 0.05em;">Periodo Accademico</span>
+                                <strong style="color: white; font-size: 1rem;">
+                                    {% if p.expected_period == 'FirstSemester' %}Primo Semestre
+                                    {% elif p.expected_period == 'SecondSemester' %}Secondo Semestre
+                                    {% else %}Intero Anno{% endif %}
+                                </strong><br>
+                                <span style="font-size: 0.82rem; color: var(--text-muted);">A.A. {{ p.academic_year }}</span>
+                            </div>
+                            <div style="text-align: right;">
+                                <span style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 5px; letter-spacing: 0.05em;">Date Mobilità Registrate</span>
+                                <strong style="color: white; font-size: 0.95rem;">
+                                    <i class="fa-regular fa-calendar-check" style="color: var(--purple-accent); margin-right: 5px;"></i>
+                                    {{ p.arrival_date.strftime('%d/%m/%Y') if p.arrival_date else 'N/D' }} ➔ {{ p.return_date.strftime('%d/%m/%Y') if p.return_date else 'N/D' }}
+                                </strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if p.notes %}
+                    <div style="padding: 0 30px 10px 30px;">
+                        <div style="background: rgba(168,85,247,0.04); padding: 14px 18px; border-radius: 12px; border-left: 3px solid var(--purple-accent);">
+                            <span style="font-size: 0.72rem; color: var(--purple-accent); text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 4px;"><i class="fa-solid fa-message"></i> Annotazioni Studente:</span>
+                            <p style="margin: 0; font-size: 0.88rem; color: var(--text-light); line-height: 1.45;">{{ p.notes }}</p>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Tabella Confronto Modifica in Itinere -->
+                    <div style="padding: 10px 30px 30px 30px;">
+                        <h4 style="color: var(--purple-accent); font-size: 0.85rem; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700;">
+                            <i class="fa-solid fa-right-left"></i> Confronto Modifica Piano Studi
+                        </h4>
+                        
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                            
+                            <!-- TABELLA SINISTRA: ATTUALE (PRECEDENTE) -->
+                            <div style="opacity: 0.75;">
+                                <h5 style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 8px; text-transform: uppercase; font-weight: 700;">Attuale (Precedente)</h5>
+                                <div class="glass-table-wrapper">
+                                    <table class="glass-table">
+                                        <thead>
+                                            <tr>
+                                                <th style="width: 40%;">Esame Estero (Host)</th>
+                                                <th style="width: 10%; text-align: center;">CFU</th>
+                                                <th style="width: 40%;">Esame Ca' Foscari (Local)</th>
+                                                <th style="width: 10%; text-align: center;">CFU</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for exam in p.old_exams %}
+                                                <tr>
+                                                    <td>
+                                                        <span style="font-size: 0.72rem; color: var(--text-muted); font-family: monospace;">[{{ exam.foreign_code }}]</span> <strong>{{ exam.foreign_title }}</strong>
+                                                    </td>
+                                                    <td style="text-align: center;">
+                                                        <span class="cfu-badge">{{ exam.foreign_credits }}</span>
+                                                    </td>
+                                                    <td>
+                                                        <span style="font-size: 0.72rem; color: var(--text-muted); font-family: monospace;">[{{ exam.local_code }}]</span> <strong>{{ exam.local_title }}</strong>
+                                                    </td>
+                                                    <td style="text-align: center;">
+                                                        <span class="cfu-badge">{{ exam.local_credits }}</span>
+                                                    </td>
+                                                </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            
+                            <!-- TABELLA DESTRA: NUOVA PROPOSTA -->
+                            <div>
+                                <h5 style="font-size: 0.78rem; color: var(--purple-accent); margin-bottom: 8px; text-transform: uppercase; font-weight: 700;">Nuova Proposta</h5>
+                                <div class="glass-table-wrapper" style="border: 1px solid rgba(168, 85, 247, 0.35);">
+                                    <table class="glass-table">
+                                        <thead>
+                                            <tr>
+                                                <th style="width: 40%;">Esame Estero (Host)</th>
+                                                <th style="width: 10%; text-align: center;">CFU</th>
+                                                <th style="width: 40%;">Esame Ca' Foscari (Local)</th>
+                                                <th style="width: 10%; text-align: center;">CFU</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for exam in p.display_exams %}
+                                                <tr>
+                                                    <td>
+                                                        <span style="font-size: 0.72rem; color: var(--text-muted); font-family: monospace;">[{{ exam.foreign_code }}]</span> <strong style="color: var(--purple-accent);">{{ exam.foreign_title }}</strong>
+                                                    </td>
+                                                    <td style="text-align: center;">
+                                                        <span class="cfu-badge" style="border-color: rgba(168, 85, 247, 0.35); color: var(--purple-accent);">{{ exam.foreign_credits }}</span>
+                                                    </td>
+                                                    <td>
+                                                        <span style="font-size: 0.72rem; color: var(--text-muted); font-family: monospace;">[{{ exam.local_code }}]</span> <strong style="color: var(--purple-accent);">{{ exam.local_title }}</strong>
+                                                    </td>
+                                                    <td style="text-align: center;">
+                                                        <span class="cfu-badge" style="border-color: rgba(168, 85, 247, 0.35); color: var(--purple-accent);">{{ exam.local_credits }}</span>
+                                                    </td>
+                                                </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            
+                        </div>
+                    </div>
+
+                    <div class="dossier-footer-prof">
+                        {% set doc = p.documents | selectattr('type', 'equalto', 'LA') | list | last %}
+                        {% if doc %}
+                        <a href="{{ doc.file_url }}" download target="_blank" class="btn-outline">
+                            <i class="fa-solid fa-file-pdf" style="color: var(--purple-accent);"></i> Scarica PDF Modifica
+                        </a>
+                        {% else %}
+                        <span style="color: var(--danger-accent); font-size: 0.85rem;"><i class="fa-solid fa-triangle-exclamation"></i> Nessun PDF allegato</span>
+                        {% endif %}
+
+                        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                            <button type="button" class="btn-danger-outline" onclick="openRejectModal({{ p.application_id }}, '{{ p.student.user.first_name }} {{ p.student.user.last_name }}', 'MobilityModificationPending')">
+                                <i class="fa-solid fa-xmark"></i> Respingi Modifica
+                            </button>
+                            <form action="{{ url_for('lecturer.evaluate_application', app_id=p.application_id) }}" method="POST" style="margin: 0;" onsubmit="askConfirm(event, 'Approva Modifica in Itinere', 'Confermi di voler accettare il nuovo piano di studi proposto dallo studente <strong style=\'color:#fff;\'>{{ p.student.user.first_name }} {{ p.student.user.last_name }}</strong>?<br><br>Il precedente piano di studi verrà scartato e sostituito definitivamente da questo.', this, 'primary', '<i class=\'fa-solid fa-right-left\'></i>')">
+                                <input type="hidden" name="action" value="approve">
+                                <button type="submit" class="btn-primary-custom" style="background: var(--purple-accent) !important; color: white;">
+                                    <i class="fa-solid fa-check"></i> Accetta Modifica
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </article>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state-card">
+                    <div style="background: rgba(168, 85, 247, 0.08); width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
+                        <i class="fa-solid fa-plane-up" style="font-size: 2.5rem; color: var(--purple-accent);"></i>
+                    </div>
+                    <h3 style="color: #fff; font-size: 1.4rem; margin-bottom: 8px;">Nessuna modifica in sospeso</h3>
+                    <p style="color: var(--text-muted); font-size: 1rem; margin: 0; max-width: 400px; margin: 0 auto;">Gli studenti in mobilità non hanno richiesto variazioni al piano di studi iniziale.</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- ==============================================
+             TAB 3: RICONOSCIMENTO (Dopo il rientro)
+             ============================================== -->
+        <div id="tab-fase3" class="tab-content">
+            {% if pratiche_fase3 %}
+                {% for p in pratiche_fase3 %}
+                <article class="prof-dossier-card task-voti dossier-wrapper">
+                    <div class="dossier-header-prof">
+                        <div style="display: flex; align-items: center; gap: 18px;">
+                            <img src="https://ui-avatars.com/api/?name={{ p.student.user.first_name }}+{{ p.student.user.last_name }}&background=1e2538&color=fff&size=56" alt="Avatar" style="border-radius: 50%; border: 2px solid rgba(255,255,255,0.15);">
+                            <div>
+                                <h3 style="font-size: 1.3rem; color: #ffffff; margin: 0 0 4px 0; font-weight: 700;">{{ p.student.user.last_name }} {{ p.student.user.first_name }}</h3>
+                                <span style="font-size: 0.85rem; color: var(--text-muted);">
+                                    Mat. <strong style="color: #fff;">{{ p.student.matriculation_number }}</strong> <span style="margin:0 6px; opacity: 0.4;">|</span> {{ p.student.study_course }}
+                                </span>
+                            </div>
+                        </div>
+                        <div>
+                            <span class="status-badge" style="background: rgba(16, 185, 129, 0.14); color: var(--emerald-accent); border: 1px solid rgba(16, 185, 129, 0.35);"><i class="fa-solid fa-graduation-cap"></i> Riconoscimento Voti</span>
+                        </div>
+                    </div>
+
+                    <div class="prof-info-grid">
+                        <div class="prof-info-box">
+                            <span style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 5px; letter-spacing: 0.05em;">Istituzione Ospitante</span>
+                            <strong style="color: white; font-size: 1rem;"><i class="fa-solid fa-building-columns" style="color: var(--primary-accent); margin-right: 5px;"></i> {{ p.institution.institution_name }}</strong><br>
+                            <span style="font-size: 0.82rem; color: var(--text-muted);">{{ p.institution.city }}, {{ p.institution.country }}</span>
+                        </div>
+                        <div class="prof-info-box" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+                            <div>
+                                <span style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 5px; letter-spacing: 0.05em;">Periodo Svolto</span>
+                                <strong style="color: white; font-size: 1rem;">
+                                    {% if p.expected_period == 'FirstSemester' %}Primo Semestre
+                                    {% elif p.expected_period == 'SecondSemester' %}Secondo Semestre
+                                    {% else %}Intero Anno{% endif %}
+                                </strong><br>
+                                <span style="font-size: 0.82rem; color: var(--text-muted);">A.A. {{ p.academic_year }}</span>
+                            </div>
+                            <div style="text-align: right;">
+                                <span style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 5px; letter-spacing: 0.05em;">Date Mobilità Ufficiali</span>
+                                <strong style="color: white; font-size: 0.95rem;">
+                                    <i class="fa-regular fa-calendar-check" style="color: var(--emerald-accent); margin-right: 5px;"></i>
+                                    {{ p.arrival_date.strftime('%d/%m/%Y') if p.arrival_date else 'N/D' }} ➔ {{ p.return_date.strftime('%d/%m/%Y') if p.return_date else 'N/D' }}
+                                </strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tabella Valutazione Voti -->
+                    <div style="padding: 10px 30px 30px 30px;">
+                        <h4 style="color: var(--emerald-accent); font-size: 0.85rem; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700;">
+                            <i class="fa-solid fa-star"></i> Tabella Riconoscimento Voti
+                        </h4>
+                        <div class="glass-table-wrapper" style="border: 1px solid rgba(16, 185, 129, 0.3);">
+                            <table class="glass-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 38%;">Esame Estero (Host)</th>
+                                        <th style="width: 38%;">Esame Ca' Foscari (Local)</th>
+                                        <th style="width: 12%; text-align: center;">Voto Riportato</th>
+                                        <th style="width: 12%; text-align: center;">Data Verb.</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for exam in p.mapped_exams %}
+                                    <tr>
+                                        <td><span style="font-size: 0.72rem; color: var(--text-muted); font-family: monospace;">[{{ exam.foreign_code }}]</span> <strong style="color:#fff; font-size: 0.95rem;">{{ exam.foreign_title }}</strong> <span style="font-size:0.75rem; color:var(--text-muted);">({{ exam.foreign_credits }} CFU)</span></td>
+                                        <td><span style="font-size: 0.72rem; color: var(--text-muted); font-family: monospace;">[{{ exam.local_code }}]</span> <strong style="color:#fff; font-size: 0.95rem;">{{ exam.local_title }}</strong> <span style="font-size:0.75rem; color:var(--text-muted);">({{ exam.local_credits }} CFU)</span></td>
+                                        <td style="text-align: center;">
+                                            <span class="cfu-badge" style="background: rgba(16, 185, 129, 0.15); color: var(--emerald-accent); border: 1px solid rgba(16, 185, 129, 0.4); font-size: 1rem; padding: 4px 10px;">{{ exam.grade }}</span>
+                                            {% if exam.honors %}<br><span style="font-size: 0.75rem; color: var(--amber-accent); margin-top: 4px; display: inline-block;"><i class="fa-solid fa-star"></i> Lode</span>{% endif %}
+                                        </td>
+                                        <td style="text-align: center;"><span style="font-size: 0.85rem; color: var(--text-light);">{{ exam.exam_date }}</span></td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="dossier-footer-prof">
+                        {% set doc = p.documents | selectattr('type', 'equalto', 'Transcript') | list | last %}
+                        {% if doc %}
+                        <a href="{{ doc.file_url }}" download target="_blank" class="btn-outline">
+                            <i class="fa-solid fa-file-pdf" style="color: #ef4444;"></i> Scarica Transcript Voti
+                        </a>
+                        {% else %}
+                        <span style="color: var(--danger-accent); font-size: 0.85rem;"><i class="fa-solid fa-triangle-exclamation"></i> Nessun Transcript allegato</span>
+                        {% endif %}
+
+                        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                            <button type="button" class="btn-danger-outline" onclick="openRejectModal({{ p.application_id }}, '{{ p.student.user.first_name }} {{ p.student.user.last_name }}', 'WaitingProfRecognition')">
+                                <i class="fa-solid fa-xmark"></i> Respingi Voti
+                            </button>
+                            <form action="{{ url_for('lecturer.evaluate_application', app_id=p.application_id) }}" method="POST" style="margin: 0;" onsubmit="askConfirm(event, 'Valida Voti Definitivi', 'Confermi che le valutazioni inserite dallo studente combaciano con il Transcript?<br><br>Una volta validati, passeranno in Segreteria per l\'approvazione.', this, 'success', '<i class=\'fa-solid fa-stamp\'></i>')">
+                                <input type="hidden" name="action" value="approve">
+                                <button type="submit" class="btn-primary-custom" style="background: var(--emerald-accent) !important;">
+                                    <i class="fa-solid fa-check-double"></i> Valida Voti
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </article>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state-card">
+                    <div style="background: rgba(16, 185, 129, 0.08); width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
+                        <i class="fa-solid fa-stamp" style="font-size: 2.5rem; color: var(--emerald-accent);"></i>
+                    </div>
+                    <h3 style="color: #fff; font-size: 1.4rem; margin-bottom: 8px;">Tutto Convalidato</h3>
+                    <p style="color: var(--text-muted); font-size: 1rem; margin: 0; max-width: 400px; margin: 0 auto;">Nessuno studente rientrato attende la conversione dei voti in questa fase.</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- ==============================================
+             TAB 4: STUDENTI ASSOCIATI (Lista Raggruppata)
+             ============================================== -->
+        <div id="tab-studenti" class="tab-content">
+            {% if tutti_studenti %}
+                <div class="students-list" style="display: flex; flex-direction: column; gap: 20px;">
+                    {% for stud_id, pratiche_stud in tutti_studenti | groupby('student_id') %}
+                    {% set student = pratiche_stud[0].student %}
+                    
+                    <div class="prof-dossier-card task-student" style="margin-bottom: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: stretch; border-radius: 16px; background: var(--glass-surface);">
+                        <div style="flex: 1; min-width: 250px; padding: 26px 30px; display: flex; align-items: center; gap: 18px;">
+                            <img src="https://ui-avatars.com/api/?name={{ student.user.first_name }}+{{ student.user.last_name }}&background=3b82f6&color=fff&size=60" alt="Avatar" style="border-radius: 50%; box-shadow: 0 4px 12px rgba(0,0,0,0.3);">
+                            <div>
+                                <h3 style="font-size: 1.25rem; color: #fff; margin: 0 0 4px 0; font-weight: 700;">{{ student.user.last_name }} {{ student.user.first_name }}</h3>
+                                <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0;">Mat. <strong style="color: #fff;">{{ student.matriculation_number }}</strong></p>
+                                <p style="font-size: 0.82rem; color: var(--text-light); margin: 4px 0 0 0;"><i class="fa-solid fa-graduation-cap" style="color: var(--primary-accent);"></i> {{ student.study_course }}</p>
+                            </div>
+                        </div>
+
+                        <div style="flex: 2; min-width: 300px; background: rgba(0,0,0,0.22); padding: 22px 30px; border-left: 1px solid var(--glass-border); border-right: 1px solid var(--glass-border); display: flex; flex-direction: column; justify-content: center;">
+                            <span style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; margin-bottom: 10px; display: block; letter-spacing: 0.05em;">Mobilità Associate ({{ pratiche_stud|length }})</span>
+                            <div style="display: flex; flex-direction: column; gap: 8px;">
+                                {% for p in pratiche_stud %}
+                                <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.025); padding: 10px 16px; border-radius: 10px; border-left: 3px solid var(--primary-accent);">
+                                    <div style="display: flex; flex-direction: column;">
+                                        <span style="font-size: 0.92rem; color: #fff; font-weight: 600;"><i class="fa-solid fa-location-dot" style="color: var(--primary-accent); margin-right: 5px;"></i> {{ p.institution.institution_name }}</span>
+                                        <span style="font-size: 0.78rem; color: var(--text-muted); margin-top: 2px;">
+                                            {% if p.expected_period == 'FirstSemester' %}1° Semestre
+                                            {% elif p.expected_period == 'SecondSemester' %}2° Semestre
+                                            {% else %}Intero Anno{% endif %} ({{ p.academic_year }})
+                                        </span>
+                                    </div>
+                                    <span class="status-badge" style="background: rgba(61,139,255,0.12); color: var(--primary-accent); font-size: 0.7rem;">{{ p.application_status }}</span>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div style="flex: 0 0 170px; padding: 26px 30px; display: flex; align-items: center; justify-content: center;">
+                            <a href="mailto:{{ student.user.email }}" class="btn-outline" style="width: 100%; justify-content: center; padding: 12px 16px !important;">
+                                <i class="fa-regular fa-envelope"></i> Contatta
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state-card">
+                    <div style="background: rgba(61, 139, 255, 0.08); width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
+                        <i class="fa-solid fa-users-slash" style="font-size: 2.5rem; color: var(--primary-accent);"></i>
+                    </div>
+                    <h3 style="color: #fff; font-size: 1.4rem; margin-bottom: 8px;">Nessuno studente assegnato</h3>
+                    <p style="color: var(--text-muted); font-size: 1rem; margin: 0; max-width: 400px; margin: 0 auto;">Al momento non sei referente per nessuna pratica di mobilità.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</main>
+
+<!-- =========================================================================
+     MODALE RIFIUTO (Richiedi Modifiche)
+     ========================================================================= -->
+<div id="rejectModal" class="glass-modal">
+    <div class="modal-content">
+        <button type="button" onclick="closeRejectModal()" style="position: absolute; top: 24px; right: 28px; background: rgba(255,255,255,0.05); width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--glass-border); color: #cbd5e1; font-size: 1.15rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s;">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+
+        <h2 style="font-size: 1.4rem; color: #ffffff; margin-top: 0; margin-bottom: 15px; display: flex; align-items: center; gap: 10px; font-weight: 700;">
+            <i class="fa-solid fa-ban" style="color: var(--danger-accent);"></i> Richiedi Modifiche
+        </h2>
+        
+        <div style="background: rgba(239, 68, 68, 0.08); border-left: 3px solid var(--danger-accent); padding: 12px 16px; border-radius: 10px; margin-bottom: 22px;">
+            <p style="color: var(--text-light); font-size: 0.88rem; margin: 0; line-height: 1.45;">
+                Stai respingendo la proposta di <strong id="modalStudentName" style="color: #fff;"></strong>.<br>
+                <span id="modalRejectText" style="color: var(--text-muted); font-size: 0.8rem; display: block; margin-top: 4px;">Inserisci le motivazioni tecniche affinché lo studente possa correggere.</span>
+            </p>
+        </div>
+
+        <form id="rejectForm" method="POST" action="">
+            <input type="hidden" name="action" value="reject">
+            
+            <label style="display: block; font-size: 0.78rem; color: var(--text-muted); font-weight: 700; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.05em;">Motivazione del rifiuto *</label>
+            <textarea name="motivazione" class="modal-textarea" placeholder="Descrivi in dettaglio cosa lo studente deve correggere..." required></textarea>
+
+            <div style="display: flex; gap: 12px; justify-content: flex-end;">
+                <button type="button" class="btn-outline" onclick="closeRejectModal()">Annulla</button>
+                <button type="submit" class="btn-danger-outline" style="background: rgba(239, 68, 68, 0.12);">
+                    <i class="fa-solid fa-paper-plane"></i> Invia Rifiuto
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- =========================================================================
+     MODALE CONFERMA (Approva Modifica / Valida Voti)
+     ========================================================================= -->
+<div id="global-confirm-modal" class="glass-modal">
+    <div class="modal-content" style="text-align: center; max-width: 440px; padding: 40px 32px;">
+        <div id="global-confirm-icon" class="global-confirm-icon"></div>
+        <h2 id="global-confirm-title" style="margin-top: 0; margin-bottom: 12px; font-size: 1.45rem; color: #fff; font-weight: 700;"></h2>
+        <div id="global-confirm-text" style="color: var(--text-light); font-size: 0.92rem; margin-bottom: 28px; line-height: 1.5;"></div>
+        
+        <form id="global-confirm-form" method="POST" action="">
+            <div style="display: flex; gap: 12px; justify-content: center;">
+                <button type="button" class="btn-outline" onclick="closeConfirmModal()" style="flex: 1;">Annulla</button>
+                <button type="submit" class="btn-primary-custom" id="global-confirm-submit" style="flex: 1; justify-content: center;">
+                    Conferma
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% include 'components/dashboard_footer.html' %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function switchTab(tabId) {
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+        
+        document.getElementById('tab-' + tabId).classList.add('active');
+        const targetBtn = document.querySelector(`.tab-btn[onclick="switchTab('${tabId}')"]`);
+        if (targetBtn) targetBtn.classList.add('active');
+    }
+
+    function openRejectModal(appId, studentName, status) {
+        const modal = document.getElementById('rejectModal');
+        if (modal) {
+            if (modal.parentElement !== document.body) {
+                document.body.appendChild(modal);
+            }
+            document.getElementById('modalStudentName').innerText = studentName;
+            document.getElementById('rejectForm').action = "{{ url_for('lecturer.dashboard') }}valuta/" + appId;
+            
+            const modalText = document.getElementById('modalRejectText');
+            if (status === 'WaitingProfRecognition') {
+                modalText.innerText = "Spiega perché i voti inseriti non corrispondono al Transcript. Lo studente dovrà correggerli e ricaricare il file se necessario.";
+            } else if (status === 'MobilityModificationPending') {
+                modalText.innerText = "Spiega il motivo del blocco alla modifica del piano di studi. Gli esami verranno ripristinati alla versione precedente.";
+            } else {
+                modalText.innerText = "Inserisci le motivazioni didattiche affinché lo studente possa correggere il Learning Agreement.";
+            }
+
+            modal.classList.add('active');
+            document.body.classList.add('modal-open');
+        }
+    }
+
+    function closeRejectModal() {
+        const modal = document.getElementById('rejectModal');
+        if (modal) {
+            modal.classList.remove('active');
+            document.body.classList.remove('modal-open');
+        }
+    }
+
+    function askConfirm(event, title, text, formObj, iconClass, iconHtml) {
+        event.preventDefault(); 
+        const modal = document.getElementById('global-confirm-modal');
+        if (modal) {
+            if (modal.parentElement !== document.body) {
+                document.body.appendChild(modal);
+            }
+            
+            document.getElementById('global-confirm-title').innerText = title;
+            document.getElementById('global-confirm-text').innerHTML = text;
+            
+            const iconDiv = document.getElementById('global-confirm-icon');
+            if (iconDiv) {
+                iconDiv.className = `global-confirm-icon ${iconClass}`;
+                iconDiv.innerHTML = iconHtml;
+            }
+            
+            const submitBtn = document.getElementById('global-confirm-submit');
+            if (iconClass === 'success') {
+                submitBtn.style.background = 'var(--emerald-accent)';
+                submitBtn.style.boxShadow = '0 4px 14px rgba(16,185,129,0.35)';
+            } else {
+                submitBtn.style.background = 'var(--primary-accent)';
+                submitBtn.style.boxShadow = '0 4px 14px rgba(61,139,255,0.35)';
+            }
+            
+            const modalForm = document.getElementById('global-confirm-form');
+            if (modalForm) {
+                modalForm.action = formObj.getAttribute('action');
+                
+                let actionInput = modalForm.querySelector('input[name="action"]');
+                if (!actionInput) {
+                    actionInput = document.createElement('input');
+                    actionInput.type = 'hidden';
+                    actionInput.name = 'action';
+                    modalForm.appendChild(actionInput);
+                }
+                actionInput.value = 'approve';
+            }
+            
+            modal.classList.add('active');
+            document.body.classList.add('modal-open');
+        }
+    }
+
+    function closeConfirmModal() {
+        const modal = document.getElementById('global-confirm-modal');
+        if (modal) {
+            modal.classList.remove('active');
+            document.body.classList.remove('modal-open');
+        }
+    }
+
+    // Dynamic Live Search on Dossier Cards
+    document.querySelectorAll(".dossierSearch").forEach(input => {
+        input.addEventListener("keyup", function() {
+            const filter = this.value.toLowerCase().trim();
+            const targetContainerId = this.getAttribute("data-target");
+            const container = document.getElementById(targetContainerId);
+            const activeTab = container.querySelector(".tab-content.active");
+            const dossiers = activeTab.querySelectorAll(".prof-dossier-card");
+            
+            dossiers.forEach(dossier => {
+                const text = dossier.innerText.toLowerCase();
+                dossier.style.display = text.includes(filter) ? "" : "none";
+            });
+        });
+    });
+
+    // Close Modals on Outer Click
+    document.querySelectorAll('.glass-modal').forEach(modal => {
+        modal.addEventListener('click', function(e) {
+            if (e.target === this) {
+                this.classList.remove('active');
+                document.body.classList.remove('modal-open');
+            }
+        });
+    });
+
+    // Close Modals on Escape Key
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            document.querySelectorAll('.glass-modal.active').forEach(modal => {
+                modal.classList.remove('active');
+            });
+            document.body.classList.remove('modal-open');
+        }
+    });
+</script>
+{% endblock %}

@@ -1,159 +1,259 @@
+<!--
+=======================================================================
+OverseasHub - Registration Page  (°W°)
+=======================================================================
+
+Renders the multi-role user registration interface with dynamic field
+ toggling and real-time validation.
+
+Some key features include:
+
+- Datepicker: Flatpickr integration for Birth Date (min 18 years logic).
+
+- Dynamic Selects: Asynchronous population of Departments and Study 
+  Courses via Fetch API from static JSON catalogues.
+
+- Role-Based Field Toggling: Dynamically shows/hides specific input 
+  fields (Student, Lecturer, Office) based on the selected role.
+
+- Async Validation: Debounced email availability check via backend API.
+
+- Sync Validation: Real-time password complexity and match verification.
+
+- Form Guard: Disables submit button on submit to prevent double-posting.
+
+=======================================================================
+-->
+
 {% extends "base.html" %}
 
 {% block styles %}
-    <!-- Page-Specific Stylesheet for Auth Layout -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
 {% endblock %}
 
 {% block content %}
+
 <div class="auth-page">
 
     <!-- Public Navbar Component Injection -->
     {% include 'components/public_navbar.html' %}
 
-    <!-- Main Authentication Form Wrapper -->
     <section class="auth-wrapper register-wrapper">
         <div class="auth-card register-card">
 
-            <!-- Intestazione con Titolo a Sinistra e Logo a Destra -->
+            <!-- Card Header -->
             <div class="auth-card-header">
                 <div class="auth-header-text">
                     <h1>Crea il tuo account</h1>
-                    <p class="auth-subtitle">
-                        Compila i campi qui sotto per registrarti e iniziare la tua esperienza con OverseasHub.
-                    </p>
+                    <p class="auth-subtitle">Compila tutti i campi richiesti per completare il tuo profilo OverseasHub.</p>
                 </div>
                 <div class="auth-header-logo">
                     <img src="{{ url_for('static', filename='images/logo/logo_Cafoscari3.png') }}" alt="Università Ca' Foscari Venezia">
                 </div>
             </div>
 
-            <form class="auth-form" method="POST">
+            <!-- Server-Side Flash Messages Injection -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-messages flash-container">
+                        {% for category, msg in messages %}
+                            <div class="auth-alert alert-{{ category }}">
+                                {% if category == 'danger' %}
+                                    <i class="fa-solid fa-circle-exclamation"></i>
+                                {% elif category == 'success' %}
+                                    <i class="fa-solid fa-circle-check"></i>
+                                {% else %}
+                                    <i class="fa-solid fa-circle-info"></i>
+                                {% endif %}
+                                {{ msg }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <!-- Core Registration Form -->
+            <form class="auth-form" id="registerForm" method="POST" action="{{ url_for('auth.register') }}">
                 
-                <!-- Nome e Cognome in due colonne -->
+                <!-- Personal Data Row -->
                 <div class="form-row">
                     <div class="form-half">
-                        <label>Nome</label>
+                        <label>Nome *</label>
                         <div class="input-group-custom">
                             <i class="fa-regular fa-user"></i>
-                            <input type="text" name="nome" placeholder="Inserisci il tuo nome" required>
+                            <input type="text" name="nome" placeholder="Nome" required>
                         </div>
                     </div>
-
                     <div class="form-half">
-                        <label>Cognome</label>
+                        <label>Cognome *</label>
                         <div class="input-group-custom">
                             <i class="fa-regular fa-user"></i>
-                            <input type="text" name="cognome" placeholder="Inserisci il tuo cognome" required>
+                            <input type="text" name="cognome" placeholder="Cognome" required>
                         </div>
                     </div>
                 </div>
 
-                <!-- Email -->
-                <label>Email</label>
+                <!-- Contact & DOB Row -->
+                <div class="form-row">
+                    <div class="form-half">
+                        <label>Data di Nascita</label>
+                        <div class="input-group-custom">
+                            <i class="fa-regular fa-calendar"></i>
+                            <input type="text" name="data_nascita" id="dataNascita" placeholder="Seleziona la data" required>
+                        </div>
+                    </div>
+                    <div class="form-half">
+                        <label>Telefono</label>
+                        <div class="input-group-custom">
+                            <i class="fa-solid fa-phone"></i>
+                            <input type="tel" name="telefono" placeholder="+39 333..." maxlength="15" oninput="this.value = this.value.replace(/[^0-9+ ]/g, '')">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Address Fields -->
+                <label>Indirizzo di Residenza</label>
                 <div class="input-group-custom">
+                    <i class="fa-solid fa-house"></i>
+                    <input type="text" name="via" placeholder="Via/Piazza e numero civico">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-half" style="flex: 2;">
+                        <div class="input-group-custom">
+                            <i class="fa-solid fa-city"></i>
+                            <input type="text" name="citta" placeholder="Città">
+                        </div>
+                    </div>
+                    <div class="form-half" style="flex: 1;">
+                        <div class="input-group-custom">
+                            <i class="fa-solid fa-map-pin"></i>
+                            <input type="number" name="cap" placeholder="CAP" min="1000" max="99999">
+                        </div>
+                    </div>
+                    <div class="form-half" style="flex: 1;">
+                        <div class="input-group-custom">
+                            <i class="fa-solid fa-location-dot"></i>
+                            <input type="text" name="provincia" placeholder="Prov." maxlength="2" style="text-transform: uppercase;">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Email Input (Async Validation) -->
+                <label>Email Istituzionale *</label>
+                <div class="input-group-custom email-validation-group">
                     <i class="fa-regular fa-envelope"></i>
-                    <input type="email" name="email" placeholder="Inserisci la tua email" required>
+                    <input type="email" name="email" id="emailInput" placeholder="nome.cognome@unive.it" autocomplete="email" required>
+                    <span class="email-status-icon" id="emailStatusIcon"></span>
+                </div>
+                <div class="feedback-msg" id="emailFeedbackMsg"></div>
+
+                <!-- Password Row (Sync Validation) -->
+                <div class="form-row">
+                    <div class="form-half">
+                        <label>Password *</label>
+                        <div class="input-group-custom">
+                            <i class="fa-solid fa-lock"></i>
+                            <input type="password" name="password" id="passwordInput" placeholder="Password" required>
+                            <span class="pwd-status-icon" id="pwdStatusIcon"></span>
+                            <i class="fa-regular fa-eye eye-icon" id="togglePassword"></i>
+                        </div>
+                        <div class="feedback-msg" id="pwdFeedbackMsg"></div>
+                    </div>
+                    <div class="form-half">
+                        <label>Conferma Password *</label>
+                        <div class="input-group-custom">
+                            <i class="fa-solid fa-lock"></i>
+                            <input type="password" name="conferma_password" id="confirmPasswordInput" placeholder="Conferma" required>
+                            <span class="pwd-status-icon right-aligned" id="confirmPwdStatusIcon"></span>
+                        </div>
+                        <div class="feedback-msg" id="confirmPwdFeedbackMsg"></div>
+                    </div>
                 </div>
 
-                <!-- Password -->
-                <label>Password</label>
-                <div class="input-group-custom">
-                    <i class="fa-solid fa-lock"></i>
-                    <input type="password" name="password" id="passwordInput" placeholder="Crea una password" required>
-                    <i class="fa-regular fa-eye eye-icon" id="togglePassword"></i>
-                </div>
-
-                <!-- Conferma Password -->
-                <label>Conferma password</label>
-                <div class="input-group-custom">
-                    <i class="fa-solid fa-lock"></i>
-                    <input type="password" name="conferma_password" placeholder="Conferma la tua password" required>
-                </div>
-
-                <!-- Ruolo -->
-                <label>Ruolo</label>
+                <!-- Role Selector -->
+                <label>Ruolo nel Portale *</label>
                 <div class="input-group-custom select-group">
-                    <i class="fa-regular fa-user"></i>
+                    <i class="fa-solid fa-id-badge"></i>
                     <select name="ruolo" id="ruoloSelect" required>
-                        <option selected disabled value="">Seleziona il tuo ruolo</option>
+                        <option selected disabled value="">Seleziona il tuo ruolo...</option>
                         <option value="studente">Studente</option>
                         <option value="docente">Docente referente</option>
                         <option value="ufficio">Ufficio Overseas</option>
                     </select>
-                    <i class="fa-solid fa-chevron-down eye-icon" style="pointer-events: none;"></i>
                 </div>
 
-                <!-- CAMPO DINAMICO: Studente (Matricola) -->
+                <!-- DYNAMIC FIELD: Student -->
                 <div class="dynamic-field" id="fieldStudente" style="display: none;">
-                    <label>Matricola</label>
-                    <div class="input-group-custom">
-                        <i class="fa-solid fa-id-card"></i>
-                        <input type="text" name="matricola" placeholder="Inserisci la tua matricola">
+                    <div class="form-row">
+                        <div class="form-half">
+                            <label>Matricola *</label>
+                            <div class="input-group-custom">
+                                <i class="fa-solid fa-id-card"></i>
+                                <input type="text" name="matricola" id="inputMatricola" placeholder="Es. 891234" maxlength="7" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                            </div>
+                        </div>
+                        <div class="form-half">
+                            <label>Corso di Laurea *</label>
+                            <div class="input-group-custom select-group">
+                                <i class="fa-solid fa-graduation-cap"></i>
+                                <select name="corso_laurea" id="selectCorsoLaurea">
+                                    <option selected disabled value="">Caricamento corsi...</option>
+                                    <!-- Populated asynchronously via JS -->
+                                </select>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
-                <!-- CAMPO DINAMICO: Docente (Dipartimento) -->
+                <!-- DYNAMIC FIELD: Lecturer -->
                 <div class="dynamic-field" id="fieldDocente" style="display: none;">
-                    <label>Dipartimento</label>
-                    <div class="input-group-custom select-group">
-                        <i class="fa-solid fa-building-columns"></i>
-                        <select name="dipartimento">
-                            <option selected disabled value="">Seleziona il dipartimento</option>
-                            <option value="DAIS">DAIS - Dipartimento di Scienze Ambientali, Informatica e Statistica</option>
-                            <option value="DEC">DEC - Dipartimento di Economia</option>
-                            <option value="DSLCC">DSLCC - Dipartimento di Studi Linguistici e Culturali Comparati</option>
-                            <option value="DSU">DSU - Dipartimento di Studi Umanistici</option>
-                            <option value="DLM">DLM - Dipartimento di Management</option>
-                            <option value="DSF">DSF - Dipartimento di Filosofia e Beni Culturali</option>
-                            <option value="DSA">DSA - Dipartimento di Sull'Asia e sull'Africa Mediterranea</option>
-                        </select>
-                        <i class="fa-solid fa-chevron-down eye-icon" style="pointer-events: none;"></i>
+                    <div class="form-row">
+                        <div class="form-half" style="flex: 2;">
+                            <label>Dipartimento *</label>
+                            <div class="input-group-custom select-group">
+                                <i class="fa-solid fa-building-columns"></i>
+                                <select name="dipartimento" id="selectDipartimento">
+                                    <option selected disabled value="">Caricamento dipartimenti...</option>
+                                    <!-- Populated asynchronously via JS -->
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-half" style="flex: 1;">
+                            <label>Ufficio (Opz.)</label>
+                            <div class="input-group-custom">
+                                <i class="fa-solid fa-door-open"></i>
+                                <input type="text" name="ufficio_docente" placeholder="Es. Stanza 42">
+                            </div>
+                        </div>
                     </div>
                 </div>
 
-                <!-- CAMPO DINAMICO: Ufficio Overseas (Codice Personale) -->
+                <!-- DYNAMIC FIELD: Office Admin -->
                 <div class="dynamic-field" id="fieldUfficio" style="display: none;">
-                    <label>Codice Personale</label>
+                    <label>Codice Personale Staff *</label>
                     <div class="input-group-custom">
                         <i class="fa-solid fa-key"></i>
-                        <input type="text" name="codice_personale" placeholder="Inserisci il codice personale ufficio">
+                        <input type="text" name="codice_personale" id="inputCodicePersonale" placeholder="Es. STAFF_OVR_01">
                     </div>
                 </div>
 
-                <!-- Termini e Condizioni -->
+                <!-- Terms and Conditions -->
                 <label class="terms-check">
-                    <input type="checkbox" required>
-                    <span>
-                        Accetto i <a href="#">Termini di servizio</a> e l'<a href="#">Informativa sulla privacy</a>
-                    </span>
+                    <input type="checkbox" name="terms" required>
+                    <span style="line-height: 1.4;">Dichiaro di aver letto e compreso l'Informativa sulla <a href="{{ url_for('privacy') }}" target="_blank">Privacy</a> e di accettare integralmente i <a href="{{ url_for('terms') }}" target="_blank">Termini e le Condizioni</a> di utilizzo del portale.</span>
                 </label>
 
-                <!-- Submit Button -->
-                <button type="submit" class="auth-submit btn-primary-custom" style="width: 100%; justify-content: center; cursor: pointer;">
-                    <i class="fa-regular fa-user"></i>
-                    Registrati
-                </button>
-
-                <!-- Visual Divider -->
-                <div class="divider">
-                    <span></span>
-                    <p>oppure</p>
-                    <span></span>
-                </div>
-
-                <!-- Google Register Button -->
-                <button type="button" class="google-btn">
-                    <img src="{{ url_for('static', filename='images/icons/google.png') }}" alt="Google" class="auth-icon-img">
-                    Registrati con Google
+                <!-- Submit Action -->
+                <button type="submit" id="submitBtn" class="auth-submit btn-primary-custom w-100 justify-center mt-10">
+                    Registra Account
                 </button>
 
                 <!-- Switch to Login -->
-                <p class="auth-switch">
-                    Hai già un account?
-                    <a href="/login">Accedi</a>
-                </p>
-
+                <div class="divider"><span></span><p>oppure</p><span></span></div>
+                <p class="auth-switch">Hai già un account? <a href="{{ url_for('auth.login') }}">Accedi</a></p>
+                
             </form>
         </div>
     </section>
@@ -167,8 +267,63 @@
 {% endblock %}
 
 {% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://npmcdn.com/flatpickr/dist/l10n/it.js"></script>
+
 <script>
-    // Toggle password visibility
+   
+
+    document.addEventListener("DOMContentLoaded", function() {
+        
+        
+        // Initialize Flatpickr (Minimum age constraint: 18 years)
+        const today = new Date();
+        const date18YearsAgo = new Date(today.getFullYear() - 18, today.getMonth(), today.getDate());
+
+        flatpickr("#dataNascita", {
+            locale: "it", 
+            dateFormat: "Y-m-d", 
+            altInput: true, 
+            altFormat: "d/m/Y", 
+            disableMobile: "true", 
+            maxDate: date18YearsAgo 
+        });
+        
+        // Fetch and populate Departments select
+        fetch("{{ url_for('static', filename='data/departments.json') }}")
+            .then(res => res.json())
+            .then(data => {
+                const selectDept = document.getElementById('selectDipartimento');
+                selectDept.innerHTML = '<option selected disabled value="">Seleziona il dipartimento...</option>';
+                data.departments.forEach(dept => {
+                    const opt = document.createElement('option');
+                    opt.value = dept;
+                    opt.textContent = dept;
+                    selectDept.appendChild(opt);
+                });
+            })
+            .catch(err => console.error("Department catalog fetch error:", err));
+
+        // Fetch and populate Study Courses (Extract unique values from exams catalog)
+        fetch("{{ url_for('static', filename='data/exams_list.json') }}")
+            .then(res => res.json())
+            .then(data => {
+                const selectCourse = document.getElementById('selectCorsoLaurea');
+                selectCourse.innerHTML = '<option selected disabled value="">Seleziona il corso...</option>';
+                
+                const uniqueCourses = [...new Set(data.exams.map(exam => exam.study_course))].sort();
+                
+                uniqueCourses.forEach(course => {
+                    const opt = document.createElement('option');
+                    opt.value = course;
+                    opt.textContent = course;
+                    selectCourse.appendChild(opt);
+                });
+            })
+            .catch(err => console.error("Study courses catalog fetch error:", err));
+    });
+
+    // --- Password Visibility Toggle ---
     const togglePassword = document.getElementById('togglePassword');
     const passwordInput = document.getElementById('passwordInput');
 
@@ -181,40 +336,242 @@
         });
     }
 
-    // Gestione campi dinamici in base al ruolo selezionato
+    // --- Dynamic Role Fields Toggling ---
     const ruoloSelect = document.getElementById('ruoloSelect');
     const fieldStudente = document.getElementById('fieldStudente');
     const fieldDocente = document.getElementById('fieldDocente');
     const fieldUfficio = document.getElementById('fieldUfficio');
 
+    const inputMatricola = document.getElementById('inputMatricola');
+    const selectCorsoLaurea = document.getElementById('selectCorsoLaurea');
+    const selectDipartimento = document.getElementById('selectDipartimento');
+    const inputCodicePersonale = document.getElementById('inputCodicePersonale');
+
+    function resetAndHide(field, inputs) {
+        field.style.display = 'none';
+        inputs.forEach(input => input.removeAttribute('required'));
+    }
+
+    function showAndAnimate(field, inputs) {
+        field.style.display = 'flex';
+        inputs.forEach(input => input.setAttribute('required', 'true'));
+    }
+
     function updateDynamicFields() {
         const val = ruoloSelect.value;
         
-        // Nascondi tutto e rimuovi l'attributo required per evitare blocchi nel form
-        fieldStudente.style.display = 'none';
-        fieldStudente.querySelector('input').removeAttribute('required');
+        resetAndHide(fieldStudente, [inputMatricola, selectCorsoLaurea]);
+        resetAndHide(fieldDocente, [selectDipartimento]);
+        resetAndHide(fieldUfficio, [inputCodicePersonale]);
 
-        fieldDocente.style.display = 'none';
-        fieldDocente.querySelector('select').removeAttribute('required');
-
-        fieldUfficio.style.display = 'none';
-        fieldUfficio.querySelector('input').removeAttribute('required');
-
-        // Mostra il campo corrispondente e rendilo obbligatorio
         if (val === 'studente') {
-            fieldStudente.style.display = 'block';
-            fieldStudente.querySelector('input').setAttribute('required', 'true');
+            showAndAnimate(fieldStudente, [inputMatricola, selectCorsoLaurea]);
         } else if (val === 'docente') {
-            fieldDocente.style.display = 'block';
-            fieldDocente.querySelector('select').setAttribute('required', 'true');
+            showAndAnimate(fieldDocente, [selectDipartimento]);
         } else if (val === 'ufficio') {
-            fieldUfficio.style.display = 'block';
-            fieldUfficio.querySelector('input').setAttribute('required', 'true');
+            showAndAnimate(fieldUfficio, [inputCodicePersonale]);
         }
     }
 
     if (ruoloSelect) {
         ruoloSelect.addEventListener('change', updateDynamicFields);
+    }
+
+    // --- Phone Number Auto-Formatting (+39) ---
+    const telefonoInput = document.querySelector('input[name="telefono"]');
+    if (telefonoInput) {
+        telefonoInput.addEventListener('focus', function() {
+            if(this.value === '') {
+                this.value = '+39 ';
+            }
+        });
+        
+        telefonoInput.addEventListener('blur', function() {
+            if(this.value === '+39 ' || this.value.trim() === '+39') {
+                this.value = '';
+            }
+        });
+
+        telefonoInput.addEventListener('input', function() {
+            if (this.value.length < 4 && this.value.includes('+')) {
+                this.value = '+39 ';
+            }
+            this.value = this.value.replace(/[^\d\+ ]/g, '');
+        });
+    }
+
+    // --- Cap Validation ---
+    const capInput = document.querySelector('input[name="cap"]');
+    if (capInput) {
+        capInput.addEventListener('blur', function() {
+            if (this.value && this.value.length !== 5) {
+                this.style.borderColor = '#ef4444';
+                this.style.boxShadow = '0 0 0 4px rgba(239, 68, 68, 0.1)';
+            } else if (this.value.length === 5) {
+                this.style.borderColor = 'rgba(255, 255, 255, 0.12)';
+                this.style.boxShadow = 'none';
+            }
+        });
+        
+        capInput.addEventListener('input', function() {
+            this.style.borderColor = 'var(--primary-color)';
+            this.style.boxShadow = '0 0 0 4px rgba(var(--primary-rgb), 0.15)';
+        });
+    }
+
+    // --- Validation (Email & Password) ---
+    const emailInput = document.getElementById('emailInput');
+    const emailStatusIcon = document.getElementById('emailStatusIcon');
+    const emailFeedbackMsg = document.getElementById('emailFeedbackMsg');
+    let emailDebounceTimeout = null;
+
+    if (emailInput) {
+        emailInput.addEventListener('input', function () {
+            const email = this.value.trim();
+            
+            clearTimeout(emailDebounceTimeout);
+            emailStatusIcon.className = 'email-status-icon';
+            emailFeedbackMsg.style.display = 'none';
+            emailFeedbackMsg.innerHTML = '';
+
+            if (!email) return;
+
+            emailDebounceTimeout = setTimeout(async () => {
+                const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+                if (!emailRegex.test(email)) {
+                    emailStatusIcon.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+                    emailStatusIcon.className = 'email-status-icon error';
+                    emailFeedbackMsg.innerHTML = "Inserisci un formato email valido (es. nome@dominio.it).";
+                    emailFeedbackMsg.style.display = 'block';
+                    return; 
+                }
+
+                emailStatusIcon.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i>';
+                emailStatusIcon.className = 'email-status-icon loading';
+
+                try {
+                    const response = await fetch("{{ url_for('auth.check_email') }}", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ email: email })
+                    });
+                    const data = await response.json();
+                    
+                    if (response.ok && data.available) {
+                        emailStatusIcon.innerHTML = '<i class="fa-solid fa-check"></i>';
+                        emailStatusIcon.className = 'email-status-icon success';
+                    } else {
+                        emailStatusIcon.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+                        emailStatusIcon.className = 'email-status-icon error';
+                        emailFeedbackMsg.innerHTML = `Email già associata. <a href="{{ url_for('auth.login') }}">Accedi</a>`;
+                        emailFeedbackMsg.style.display = 'block';
+                    }
+                } catch (err) {
+                    console.error("Email verification error:", err);
+                    emailStatusIcon.className = 'email-status-icon';
+                }
+            }, 500);
+        });
+    }
+
+    const confirmPasswordInput = document.getElementById('confirmPasswordInput');
+    const pwdStatusIcon = document.getElementById('pwdStatusIcon');
+    const pwdFeedbackMsg = document.getElementById('pwdFeedbackMsg');
+    const confirmPwdStatusIcon = document.getElementById('confirmPwdStatusIcon');
+    const confirmPwdFeedbackMsg = document.getElementById('confirmPwdFeedbackMsg');
+    
+    let pwdDebounceTimeout = null;
+    let confPwdDebounceTimeout = null;
+
+    function validatePassword() {
+        const pwd = passwordInput.value;
+        if (!pwd) {
+            pwdStatusIcon.className = 'pwd-status-icon';
+            pwdFeedbackMsg.style.display = 'none';
+            validateConfirmPassword();
+            return;
+        }
+
+        const hasUpper = /[A-Z]/.test(pwd);
+        const hasNumber = /\d/.test(pwd);
+        const hasSpecial = /[!@#$%^&*()_+={}\[\]|\\:;"'<>,.?/-]/.test(pwd);
+        const isLongEnough = pwd.length >= 8;
+
+        if (hasUpper && hasNumber && hasSpecial && isLongEnough) {
+            pwdStatusIcon.innerHTML = '<i class="fa-solid fa-check"></i>';
+            pwdStatusIcon.className = 'pwd-status-icon success';
+            pwdFeedbackMsg.style.display = 'none';
+        } else {
+            pwdStatusIcon.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+            pwdStatusIcon.className = 'pwd-status-icon error';
+            
+            let errors = [];
+            if (!isLongEnough) errors.push("8 caratteri");
+            if (!hasUpper) errors.push("una maiuscola");
+            if (!hasNumber) errors.push("un numero");
+            if (!hasSpecial) errors.push("un carattere speciale");
+            
+            pwdFeedbackMsg.innerHTML = "Manca: " + errors.join(", ") + ".";
+            pwdFeedbackMsg.style.display = 'block';
+        }
+        
+        if (confirmPasswordInput.value) {
+            validateConfirmPassword();
+        }
+    }
+
+    function validateConfirmPassword() {
+        const pwd = passwordInput.value;
+        const confPwd = confirmPasswordInput.value;
+
+        if (!confPwd) {
+            confirmPwdStatusIcon.className = 'pwd-status-icon right-aligned';
+            confirmPwdFeedbackMsg.style.display = 'none';
+            return;
+        }
+
+        if (pwd === confPwd && pwd !== '') {
+            confirmPwdStatusIcon.innerHTML = '<i class="fa-solid fa-check"></i>';
+            confirmPwdStatusIcon.className = 'pwd-status-icon right-aligned success';
+            confirmPwdFeedbackMsg.style.display = 'none';
+        } else {
+            confirmPwdStatusIcon.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+            confirmPwdStatusIcon.className = 'pwd-status-icon right-aligned error';
+            confirmPwdFeedbackMsg.innerHTML = "Le password non coincidono.";
+            confirmPwdFeedbackMsg.style.display = 'block';
+        }
+    }
+
+    if (passwordInput && confirmPasswordInput) {
+        passwordInput.addEventListener('input', function() {
+            pwdStatusIcon.className = 'pwd-status-icon';
+            pwdFeedbackMsg.style.display = 'none';
+            clearTimeout(pwdDebounceTimeout);
+            pwdDebounceTimeout = setTimeout(validatePassword, 600);
+        });
+
+        confirmPasswordInput.addEventListener('input', function() {
+            confirmPwdStatusIcon.className = 'pwd-status-icon right-aligned';
+            confirmPwdFeedbackMsg.style.display = 'none';
+            clearTimeout(confPwdDebounceTimeout);
+            confPwdDebounceTimeout = setTimeout(validateConfirmPassword, 600);
+        });
+    }
+
+    // --- Submit Prevention (Double-Click Guard) ---
+    const registerForm = document.getElementById('registerForm');
+    const submitBtn = document.getElementById('submitBtn');
+
+    if (registerForm && submitBtn) {
+        registerForm.addEventListener('submit', function(e) {
+            if (!this.checkValidity()) {
+                return;
+            }
+            submitBtn.disabled = true;
+            submitBtn.style.opacity = '0.7';
+            submitBtn.style.cursor = 'not-allowed';
+            submitBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Creazione in corso...';
+        });
     }
 </script>
 {% endblock %}

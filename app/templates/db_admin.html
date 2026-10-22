@@ -1,0 +1,1640 @@
+<!--
+=======================================================================
+OverseasHub - Database Administration Dashboard
+=======================================================================
+
+Administrative interface for inspecting and deleting system records.
+
+[!] WARNING: DEVELOPMENT & TESTING ENVIRONMENT ONLY
+This module is strictly for debugging and database inspection during 
+the development phase. It is not intended for public production release 
+and must be completely removed before final deployment.
+
+=======================================================================
+-->
+    {% extends "base.html" %}
+
+    {% block styles %}
+    <style>
+        :root {
+            --glass-surface: rgba(18, 24, 38, 0.75);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --glass-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+            --primary-accent: #3d8bff;
+            --emerald-accent: #10b981;
+            --amber-accent: #f59e0b;
+            --purple-accent: #a855f7;
+            --danger-accent: #ef4444;
+            --text-light: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        .hide-scrollbar {
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .admin-container {
+            max-width: 1440px;
+            min-height: calc(100vh - 220px);
+            margin: 105px auto 60px;
+            padding: 0 24px;
+            animation: adminFadeUp 0.5s ease forwards;
+        }
+
+        @keyframes adminFadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(16px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .admin-header {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 20px;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .admin-header h1 {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 0 0 6px;
+            color: #ffffff;
+            font-size: 2.3rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .admin-header h1 i {
+            color: var(--primary-accent);
+        }
+
+        .admin-header p {
+            margin: 0;
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+
+        .flash-container {
+            margin-bottom: 25px;
+        }
+
+        .flash-message {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 18px;
+            border: 1px solid rgba(61, 139, 255, 0.3);
+            border-radius: 12px;
+            color: var(--primary-accent);
+            background: rgba(61, 139, 255, 0.1);
+            font-size: 0.92rem;
+            font-weight: 600;
+        }
+
+        .admin-tabs-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            padding-bottom: 5px;
+            overflow-x: auto;
+        }
+
+        .admin-tab-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+            padding: 12px 20px;
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            color: var(--text-muted);
+            background: rgba(255, 255, 255, 0.03);
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            white-space: nowrap;
+            transition: background 0.25s ease, color 0.25s ease,
+                border-color 0.25s ease;
+        }
+
+        .admin-tab-btn:hover,
+        .admin-tab-btn.active {
+            color: #ffffff;
+            background: rgba(61, 139, 255, 0.15);
+            border-color: var(--primary-accent);
+        }
+
+        .tab-badge {
+            padding: 2px 8px;
+            border-radius: 8px;
+            color: var(--text-muted);
+            background: rgba(255, 255, 255, 0.1);
+            font-size: 0.7rem;
+        }
+
+        .admin-tab-btn.active .tab-badge {
+            color: #ffffff;
+            background: var(--primary-accent);
+        }
+
+        .admin-tab-content {
+            display: none;
+        }
+
+        .admin-tab-content.active {
+            display: block;
+            animation: tabFadeIn 0.25s ease forwards;
+        }
+
+        @keyframes tabFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .db-table-section {
+            overflow: hidden;
+            border: 1px solid var(--glass-border);
+            border-radius: 22px;
+            background: var(--glass-surface);
+            box-shadow: var(--glass-shadow);
+            backdrop-filter: blur(28px);
+            -webkit-backdrop-filter: blur(28px);
+        }
+
+        .db-table-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 20px 28px;
+            border-bottom: 1px solid var(--glass-border);
+            background: rgba(0, 0, 0, 0.28);
+        }
+
+        .db-table-header h3 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0;
+            color: #ffffff;
+            font-size: 1.15rem;
+        }
+
+        .db-table-header h3 i {
+            color: var(--primary-accent);
+        }
+
+        .btn-clear-all,
+        .btn-delete-micro,
+        .btn-glass-nav,
+        .btn-danger-action {
+            cursor: pointer;
+            font: inherit;
+        }
+
+        .btn-clear-all {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border: 1px solid rgba(239, 68, 68, 0.35);
+            border-radius: 10px;
+            color: #f87171;
+            background: rgba(239, 68, 68, 0.1);
+            font-size: 0.82rem;
+            font-weight: 600;
+            transition: background 0.25s ease, border-color 0.25s ease;
+        }
+
+        .btn-clear-all:hover,
+        .btn-delete-micro:hover {
+            color: #ffffff;
+            background: rgba(239, 68, 68, 0.22);
+            border-color: var(--danger-accent);
+        }
+
+        .table-responsive {
+            width: 100%;
+            max-height: 60vh;
+            overflow-x: auto;
+            overflow-y: auto;
+            scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+            scrollbar-width: thin;
+        }
+
+        .table-responsive::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        .table-responsive::-webkit-scrollbar-thumb {
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .table-responsive::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .admin-table {
+            width: 100%;
+            border-spacing: 0;
+            border-collapse: separate;
+            font-size: 0.88rem;
+        }
+
+        .admin-table th,
+        .admin-table td {
+            padding: 15px 22px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.035);
+            color: var(--text-light);
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        .admin-table th {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            border-bottom-color: var(--glass-border);
+            color: var(--text-muted);
+            background: rgba(15, 20, 32, 0.98);
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .admin-table tbody tr:hover {
+            background: rgba(255, 255, 255, 0.035);
+        }
+
+        .admin-table tbody tr:last-child td {
+            border-bottom: 0;
+        }
+
+        .truncate-cell {
+            max-width: 180px;
+            overflow: hidden;
+            color: var(--text-muted);
+            text-overflow: ellipsis;
+        }
+
+        .pk-cell {
+            color: #c084fc;
+            font-family: monospace;
+            font-weight: 700;
+        }
+
+        .null-value {
+            color: rgba(255, 255, 255, 0.3);
+            font-size: 0.8rem;
+            font-style: italic;
+        }
+
+        .btn-delete-micro {
+            padding: 6px 12px;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            border-radius: 8px;
+            color: #f87171;
+            background: rgba(239, 68, 68, 0.06);
+            transition: background 0.2s ease, border-color 0.2s ease;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 0.72rem;
+            font-weight: 700;
+        }
+
+        .status-active,
+        .status-approved {
+            color: #10b981;
+            background: rgba(16, 185, 129, 0.15);
+        }
+
+        .status-inactive,
+        .status-rejected {
+            color: #ef4444;
+            background: rgba(239, 68, 68, 0.15);
+        }
+
+        .status-pending {
+            color: #fcd34d;
+            background: rgba(252, 211, 77, 0.15);
+        }
+
+        .institution-logo {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            padding: 4px;
+            border: 1px solid var(--glass-border);
+            border-radius: 8px;
+            background: #ffffff;
+        }
+
+        .institution-logo img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .glass-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 9999999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100vw;
+            height: 100vh;
+            padding: 24px;
+            box-sizing: border-box;
+            visibility: hidden;
+            opacity: 0;
+            pointer-events: none;
+            background: rgba(4, 8, 16, 0.82);
+            transition: opacity 0.25s ease, visibility 0.25s ease;
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+        }
+
+        .glass-modal.active {
+            visibility: visible;
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            width: 100%;
+            max-width: 460px;
+            padding: 38px 32px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 24px;
+            color: #ffffff;
+            background: var(--glass-surface);
+            box-shadow: 0 35px 75px rgba(0, 0, 0, 0.65);
+            text-align: center;
+        }
+
+        .global-confirm-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 74px;
+            height: 74px;
+            margin: 0 auto 20px;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 50%;
+            color: var(--danger-accent);
+            background: rgba(239, 68, 68, 0.12);
+            font-size: 2.2rem;
+        }
+
+        .modal-title {
+            margin: 0 0 10px;
+            font-size: 1.45rem;
+        }
+
+        .modal-text {
+            margin-bottom: 28px;
+            color: var(--text-muted);
+            font-size: 0.92rem;
+            line-height: 1.5;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        .btn-glass-nav,
+        .btn-danger-action {
+            flex: 1;
+            padding: 10px 20px;
+            border-radius: 12px;
+            font-size: 0.88rem;
+            font-weight: 600;
+        }
+
+        .btn-glass-nav {
+            border: 1px solid var(--glass-border);
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .btn-danger-action {
+            border: 0;
+            color: #ffffff;
+            background: var(--danger-accent);
+        }
+
+        body.modal-open {
+            height: 100vh;
+            overflow: hidden;
+            touch-action: none;
+        }
+
+        @media (max-width: 760px) {
+            .admin-container {
+                margin-top: 80px;
+                padding: 0 14px;
+            }
+
+            .admin-header h1 {
+                font-size: 1.8rem;
+            }
+
+            .db-table-header {
+                align-items: flex-start;
+                flex-direction: column;
+                padding: 18px;
+            }
+
+            .btn-clear-all {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .modal-content {
+                padding: 30px 22px;
+            }
+        }
+    </style>
+    {% endblock %}
+
+    {% block content %}
+    {% include 'components/dashboard_navbar.html' %}
+
+    <main class="admin-container">
+        <header class="admin-header">
+            <div>
+                <h1>
+                    <i class="fa-solid fa-database" aria-hidden="true"></i>
+                    Admin Dashboard
+                </h1>
+                <p>
+                    Pannello di amministrazione e gestione dei record di sistema.
+                </p>
+            </div>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-container">
+                    {% for category, msg in messages %}
+                        <div class="flash-message">
+                            <i
+                                class="fa-solid fa-circle-info"
+                                aria-hidden="true"
+                            ></i>
+                            {{ msg }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <!-- Tab navigation -->
+        <nav
+            class="admin-tabs-container hide-scrollbar"
+            aria-label="Administration tables"
+        >
+            <button
+                type="button"
+                class="admin-tab-btn active"
+                data-admin-tab="users"
+            >
+                <i class="fa-solid fa-users" aria-hidden="true"></i>
+                Users
+                <span class="tab-badge">{{ users|length }}</span>
+            </button>
+
+            <button
+                type="button"
+                class="admin-tab-btn"
+                data-admin-tab="students"
+            >
+                <i class="fa-solid fa-user-graduate" aria-hidden="true"></i>
+                Students
+                <span class="tab-badge">{{ students|length }}</span>
+            </button>
+
+            <button
+                type="button"
+                class="admin-tab-btn"
+                data-admin-tab="lecturers"
+            >
+                <i class="fa-solid fa-chalkboard-user" aria-hidden="true"></i>
+                Lecturers
+                <span class="tab-badge">{{ lecturers|length }}</span>
+            </button>
+
+            <button
+                type="button"
+                class="admin-tab-btn"
+                data-admin-tab="staff"
+            >
+                <i class="fa-solid fa-building-user" aria-hidden="true"></i>
+                Staff
+                <span class="tab-badge">{{ staff|length }}</span>
+            </button>
+
+            <button
+                type="button"
+                class="admin-tab-btn"
+                data-admin-tab="institutions"
+            >
+                <i class="fa-solid fa-city" aria-hidden="true"></i>
+                Institutions
+                <span class="tab-badge">{{ institutions|length }}</span>
+            </button>
+
+            <button
+                type="button"
+                class="admin-tab-btn"
+                data-admin-tab="applications"
+            >
+                <i class="fa-solid fa-file-contract" aria-hidden="true"></i>
+                Applications
+                <span class="tab-badge">{{ applications|length }}</span>
+            </button>
+
+            <button
+                type="button"
+                class="admin-tab-btn"
+                data-admin-tab="documents"
+            >
+                <i class="fa-solid fa-file-pdf" aria-hidden="true"></i>
+                Documents
+                <span class="tab-badge">{{ documents|length }}</span>
+            </button>
+
+            <button
+                type="button"
+                class="admin-tab-btn"
+                data-admin-tab="exams"
+            >
+                <i class="fa-solid fa-book-bookmark" aria-hidden="true"></i>
+                Mapped Exams
+                <span class="tab-badge">{{ mapped_exams|length }}</span>
+            </button>
+        </nav>
+
+        <!-- Users -->
+        <section
+            id="tab-users"
+            class="admin-tab-content active"
+        >
+            <div class="db-table-section">
+                <header class="db-table-header">
+                    <h3>
+                        <i class="fa-solid fa-users" aria-hidden="true"></i>
+                        Dati Utenti
+                    </h3>
+
+                    <button
+                        type="button"
+                        class="btn-clear-all js-confirm-action"
+                        data-action-url="{{ url_for('admin.clear_table', table_name='User') }}"
+                        data-dialog-title="Svuota Tabella USERS"
+                        data-dialog-message="Svuotare la tabella Users eliminerà a cascata studenti, docenti, staff e relative pratiche."
+                        data-submit-label="Elimina Tutto"
+                    >
+                        <i
+                            class="fa-solid fa-trash-can-arrow-up"
+                            aria-hidden="true"
+                        ></i>
+                        Svuota Tabella
+                    </button>
+                </header>
+
+                <div class="table-responsive">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>user_id (PK)</th>
+                                <th>email</th>
+                                <th>password_hash</th>
+                                <th>first_name</th>
+                                <th>last_name</th>
+                                <th>birth_date</th>
+                                <th>street</th>
+                                <th>city</th>
+                                <th>zip_code</th>
+                                <th>province</th>
+                                <th>personal_phone</th>
+                                <th>role</th>
+                                <th>Azioni</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for u in users %}
+                                <tr>
+                                    <td class="pk-cell">#{{ u.user_id }}</td>
+                                    <td>{{ u.email }}</td>
+                                    <td
+                                        class="truncate-cell"
+                                        title="{{ u.password_hash }}"
+                                    >
+                                        {{ u.password_hash }}
+                                    </td>
+                                    <td>{{ u.first_name }}</td>
+                                    <td>{{ u.last_name }}</td>
+                                    <td>
+                                        {{ u.birth_date or
+                                        '<span class="null-value">NULL</span>'|safe }}
+                                    </td>
+                                    <td>
+                                        {{ u.street or
+                                        '<span class="null-value">NULL</span>'|safe }}
+                                    </td>
+                                    <td>
+                                        {{ u.city or
+                                        '<span class="null-value">NULL</span>'|safe }}
+                                    </td>
+                                    <td>
+                                        {{ u.zip_code or
+                                        '<span class="null-value">NULL</span>'|safe }}
+                                    </td>
+                                    <td>
+                                        {{ u.province or
+                                        '<span class="null-value">NULL</span>'|safe }}
+                                    </td>
+                                    <td>
+                                        {{ u.personal_phone or
+                                        '<span class="null-value">NULL</span>'|safe }}
+                                    </td>
+                                    <td>{{ u.role }}</td>
+                                    <td>
+                                        <button
+                                            type="button"
+                                            class="btn-delete-micro js-confirm-action"
+                                            data-action-url="{{ url_for('admin.delete_record', table_name='User', record_id=u.user_id) }}"
+                                            data-dialog-title="Elimina Utente"
+                                            data-dialog-message="Rimuovere questo utente?"
+                                            data-submit-label="Elimina"
+                                            aria-label="Delete user"
+                                        >
+                                            <i
+                                                class="fa-solid fa-trash-can"
+                                                aria-hidden="true"
+                                            ></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            {% else %}
+                                <tr>
+                                    <td colspan="13">
+                                        Nessun record presente
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Students -->
+        <section
+            id="tab-students"
+            class="admin-tab-content"
+        >
+            <div class="db-table-section">
+                <header class="db-table-header">
+                    <h3>
+                        <i
+                            class="fa-solid fa-user-graduate"
+                            aria-hidden="true"
+                        ></i>
+                        Dati Studenti
+                    </h3>
+
+                    <button
+                        type="button"
+                        class="btn-clear-all js-confirm-action"
+                        data-action-url="{{ url_for('admin.clear_table', table_name='Student') }}"
+                        data-dialog-title="Svuota Tabella STUDENTS"
+                        data-dialog-message="Verranno eliminati tutti i record degli studenti."
+                        data-submit-label="Svuota"
+                    >
+                        <i
+                            class="fa-solid fa-trash-can-arrow-up"
+                            aria-hidden="true"
+                        ></i>
+                        Svuota Tabella
+                    </button>
+                </header>
+
+                <div class="table-responsive">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>user_id (PK, FK)</th>
+                                <th>matriculation_number</th>
+                                <th>study_course</th>
+                                <th>Azioni</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for s in students %}
+                                <tr>
+                                    <td class="pk-cell">#{{ s.user_id }}</td>
+                                    <td>{{ s.matriculation_number }}</td>
+                                    <td>{{ s.study_course }}</td>
+                                    <td>
+                                        <button
+                                            type="button"
+                                            class="btn-delete-micro js-confirm-action"
+                                            data-action-url="{{ url_for('admin.delete_record', table_name='Student', record_id=s.user_id) }}"
+                                            data-dialog-title="Elimina Studente"
+                                            data-dialog-message="Rimuovere questo record?"
+                                            data-submit-label="Elimina"
+                                            aria-label="Delete student"
+                                        >
+                                            <i
+                                                class="fa-solid fa-trash-can"
+                                                aria-hidden="true"
+                                            ></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            {% else %}
+                                <tr>
+                                    <td colspan="4">
+                                        Nessun record presente
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Lecturers -->
+        <section
+            id="tab-lecturers"
+            class="admin-tab-content"
+        >
+            <div class="db-table-section">
+                <header class="db-table-header">
+                    <h3>
+                        <i
+                            class="fa-solid fa-chalkboard-user"
+                            aria-hidden="true"
+                        ></i>
+                        Dati Docenti
+                    </h3>
+
+                    <button
+                        type="button"
+                        class="btn-clear-all js-confirm-action"
+                        data-action-url="{{ url_for('admin.clear_table', table_name='Lecturer') }}"
+                        data-dialog-title="Svuota Tabella LECTURERS"
+                        data-dialog-message="Verranno rimossi tutti i docenti."
+                        data-submit-label="Svuota"
+                    >
+                        <i
+                            class="fa-solid fa-trash-can-arrow-up"
+                            aria-hidden="true"
+                        ></i>
+                        Svuota Tabella
+                    </button>
+                </header>
+
+                <div class="table-responsive">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>user_id (PK, FK)</th>
+                                <th>department</th>
+                                <th>office_number</th>
+                                <th>Azioni</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for l in lecturers %}
+                                <tr>
+                                    <td class="pk-cell">#{{ l.user_id }}</td>
+                                    <td>{{ l.department }}</td>
+                                    <td>
+                                        {{ l.office_number or
+                                        '<span class="null-value">NULL</span>'|safe }}
+                                    </td>
+                                    <td>
+                                        <button
+                                            type="button"
+                                            class="btn-delete-micro js-confirm-action"
+                                            data-action-url="{{ url_for('admin.delete_record', table_name='Lecturer', record_id=l.user_id) }}"
+                                            data-dialog-title="Elimina Docente"
+                                            data-dialog-message="Rimuovere questo docente?"
+                                            data-submit-label="Elimina"
+                                            aria-label="Delete lecturer"
+                                        >
+                                            <i
+                                                class="fa-solid fa-trash-can"
+                                                aria-hidden="true"
+                                            ></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            {% else %}
+                                <tr>
+                                    <td colspan="4">
+                                        Nessun record presente
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Overseas staff -->
+        <section
+            id="tab-staff"
+            class="admin-tab-content"
+        >
+            <div class="db-table-section">
+                <header class="db-table-header">
+                    <h3>
+                        <i
+                            class="fa-solid fa-building-user"
+                            aria-hidden="true"
+                        ></i>
+                        Staff Segreteria
+                    </h3>
+
+                    <button
+                        type="button"
+                        class="btn-clear-all js-confirm-action"
+                        data-action-url="{{ url_for('admin.clear_table', table_name='OverseasStaff') }}"
+                        data-dialog-title="Svuota Tabella STAFF"
+                        data-dialog-message="Verranno eliminati tutti i record dello staff."
+                        data-submit-label="Svuota"
+                    >
+                        <i
+                            class="fa-solid fa-trash-can-arrow-up"
+                            aria-hidden="true"
+                        ></i>
+                        Svuota Tabella
+                    </button>
+                </header>
+
+                <div class="table-responsive">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>user_id (PK, FK)</th>
+                                <th>staff_code</th>
+                                <th>Azioni</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for st in staff %}
+                                <tr>
+                                    <td class="pk-cell">#{{ st.user_id }}</td>
+                                    <td>{{ st.staff_code }}</td>
+                                    <td>
+                                        <button
+                                            type="button"
+                                            class="btn-delete-micro js-confirm-action"
+                                            data-action-url="{{ url_for('admin.delete_record', table_name='OverseasStaff', record_id=st.user_id) }}"
+                                            data-dialog-title="Elimina Staff"
+                                            data-dialog-message="Rimuovere lo staff?"
+                                            data-submit-label="Elimina"
+                                            aria-label="Delete staff member"
+                                        >
+                                            <i
+                                                class="fa-solid fa-trash-can"
+                                                aria-hidden="true"
+                                            ></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            {% else %}
+                                <tr>
+                                    <td colspan="3">
+                                        Nessun record presente
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Host institutions -->
+        <section
+            id="tab-institutions"
+            class="admin-tab-content"
+        >
+            <div class="db-table-section">
+                <header class="db-table-header">
+                    <h3>
+                        <i
+                            class="fa-solid fa-city"
+                            aria-hidden="true"
+                        ></i>
+                        Istituzioni Partner
+                    </h3>
+
+                    <button
+                        type="button"
+                        class="btn-clear-all js-confirm-action"
+                        data-action-url="{{ url_for('admin.clear_table', table_name='HostInstitution') }}"
+                        data-dialog-title="Svuota Tabella SEDI"
+                        data-dialog-message="Verificare i vincoli relazionali prima di procedere."
+                        data-submit-label="Svuota"
+                    >
+                        <i
+                            class="fa-solid fa-trash-can-arrow-up"
+                            aria-hidden="true"
+                        ></i>
+                        Svuota Tabella
+                    </button>
+                </header>
+
+                <div class="table-responsive">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>institution_id (PK)</th>
+                                <th>institution_name</th>
+                                <th>country</th>
+                                <th>city</th>
+                                <th>latitude</th>
+                                <th>longitude</th>
+                                <th>website</th>
+                                <th>is_active</th>
+                                <th>university_logo</th>
+                                <th>Azioni</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for inst in institutions %}
+                                <tr>
+                                    <td class="pk-cell">
+                                        #{{ inst.institution_id }}
+                                    </td>
+                                    <td>{{ inst.institution_name }}</td>
+                                    <td>{{ inst.country }}</td>
+                                    <td>{{ inst.city }}</td>
+                                    <td>
+                                        {{ inst.latitude or
+                                        '<span class="null-value">NULL</span>'|safe }}
+                                    </td>
+                                    <td>
+                                        {{ inst.longitude or
+                                        '<span class="null-value">NULL</span>'|safe }}
+                                    </td>
+                                    <td
+                                        class="truncate-cell"
+                                        title="{{ inst.website }}"
+                                    >
+                                        {{ inst.website or
+                                        '<span class="null-value">NULL</span>'|safe }}
+                                    </td>
+                                    <td>
+                                        {% if inst.is_active %}
+                                            <span
+                                                class="status-badge status-active"
+                                            >
+                                                True
+                                            </span>
+                                        {% else %}
+                                            <span
+                                                class="status-badge status-inactive"
+                                            >
+                                                False
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if inst.university_logo %}
+                                            <span
+                                                class="institution-logo"
+                                                title="{{ inst.university_logo }}"
+                                            >
+                                                <img
+                                                    src="{{ inst.university_logo }}"
+                                                    alt="Institution logo"
+                                                    loading="lazy"
+                                                    decoding="async"
+                                                >
+                                            </span>
+                                        {% else %}
+                                            <span class="null-value">NULL</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <button
+                                            type="button"
+                                            class="btn-delete-micro js-confirm-action"
+                                            data-action-url="{{ url_for('admin.delete_record', table_name='HostInstitution', record_id=inst.institution_id) }}"
+                                            data-dialog-title="Elimina Sede"
+                                            data-dialog-message="Eliminare questa università?"
+                                            data-submit-label="Elimina"
+                                            aria-label="Delete institution"
+                                        >
+                                            <i
+                                                class="fa-solid fa-trash-can"
+                                                aria-hidden="true"
+                                            ></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            {% else %}
+                                <tr>
+                                    <td colspan="10">
+                                        Nessun record presente
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Mobility applications -->
+        <section
+            id="tab-applications"
+            class="admin-tab-content"
+        >
+            <div class="db-table-section">
+                <header class="db-table-header">
+                    <h3>
+                        <i
+                            class="fa-solid fa-file-contract"
+                            aria-hidden="true"
+                        ></i>
+                        Pratiche di Mobilità
+                    </h3>
+
+                    <button
+                        type="button"
+                        class="btn-clear-all js-confirm-action"
+                        data-action-url="{{ url_for('admin.clear_table', table_name='MobilityApplication') }}"
+                        data-dialog-title="Svuota Tabella PRATICHE"
+                        data-dialog-message="Verranno rimossi a cascata tutti gli esami e i documenti."
+                        data-submit-label="Svuota"
+                    >
+                        <i
+                            class="fa-solid fa-trash-can-arrow-up"
+                            aria-hidden="true"
+                        ></i>
+                        Svuota Tabella
+                    </button>
+                </header>
+
+                <div class="table-responsive">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>application_id (PK)</th>
+                                <th>student_id (FK)</th>
+                                <th>lecturer_id (FK)</th>
+                                <th>institution_id (FK)</th>
+                                <th>academic_year</th>
+                                <th>expected_period</th>
+                                <th>application_status</th>
+                                <th>arrival_date</th>
+                                <th>return_date</th>
+                                <th>notes</th>
+                                <th>Azioni</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for app in applications %}
+                                <tr>
+                                    <td class="pk-cell">
+                                        #{{ app.application_id }}
+                                    </td>
+                                    <td>{{ app.student_id }}</td>
+                                    <td>{{ app.lecturer_id }}</td>
+                                    <td>{{ app.institution_id }}</td>
+                                    <td>{{ app.academic_year }}</td>
+                                    <td>{{ app.expected_period }}</td>
+                                    <td>{{ app.application_status }}</td>
+                                    <td>
+                                        {{ app.arrival_date or
+                                        '<span class="null-value">NULL</span>'|safe }}
+                                    </td>
+                                    <td>
+                                        {{ app.return_date or
+                                        '<span class="null-value">NULL</span>'|safe }}
+                                    </td>
+                                    <td
+                                        class="truncate-cell"
+                                        title="{{ app.notes }}"
+                                    >
+                                        {{ app.notes or
+                                        '<span class="null-value">NULL</span>'|safe }}
+                                    </td>
+                                    <td>
+                                        <button
+                                            type="button"
+                                            class="btn-delete-micro js-confirm-action"
+                                            data-action-url="{{ url_for('admin.delete_record', table_name='MobilityApplication', record_id=app.application_id) }}"
+                                            data-dialog-title="Elimina Pratica"
+                                            data-dialog-message="Verranno eliminati la pratica e i dati collegati."
+                                            data-submit-label="Elimina"
+                                            aria-label="Delete application"
+                                        >
+                                            <i
+                                                class="fa-solid fa-trash-can"
+                                                aria-hidden="true"
+                                            ></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            {% else %}
+                                <tr>
+                                    <td colspan="11">
+                                        Nessun record presente
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Documents -->
+        <section
+            id="tab-documents"
+            class="admin-tab-content"
+        >
+            <div class="db-table-section">
+                <header class="db-table-header">
+                    <h3>
+                        <i
+                            class="fa-solid fa-file-pdf"
+                            aria-hidden="true"
+                        ></i>
+                        Documenti Allegati
+                    </h3>
+
+                    <button
+                        type="button"
+                        class="btn-clear-all js-confirm-action"
+                        data-action-url="{{ url_for('admin.clear_table', table_name='Document') }}"
+                        data-dialog-title="Svuota Tabella DOCUMENTI"
+                        data-dialog-message="Verranno eliminati tutti i documenti caricati."
+                        data-submit-label="Svuota"
+                    >
+                        <i
+                            class="fa-solid fa-trash-can-arrow-up"
+                            aria-hidden="true"
+                        ></i>
+                        Svuota Tabella
+                    </button>
+                </header>
+
+                <div class="table-responsive">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>document_id (PK)</th>
+                                <th>application_id (FK)</th>
+                                <th>type</th>
+                                <th>file_url</th>
+                                <th>upload_date</th>
+                                <th>edit_date</th>
+                                <th>approval_status</th>
+                                <th>rejection_reason</th>
+                                <th>Azioni</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for doc in documents %}
+                                <tr>
+                                    <td class="pk-cell">
+                                        #{{ doc.document_id }}
+                                    </td>
+                                    <td>{{ doc.application_id }}</td>
+                                    <td>{{ doc.type }}</td>
+                                    <td
+                                        class="truncate-cell"
+                                        title="{{ doc.file_url }}"
+                                    >
+                                        {{ doc.file_url }}
+                                    </td>
+                                    <td>{{ doc.upload_date }}</td>
+                                    <td>
+                                        {{ doc.edit_date or
+                                        '<span class="null-value">NULL</span>'|safe }}
+                                    </td>
+                                    <td>
+                                        {% if doc.approval_status == 'Approved' %}
+                                            <span
+                                                class="status-badge status-approved"
+                                            >
+                                                {{ doc.approval_status }}
+                                            </span>
+                                        {% elif doc.approval_status == 'Rejected' %}
+                                            <span
+                                                class="status-badge status-rejected"
+                                            >
+                                                {{ doc.approval_status }}
+                                            </span>
+                                        {% else %}
+                                            <span
+                                                class="status-badge status-pending"
+                                            >
+                                                {{ doc.approval_status }}
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                    <td
+                                        class="truncate-cell"
+                                        title="{{ doc.rejection_reason }}"
+                                    >
+                                        {{ doc.rejection_reason or
+                                        '<span class="null-value">NULL</span>'|safe }}
+                                    </td>
+                                    <td>
+                                        <button
+                                            type="button"
+                                            class="btn-delete-micro js-confirm-action"
+                                            data-action-url="{{ url_for('admin.delete_record', table_name='Document', record_id=doc.document_id) }}"
+                                            data-dialog-title="Elimina Documento"
+                                            data-dialog-message="Rimuovere questo documento?"
+                                            data-submit-label="Elimina"
+                                            aria-label="Delete document"
+                                        >
+                                            <i
+                                                class="fa-solid fa-trash-can"
+                                                aria-hidden="true"
+                                            ></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            {% else %}
+                                <tr>
+                                    <td colspan="9">
+                                        Nessun record presente
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Mapped exams -->
+        <section
+            id="tab-exams"
+            class="admin-tab-content"
+        >
+            <div class="db-table-section">
+                <header class="db-table-header">
+                    <h3>
+                        <i
+                            class="fa-solid fa-book-bookmark"
+                            aria-hidden="true"
+                        ></i>
+                        Esami Mappati
+                    </h3>
+
+                    <button
+                        type="button"
+                        class="btn-clear-all js-confirm-action"
+                        data-action-url="{{ url_for('admin.clear_table', table_name='MappedExam') }}"
+                        data-dialog-title="Svuota Tabella ESAMI"
+                        data-dialog-message="Verranno eliminati tutti gli esami."
+                        data-submit-label="Svuota"
+                    >
+                        <i
+                            class="fa-solid fa-trash-can-arrow-up"
+                            aria-hidden="true"
+                        ></i>
+                        Svuota Tabella
+                    </button>
+                </header>
+
+                <div class="table-responsive">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>mapping_id (PK)</th>
+                                <th>application_id (FK)</th>
+                                <th>foreign_code</th>
+                                <th>foreign_title</th>
+                                <th>foreign_credits</th>
+                                <th>local_code</th>
+                                <th>local_title</th>
+                                <th>local_credits</th>
+                                <th>grade</th>
+                                <th>honors</th>
+                                <th>exam_date</th>
+                                <th>status</th>
+                                <th>is_active</th>
+                                <th>Azioni</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for exam in mapped_exams %}
+                                <tr>
+                                    <td class="pk-cell">
+                                        #{{ exam.mapping_id }}
+                                    </td>
+                                    <td>{{ exam.application_id }}</td>
+                                    <td>{{ exam.foreign_code }}</td>
+                                    <td
+                                        class="truncate-cell"
+                                        title="{{ exam.foreign_title }}"
+                                    >
+                                        {{ exam.foreign_title }}
+                                    </td>
+                                    <td>{{ exam.foreign_credits }}</td>
+                                    <td>{{ exam.local_code }}</td>
+                                    <td
+                                        class="truncate-cell"
+                                        title="{{ exam.local_title }}"
+                                    >
+                                        {{ exam.local_title }}
+                                    </td>
+                                    <td>{{ exam.local_credits }}</td>
+                                    <td>
+                                        {{ exam.grade or
+                                        '<span class="null-value">NULL</span>'|safe }}
+                                    </td>
+                                    <td>
+                                        {% if exam.honors %}
+                                            <span class="status-badge status-pending">
+                                                True
+                                            </span>
+                                        {% else %}
+                                            False
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {{ exam.exam_date or
+                                        '<span class="null-value">NULL</span>'|safe }}
+                                    </td>
+                                    <td>{{ exam.status }}</td>
+                                    <td>
+                                        {% if exam.is_active %}
+                                            <span
+                                                class="status-badge status-active"
+                                            >
+                                                True
+                                            </span>
+                                        {% else %}
+                                            <span
+                                                class="status-badge status-inactive"
+                                            >
+                                                False
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <button
+                                            type="button"
+                                            class="btn-delete-micro js-confirm-action"
+                                            data-action-url="{{ url_for('admin.delete_record', table_name='MappedExam', record_id=exam.mapping_id) }}"
+                                            data-dialog-title="Elimina Esame"
+                                            data-dialog-message="Rimuovere questo esame?"
+                                            data-submit-label="Elimina"
+                                            aria-label="Delete exam"
+                                        >
+                                            <i
+                                                class="fa-solid fa-trash-can"
+                                                aria-hidden="true"
+                                            ></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            {% else %}
+                                <tr>
+                                    <td colspan="14">
+                                        Nessun record presente
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Shared confirmation dialog -->
+    <div
+        id="global-db-confirm-modal"
+        class="glass-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="db-modal-title"
+    >
+        <div class="modal-content">
+            <div class="global-confirm-icon">
+                <i
+                    class="fa-solid fa-triangle-exclamation"
+                    aria-hidden="true"
+                ></i>
+            </div>
+
+            <h2 id="db-modal-title" class="modal-title"></h2>
+            <p id="db-modal-text" class="modal-text"></p>
+
+            <form
+                id="db-modal-form"
+                method="POST"
+                action=""
+            >
+                <div class="modal-actions">
+                    <button
+                        type="button"
+                        class="btn-glass-nav"
+                        data-close-confirm
+                    >
+                        Annulla
+                    </button>
+
+                    <button
+                        type="submit"
+                        class="btn-danger-action"
+                        id="db-modal-submit-btn"
+                    >
+                        Conferma
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% include 'components/dashboard_footer.html' %}
+    {% endblock %}
+
+    {% block scripts %}
+    <script>
+        "use strict";
+
+        function switchAdminTab(tabId) {
+            document
+                .querySelectorAll(".admin-tab-content")
+                .forEach((panel) => {
+                    panel.classList.toggle(
+                        "active",
+                        panel.id === `tab-${tabId}`
+                    );
+                });
+
+            document
+                .querySelectorAll(".admin-tab-btn")
+                .forEach((button) => {
+                    button.classList.toggle(
+                        "active",
+                        button.dataset.adminTab === tabId
+                    );
+                });
+        }
+
+        function openGlobalConfirm(
+            actionUrl,
+            title,
+            message,
+            submitLabel = "Conferma"
+        ) {
+            const modal = document.getElementById(
+                "global-db-confirm-modal"
+            );
+
+            if (!modal) {
+                return;
+            }
+
+            if (modal.parentElement !== document.body) {
+                document.body.appendChild(modal);
+            }
+
+            document.getElementById(
+                "db-modal-title"
+            ).textContent = title;
+
+            document.getElementById(
+                "db-modal-text"
+            ).textContent = message;
+
+            document.getElementById(
+                "db-modal-submit-btn"
+            ).textContent = submitLabel;
+
+            const form = document.getElementById(
+                "db-modal-form"
+            );
+
+            if (form) {
+                form.action = actionUrl;
+            }
+
+            modal.classList.add("active");
+            document.body.classList.add("modal-open");
+        }
+
+        function closeGlobalConfirm() {
+            const modal = document.getElementById(
+                "global-db-confirm-modal"
+            );
+
+            if (!modal) {
+                return;
+            }
+
+            modal.classList.remove("active");
+            document.body.classList.remove("modal-open");
+        }
+
+        document.addEventListener("click", (event) => {
+            const tabButton = event.target.closest(
+                "[data-admin-tab]"
+            );
+
+            if (tabButton) {
+                switchAdminTab(tabButton.dataset.adminTab);
+                return;
+            }
+
+            const confirmButton = event.target.closest(
+                ".js-confirm-action"
+            );
+
+            if (confirmButton) {
+                openGlobalConfirm(
+                    confirmButton.dataset.actionUrl,
+                    confirmButton.dataset.dialogTitle,
+                    confirmButton.dataset.dialogMessage,
+                    confirmButton.dataset.submitLabel ||
+                        "Conferma"
+                );
+                return;
+            }
+
+            const closeButton = event.target.closest(
+                "[data-close-confirm]"
+            );
+
+            if (closeButton) {
+                closeGlobalConfirm();
+                return;
+            }
+
+            const modal = event.target.closest(".glass-modal");
+
+            if (modal && event.target === modal) {
+                closeGlobalConfirm();
+            }
+        });
+
+        document.addEventListener("keydown", (event) => {
+            if (event.key === "Escape") {
+                closeGlobalConfirm();
+            }
+        });
+    </script>
+    {% endblock %}

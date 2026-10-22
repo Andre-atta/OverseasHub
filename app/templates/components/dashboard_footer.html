@@ -1,0 +1,89 @@
+<!--
+=======================================================================
+OverseasHub - Dynamic Dashboard Footer 
+=======================================================================
+
+Context-aware footer component that adapts navigation links based on 
+the current user's Role-Based (Student, Lecturer, Overseas Staff).
+
+Dynamic Routing uses Jinja2 conditional logic to expose strictly 
+relevant links to Students, Lecturers, and Overseas Staff.
+
+=======================================================================
+-->
+
+
+<footer class="footer-custom footer-wrapper">
+    <div class="footer-container footer-main-container">
+        
+        <!-- Brand & Institutional Logos Section -->
+        <div class="footer-brand footer-brand-section">
+            <div class="logo footer-logo-container">
+                <i class="fa-solid fa-graduation-cap footer-logo-icon"></i>
+                <span>OverseasHub</span>
+            </div>
+            <p class="footer-description">Pannello di gestione operativa per il programma di mobilità internazionale.</p>
+            
+            <!-- University Partner Logos -->
+            <div class="footer-logos">
+                <img src="{{ url_for('static', filename='images/logo/logo_Cafoscari.png') }}" alt="Logo Ca' Foscari" class="public-footer-logo-img">
+                <img src="{{ url_for('static', filename='images/logo/logo_Cafoscari3.png') }}" alt="Logo Ca' Foscari" class="public-footer-logo-img">
+            </div>
+        </div>
+
+        
+        
+        <!-- Navigation Quick Links Dynamic -->
+        <div class="footer-links">
+            <h4 class="footer-links-title">Navigazione Rapida</h4>
+            
+
+            {% if current_user.role == 'student' %}
+                <a href="{{ url_for('student.dashboard') }}"><i class="fa-solid fa-house footer-link-icon"></i> La mia Scrivania</a>
+                <a href="{{ url_for('student.mie_pratiche') }}"><i class="fa-solid fa-folder-open footer-link-icon"></i> Le mie Pratiche</a>
+                <a href="{{ url_for('student.sedi') }}"><i class="fa-solid fa-earth-americas footer-link-icon"></i> Cerca Sedi</a>
+            
+
+            {% elif current_user.role == 'lecturer' %}
+                <a href="{{ url_for('lecturer.dashboard') }}"><i class="fa-solid fa-chalkboard-user footer-link-icon"></i> La mia Scrivania</a>
+                <a href="{{ url_for('lecturer.history') }}"><i class="fa-solid fa-clock-rotate-left footer-link-icon"></i> Archivio Storico</a>
+            
+
+            {% elif current_user.role == 'overseas_staff' %}
+                <a href="{{ url_for('overseas_staff.dashboard') }}"><i class="fa-solid fa-building-user footer-link-icon"></i> Console Ufficio</a>
+                <a href="{{ url_for('overseas_staff.global_archive') }}"><i class="fa-solid fa-globe footer-link-icon"></i> Archivio Globale</a>
+                <a href="{{ url_for('overseas_staff.global_statistics') }}"><i class="fa-solid fa-chart-pie footer-link-icon"></i> Statistiche</a>
+
+            {% endif %}
+        </div>
+
+        <!-- Support & Resources Links Dynamic -->
+        <div class="footer-links">
+            <h4 class="footer-links-title">Risorse & Anagrafiche</h4>
+            
+            {% if current_user.role == 'student' %}
+                <a href="#"><i class="fa-solid fa-book footer-link-icon"></i> Bando Ufficiale</a>
+                <a href="#"><i class="fa-solid fa-circle-question footer-link-icon"></i> FAQ Studenti</a>
+            
+            {% elif current_user.role == 'lecturer' %}
+                <a href="#"><i class="fa-solid fa-scale-balanced footer-link-icon"></i> Regolamento Didattico</a>
+                <a href="#"><i class="fa-solid fa-calculator footer-link-icon"></i> Tabelle Conversione Voti</a>
+            
+            {% elif current_user.role == 'overseas_staff' %}
+                <a href="{{ url_for('overseas_staff.manage_institutions') }}"><i class="fa-solid fa-city footer-link-icon"></i> Istituzioni Partner</a>
+                <a href="{{ url_for('overseas_staff.manage_lecturers') }}"><i class="fa-solid fa-chalkboard-user footer-link-icon"></i> Corpo Docenti</a>
+                <a href="{{ url_for('overseas_staff.manage_students') }}"><i class="fa-solid fa-user-graduate footer-link-icon"></i> Anagrafica Studenti</a>
+            {% endif %}
+        </div>
+
+    </div>
+    
+    <!-- Footer Bottom Copyright Notice -->
+    <div class="footer-bottom footer-bottom-bar">
+        <p class="footer-copyright-text">&copy; 2026 OverseasHub. Progetto di Basi di Dati.</p>
+        
+        <a href="{{ url_for('admin.view_db') }}" title="Database Admin" class="footer-admin-link">
+            <i class="fa-solid fa-database"></i>
+        </a>
+    </div>
+</footer>

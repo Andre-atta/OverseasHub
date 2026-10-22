@@ -1,0 +1,157 @@
+<!--
+=======================================================================
+OverseasHub - 2FA Verification View 
+=======================================================================
+
+Interface for Two-Factor Authentication (OTP). 
+Rendered exclusively when high-privilege users (Lecturers, Staff) 
+attempt to log in. 
+
+Concatenates the 6 discrete values into a single hidden payload before
+dispatching the POST request to Flask.
+
+=======================================================================
+-->
+
+{% extends "base.html" %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    {% include 'components/public_navbar.html' %}
+
+    <section class="auth-wrapper">
+        <div class="auth-card auth-card-narrow">
+            <div class="auth-card-header auth-header-centered">
+                <div class="auth-header-logo logo-margin">
+                    <img src="{{ url_for('static', filename='images/logo/logo_Cafoscari3.png') }}" alt="Università Ca' Foscari Venezia">
+                </div>
+                <div class="auth-header-text">
+                    <h1>Verifica Sicurezza 2FA</h1>
+                    <p class="auth-subtitle subtitle-small">
+                        Essendo un account con privilegi elevati, è necessaria la verifica a due fattori. Inserisci il codice a 6 cifre che ti abbiamo inviato. Scade in 5 minuti.
+                    </p>
+                </div>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-messages flash-container">
+                        {% for category, msg in messages %}
+                            <div class="auth-alert alert-{{ category }} flash-alert-center">
+                                {% if category == 'danger' %}<i class="fa-solid fa-circle-exclamation"></i>
+                                {% else %}<i class="fa-solid fa-circle-info"></i>{% endif %}
+                                {{ msg }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <form class="auth-form" id="otpForm" method="POST" action="{{ url_for('auth.verify_otp') }}">
+                <!-- Hidden input that carries the aggregated 6-digit code to the backend -->
+                <input type="hidden" name="otp" id="realOtpInput">
+
+                <div class="otp-grid">
+                    <input type="text" class="otp-box" maxlength="1" pattern="[0-9]" inputmode="numeric" required autocomplete="off">
+                    <input type="text" class="otp-box" maxlength="1" pattern="[0-9]" inputmode="numeric" required autocomplete="off">
+                    <input type="text" class="otp-box" maxlength="1" pattern="[0-9]" inputmode="numeric" required autocomplete="off">
+                    <input type="text" class="otp-box" maxlength="1" pattern="[0-9]" inputmode="numeric" required autocomplete="off">
+                    <input type="text" class="otp-box" maxlength="1" pattern="[0-9]" inputmode="numeric" required autocomplete="off">
+                    <input type="text" class="otp-box" maxlength="1" pattern="[0-9]" inputmode="numeric" required autocomplete="off">
+                </div>
+
+                <button type="submit" class="auth-submit btn-primary-custom w-100 justify-center mt-10">
+                    <i class="fa-solid fa-shield-check"></i>
+                    Verifica ed Entra
+                </button>
+
+                <div class="auth-switch mt-25">
+                    <a href="{{ url_for('auth.login') }}"><i class="fa-solid fa-arrow-left mr-5"></i> Annulla Login</a>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <div class="footer-wrapper-full">
+        {% include 'components/public_footer.html' %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const otpBoxes = document.querySelectorAll('.otp-box');
+    const realOtpInput = document.getElementById('realOtpInput');
+    const otpForm = document.getElementById('otpForm');
+
+    //Auto-focus on the first input box upon page load
+    window.addEventListener('DOMContentLoaded', () => {
+        otpBoxes[0].focus();
+    });
+
+    otpBoxes.forEach((box, index) => {
+        
+        //Input handling automatically advance focus to the next box
+        box.addEventListener('input', (e) => {
+            box.value = box.value.replace(/[^0-9]/g, ''); // Force numeric input only
+            
+            if (box.value !== '' && index < otpBoxes.length - 1) {
+                otpBoxes[index + 1].focus();
+            }
+        });
+
+        //Deletion handling: automatically step back on Backspace
+        box.addEventListener('keydown', (e) => {
+            if (e.key === 'Backspace' && box.value === '' && index > 0) {
+                otpBoxes[index - 1].focus();
+            }
+        });
+
+        //Copy-Paste handling: distribute the pasted string across all boxes
+        box.addEventListener('paste', (e) => {
+            e.preventDefault();
+            const pasteData = e.clipboardData.getData('text').replace(/[^0-9]/g, '').slice(0, 6);
+            
+            const pasteChars = pasteData.split('');
+            pasteChars.forEach((char, i) => {
+                if(i < otpBoxes.length) {
+                    otpBoxes[i].value = char;
+                }
+            });
+            
+            // Move focus to the last filled box
+            if (pasteChars.length > 0) {
+                const targetIndex = Math.min(pasteChars.length, otpBoxes.length) - 1;
+                otpBoxes[targetIndex].focus();
+            }
+        });
+    });
+
+    //Submit interception: Validation and data aggregation
+    otpForm.addEventListener('submit', (e) => {
+        let finalCode = '';
+        otpBoxes.forEach(box => {
+            finalCode += box.value;
+        });
+
+        // Prevent submission and highlight empty boxes in red if digits are missing
+        if (finalCode.length !== 6) {
+            e.preventDefault();
+            otpBoxes.forEach(box => {
+                if(box.value === '') {
+                    box.style.borderColor = '#ef4444';
+                    setTimeout(() => box.style.borderColor = 'rgba(255, 255, 255, 0.12)', 1000);
+                }
+            });
+            return;
+        }
+
+        // Inject the aggregated code into the hidden input for the POST request
+        realOtpInput.value = finalCode;
+    });
+</script>
+{% endblock %}

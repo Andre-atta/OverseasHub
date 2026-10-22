@@ -1,117 +1,113 @@
-from flask import Flask
-from flask_sqlalchemy import SQLAlchemy
+"""
+=======================================================================
+Application Factory
+=======================================================================
+
+---------------------------------
+This module initializes the Flask application, 
+configures core extensions (SQLAlchemy, Flask-Login), 
+registers domain blueprints, and defines global public routes.
+
+=======================================================================
+
+"""
+
+import json
+from flask import Flask, render_template
 from flask_login import LoginManager
 from config import Config
+from app.models import db, User, HostInstitution
 
-db = SQLAlchemy()
+# Initialize Flask-Login manager
 login_manager = LoginManager()
+login_manager.login_view = "auth.login"
+login_manager.login_message = "Effettua il login per accedere a questa pagina."
+login_manager.login_message_category = "warning"
 
+@login_manager.user_loader
 
-def create_app():
+def load_user(user_id):
+    """
+    Callback used by Flask-Login to reload the user object from the user ID
+    stored in the session.
+    """
+    return User.query.get(int(user_id))
+
+def create_app(config_class=Config):
+    """
+    Factory function to create and configure the Flask application instance.
+    """
     app = Flask(__name__)
-    app.config.from_object(Config)
+    app.config.from_object(config_class)
 
+    # Initialize extensions with the application instance
     db.init_app(app)
     login_manager.init_app(app)
 
-    login_manager.login_view = "login"
+    @app.after_request
+    def add_header(response):
+        """
+        Security measure: Forces the browser to not cache HTTP responses.
+        Prevents unauthorized access to sensitive pages via the browser's 
+        'back' button after a user has logged out.
+        """
+        if 'Cache-Control' not in response.headers:
+            response.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, post-check=0, pre-check=0, max-age=0'
+            response.headers['Pragma'] = 'no-cache'
+            response.headers['Expires'] = '-1'
+        return response
 
-    from app.models import User
+    # ====================================================
+    # BLUEPRINTS REGISTRATION
+    # ====================================================
+    
+    from app.auth import auth_bp
+    app.register_blueprint(auth_bp)
 
-    @login_manager.user_loader
-    def load_user(user_id):
-        return User.query.get(int(user_id))
+    from app.student import student_bp
+    app.register_blueprint(student_bp)
 
-    from flask import render_template, request, redirect, url_for, flash
-    from flask_login import login_user, logout_user, login_required, current_user
-    from werkzeug.security import generate_password_hash, check_password_hash
+    from app.admin import admin_bp
+    app.register_blueprint(admin_bp) 
 
+    from app.lecturer import lecturer_bp
+    app.register_blueprint(lecturer_bp)
+
+    from app.overseas_staff import staff_bp
+    app.register_blueprint(staff_bp)
+    
+    # ====================================================
+    # GLOBAL PUBLIC ROUTES
+    # ====================================================
+    
     @app.route("/")
     def index():
-        return render_template("index.html")
+        """
+        Renders the landing page.
+        Fetches active host institutions with valid geographic coordinates 
+        to populate the interactive 3D globe visualization.
+        """
+        # Fetch only active institutions mapped with coordinates
+        institutions = HostInstitution.query.filter(
+            HostInstitution.is_active == True,
+            HostInstitution.latitude.isnot(None),
+            HostInstitution.longitude.isnot(None)
+        ).all()
+        
+        # Construct the JSON dataset for the frontend globe renderer
+        globe_data = [
+            {
+                "lat": float(inst.latitude),
+                "lng": float(inst.longitude),
+                "name": inst.institution_name,
+                "logo": inst.university_logo,
+                "icon": "fa-building-columns"
+            }
+            for inst in institutions
+        ]
+        
+        return render_template("index.html", globe_data=json.dumps(globe_data), institutions=institutions)
 
-    @app.route("/register", methods=["GET", "POST"])
-    def register():
-        if request.method == "POST":
-            nome = request.form.get("nome")
-            cognome = request.form.get("cognome")
-            email = request.form.get("email")
-            password = request.form.get("password")
-            conferma_password = request.form.get("conferma_password")
-            ruolo = request.form.get("ruolo")
-
-            if password != conferma_password:
-                flash("Le password non coincidono.", "danger")
-                return redirect(url_for("register"))
-
-            utente_esistente = User.query.filter_by(email=email).first()
-            if utente_esistente:
-                flash("Email già registrata.", "danger")
-                return redirect(url_for("register"))
-
-            nuovo_utente = User(
-                nome=nome,
-                cognome=cognome,
-                email=email,
-                password=generate_password_hash(password),
-                ruolo=ruolo
-            )
-
-            db.session.add(nuovo_utente)
-            db.session.commit()
-
-            flash("Registrazione completata. Ora puoi accedere.", "success")
-            return redirect(url_for("login"))
-
-        return render_template("register.html")
-
-    @app.route("/login", methods=["GET", "POST"])
-    def login():
-        if request.method == "POST":
-            email = request.form.get("email")
-            password = request.form.get("password")
-
-            utente = User.query.filter_by(email=email).first()
-
-            if not utente or not check_password_hash(utente.password, password):
-                flash("Email o password non corretti.", "danger")
-                return redirect(url_for("login"))
-
-            login_user(utente)
-
-            if utente.ruolo == "studente":
-                return redirect(url_for("dashboard_studente"))
-            elif utente.ruolo == "docente":
-                return redirect(url_for("dashboard_docente"))
-            elif utente.ruolo == "ufficio":
-                return redirect(url_for("dashboard_ufficio"))
-
-            return redirect(url_for("index"))
-
-        return render_template("login.html")
-
-    @app.route("/logout")
-    @login_required
-    def logout():
-        logout_user()
-        return redirect(url_for("index"))
-
-    @app.route("/dashboard/studente")
-    @login_required
-    def dashboard_studente():
-        return f"Ciao {current_user.nome}, questa sarà la dashboard Studente."
-
-    @app.route("/dashboard/docente")
-    @login_required
-    def dashboard_docente():
-        return f"Ciao {current_user.nome}, questa sarà la dashboard Docente."
-
-    @app.route("/dashboard/ufficio")
-    @login_required
-    def dashboard_ufficio():
-        return f"Ciao {current_user.nome}, questa sarà la dashboard Ufficio Overseas."
-
-    # --- ROTTE PER TERMINI E PRIVACY ---
     @app.route("/terms")
     def terms():
         return render_template("terms.html")
@@ -120,15 +116,14 @@ def create_app():
     def privacy():
         return render_template("privacy.html")
 
-    # --- ROTTE PER FAQ ---
     @app.route("/faq")
     def faq():
         return render_template("faq.html")
-    # --- ROTTE PER GUIDELINES ---
+
     @app.route("/guidelines")
     def guidelines():
         return render_template("guidelines.html")
-    # -- ROTTE PER OFFICE ---
+
     @app.route("/office")
     def office():
         return render_template("office.html")

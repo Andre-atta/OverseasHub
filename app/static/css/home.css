@@ -1,15 +1,21 @@
+/*
+=======================================================================
+OverseasHub - HomePage Stylesheet 
+=======================================================================
+*/
+
+
 /* =========================================
-   HOME PAGE LAYOUT & SECTIONS (PERFORMANCE OPTIMIZED)
+   HOME PAGE LAYOUT & SECTIONS 
    ========================================= */
 
-/* Base wrapper with parallax background */
 .home-page {
     min-height: 100vh;
     background: linear-gradient(90deg, rgba(5, 13, 26, 0.92) 0%, rgba(5, 13, 26, 0.72) 45%, rgba(5, 13, 26, 0.45) 100%), var(--bg-image-main);
     background-size: cover;
     background-position: center;
     position: relative;
-    overflow-x: hidden !important; /* Impedisce la comparsa della barra di scorrimento orizzontale */
+    overflow-x: hidden !important; 
     transform: translateZ(0);
     -webkit-backface-visibility: hidden;
     backface-visibility: hidden;
@@ -24,15 +30,15 @@
     z-index: 0;
 }
 
-/* Elevate content above overlay */
 .hero, .features, .explore-section, .stats-section, .partners-ticker {
     position: relative;
     z-index: 1;
 }
 
 /* =========================================
-   HERO SECTION (SMOOTH & ULTRA FAST)
+   HERO SECTION 
    ========================================= */
+
 .hero { 
     padding: 105px 6% 0; 
     max-width: 800px; 
@@ -93,7 +99,6 @@
     gap: 12px; 
 }
 
-/* HERO BLEED LOGO (GPU ACCELERATED - ZERO LAG) */
 .hero-container {
     position: relative;
     z-index: 2;
@@ -111,7 +116,6 @@
     z-index: 3; 
 }
 
-/* Ancorato esattamente sul bordo destro: metà dentro e metà fuori */
 .hero-bleed-logo {
     position: absolute;
     right: 0;      
@@ -134,6 +138,7 @@
 /* =========================================
    HOW IT WORKS SECTION
    ========================================= */
+
 .how-it-works-section {
     padding: 120px 6% 60px;
     position: relative;
@@ -168,7 +173,6 @@
     line-height: 1.6;
 }
 
-/* Steps Grid System */
 .steps-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -223,7 +227,6 @@
     transition: color 0.4s ease;
 }
 
-/* Step Card Interaction */
 .step-card:hover {
     border-top-color: var(--primary-color);
     transform: translateY(-5px);
@@ -240,6 +243,7 @@
 /* =========================================
    EXPLORE SECTION & 3D GLOBE CONTAINER
    ========================================= */
+
 .explore-section { 
     display: flex; 
     align-items: center; 
@@ -290,6 +294,7 @@
 /* =========================================
    PARTNERS TICKER (Infinite Scroll)
    ========================================= */
+
 .partners-ticker { 
     width: 100%; 
     overflow: hidden; 
@@ -301,7 +306,6 @@
     position: relative;
 }
 
-/* Gradient masks for smooth fade in/out */
 .partners-ticker::before, .partners-ticker::after { 
     content: ""; 
     position: absolute; 
@@ -335,6 +339,7 @@
     transition: color 0.3s ease; 
     cursor: default; 
 }
+
 .ticker-item i { 
     color: var(--primary-color); 
     font-size: 1.8rem; 
@@ -352,6 +357,7 @@
 /* =========================================
    STATS SECTION
    ========================================= */
+
 .stats-section { 
     display: flex; 
     justify-content: center; 
@@ -391,6 +397,7 @@
 /* =========================================
    PROGRAM SECTION (Horizontal Snap Scroll)
    ========================================= */
+
 .program-section {
     padding: 80px 0 40px;
     position: relative;
@@ -428,6 +435,7 @@
     padding-bottom: 40px; 
     scroll-padding-left: 6%; 
 }
+
 .horizontal-scroll-wrapper::-webkit-scrollbar {
     display: none; 
 }
@@ -439,7 +447,6 @@
     padding: 0 6%; 
 }
 
-/* Horizontal Cards */
 .horizontal-panel {
     flex-shrink: 0; 
     width: 650px;  
@@ -489,6 +496,7 @@
 /* =========================================
    TARGET AUDIENCE (Mosaic & Draggable Slider)
    ========================================= */
+
 .target-section {
     padding: 100px 0 100px 6%;
     position: relative;
@@ -528,7 +536,6 @@
     transform: scale(1.03);
 }
 
-/* Bottom Row Layout */
 .target-bottom-row {
     display: flex;
     align-items: center;
@@ -560,7 +567,6 @@
     margin-bottom: 20px;
 }
 
-/* Draggable Mosaic Track */
 .target-mosaic-wrapper {
     width: 63%;
     position: relative;
@@ -587,7 +593,6 @@
     padding-left: 20px;
 }
 
-/* Mosaic Items Staggering */
 .mosaic-item {
     border-radius: 14px;
     object-fit: cover;
@@ -599,7 +604,6 @@
     will-change: transform;
 }
 
-/* Custom transforms for scattered aesthetic */
 .item-1 { width: 220px; height: 300px; transform: translateY(-30px) rotate(-3deg); }
 .item-2 { width: 190px; height: 240px; transform: translateY(45px) rotate(4deg); }
 .item-3 { width: 260px; height: 340px; transform: translateY(-15px) rotate(-1deg); }
@@ -617,6 +621,7 @@
 /* =========================================
    CONTACT SECTION
    ========================================= */
+
 .contact-section {
     padding: 100px 6% 120px;
     position: relative;
@@ -649,7 +654,6 @@
     line-height: 1.6;
 }
 
-/* Glassmorphism Card */
 .contact-card {
     background: var(--bg-card-glass);
     border: 1px solid var(--border-glass);
@@ -722,11 +726,12 @@
 }
 
 /* =========================================
-   MEDIA QUERIES (HOME SPECIFIC)
+   MEDIA QUERIES 
    ========================================= */
+
 @media (max-width: 1100px) {
     .hero-bleed-logo {
-        display: none; /* Nascosto su schermi stretti per evitare sovrapposizioni sul testo */
+        display: none;
     }
 }
 
@@ -777,14 +782,12 @@
     .contact-card { padding: 40px 24px; }
     .contact-header h2 { font-size: 38px; }
 }
-/* =========================================
-   HERO SECTION - MOBILE RESPONSIVE FIX DEFINITIVO
-   ========================================= */
+
 @media (max-width: 768px) {
     .hero {
         padding: 110px 5% 0;
         max-width: 100%;
-        overflow: hidden !important; /* Taglia via qualsiasi cosa provi a sbordare */
+        overflow: hidden !important; 
     }
     
     .hero-container {
@@ -792,14 +795,12 @@
         width: 100%;
     }
 
-    /* Colpevole 3 risolto: permettiamo al contenitore di rimpicciolirsi */
     .hero-content-wrapper {
         width: 100%;
         flex-shrink: 1; 
         max-width: 100%;
     }
 
-    /* Colpevole 1 risolto: riduciamo font e spaziatura del kicker per farlo stare */
     .kicker {
         font-size: 13px;
         letter-spacing: 1.5px; 
@@ -813,8 +814,6 @@
         margin-bottom: 20px;
     }
     
-    /* Colpevole 2 risolto: cancelliamo gli "a capo" forzati del desktop 
-       lasciando che il testo vada a capo in modo naturale */
     .hero h1 br {
         display: none;
     }
@@ -824,7 +823,6 @@
         margin-bottom: 30px;
     }
 
-    /* Incolonna i bottoni a piena larghezza */
     .hero-buttons {
         flex-direction: column;
         width: 100%;
@@ -834,5 +832,102 @@
     .hero-btn {
         width: 100%;
         justify-content: center;
+    }
+}
+
+/* =========================================
+   PARTNERS UNIVERSITIES TICKER STYLES
+   ========================================= */
+
+.ticker-logo {
+    height: 50px;
+    width: 50px;
+    object-fit: contain;
+    border-radius: 50%;
+    background-color: #fff;
+    padding: 2px;
+    margin-right: 8px;
+    vertical-align: middle;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+
+.ticker-track {
+    animation-duration: 120s !important; 
+}
+
+.partners-ticker:hover .ticker-track {
+    animation-play-state: paused !important;
+}
+
+a.ticker-item {
+    text-decoration: none;
+    color: inherit; 
+    cursor: pointer;
+    transition: color 0.2s, transform 0.2s;
+    display: inline-flex;
+    align-items: center;
+}
+
+a.ticker-item:hover {
+    color: var(--primary-color);
+    transform: scale(1.05);
+}
+
+/*
+=======================================================================
+Homepage interaction and rendering optimizations
+=======================================================================
+*/
+
+.home-page {
+    transform: none;
+    -webkit-backface-visibility: visible;
+    backface-visibility: visible;
+}
+
+.target-mosaic-wrapper {
+    touch-action: pan-x pan-y;
+    overscroll-behavior-x: contain;
+}
+
+.target-mosaic-wrapper.is-dragging {
+    cursor: grabbing;
+    user-select: none;
+}
+
+.ticker-track,
+.horizontal-panel,
+.mosaic-item {
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+@media (max-width: 900px) {
+    .horizontal-panel,
+    .contact-card {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+    }
+
+    .ticker-track {
+        animation: none !important;
     }
 }

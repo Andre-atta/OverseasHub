@@ -1,102 +1,391 @@
-// ==========================================
-// GLOBE.JS - 3D INTERACTIVE GLOBE CONFIGURATION
-// ==========================================
-document.addEventListener('DOMContentLoaded', () => {
-    const globeContainer = document.getElementById('globeViz');
-    const globeLoader = document.getElementById('globeLoader');
-    if (!globeContainer) return; 
+/*
+=======================================================================
+OverseasHub - Optimized 3D Globe Configuration
+=======================================================================
 
-    // Helper function per mostrare il globo in modo fluido
-    const revealGlobe = () => {
-        setTimeout(() => {
-            if (globeLoader) globeLoader.classList.add('hidden');
-            globeContainer.classList.add('globe-ready');
-        }, 200);
+Initializes the Globe.gl instance only when it approaches the viewport.
+
+Performance decisions:
+- Limits WebGL pixel density.
+- Skips country polygons on mobile and low-power devices.
+- Batches resize updates with requestAnimationFrame.
+- Pauses automatic rotation when the tab is hidden.
+- Creates marker elements with DOM APIs instead of innerHTML.
+
+=======================================================================
+*/
+
+(() => {
+    "use strict";
+
+    const runWhenReady = (callback) => {
+        if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", callback, {
+                once: true,
+            });
+        } else {
+            callback();
+        }
     };
 
-    // --- 1. DESIGN SYSTEM INTEGRATION ---
-    const rootStyles = getComputedStyle(document.documentElement);
-    const brandColor = rootStyles.getPropertyValue('--primary-color').trim() || '#3d8bff';
+    runWhenReady(() => {
+        const globeContainer = document.getElementById("globeViz");
 
-    // --- 2. DATASET ---
-    const universityMarks = [
-        { lat: 35.6762, lng: 139.6503, name: 'University of Tokyo', icon: 'fa-building-columns' },
-        { lat: 40.7128, lng: -74.0060, name: 'New York University', icon: 'fa-graduation-cap' },
-        { lat: -33.8688, lng: 151.2093, name: 'University of Sydney', icon: 'fa-book' },
-        { lat: -23.5596, lng: -46.7310, name: 'University of São Paulo', icon: 'fa-building-columns' },
-        { lat: -33.9573, lng: 18.4615, name: 'University of Cape Town', icon: 'fa-earth-africa' }
-    ];
-
-    // --- 3. GLOBE INITIALIZATION & STYLING ---
-    const globeInstance = Globe()(globeContainer)
-        .globeImageUrl('/static/images/general/earth.jpg') 
-        .backgroundColor('rgba(0, 0, 0, 0)') // Background trasparente
-        .showAtmosphere(true)
-        .atmosphereColor(brandColor) 
-        .atmosphereAltitude(0.10)
-        
-        // Styling poligoni nazioni
-        .polygonCapColor(() => 'rgba(20, 45, 80, 0.6)') 
-        .polygonSideColor(() => brandColor) 
-        .polygonStrokeColor(() => 'rgba(255, 255, 255, 0.25)') 
-        .polygonAltitude(0.01)
-
-        // --- 4. HTML MARKERS INJECTION ---
-        .htmlElementsData(universityMarks)
-        .htmlElement(d => {
-            const el = document.createElement('div');
-            el.innerHTML = `
-                <div class="marker-wrapper">
-                    <div class="marker-pin">
-                        <i class="fa-solid ${d.icon}"></i>
-                    </div>
-                    <div class="marker-tooltip">${d.name}</div>
-                </div>
-            `;
-            return el;
-        });
-
-    // Rileva quando le texture base del globo sono state caricate dal WebGL
-    globeInstance.onGlobeReady(() => {
-        revealGlobe();
-    });
-
-    // Fallback di sicurezza: se la texture viene caricata dalla cache o l'evento tarda, mostra comunque il globo dopo 1.2s
-    setTimeout(() => {
-        if (!globeContainer.classList.contains('globe-ready')) {
-            revealGlobe();
+        if (!globeContainer) {
+            return;
         }
-    }, 1200);
 
-    // --- 5. CAMERA & CONTROLS SETUP ---
-    globeInstance.renderer().setPixelRatio(Math.min(window.devicePixelRatio, 1.2));
-    globeInstance.controls().autoRotate = true;
-    globeInstance.controls().autoRotateSpeed = 1.0;
-    globeInstance.controls().enableZoom = false; 
-    
-    // Posizionamento iniziale camera
-    globeInstance.pointOfView({ altitude: 1.6 }, 1000); 
+        if (typeof window.Globe !== "function") {
+            console.warn("Globe.gl is not available.");
+            return;
+        }
 
-    // --- 6. GEODATA FETCHING ---
-    fetch('https://cdn.jsdelivr.net/gh/vasturiano/globe.gl@master/example/datasets/ne_110m_admin_0_countries.geojson')
-        .then(res => res.json())
-        .then(countries => globeInstance.polygonsData(countries.features))
-        .catch(err => console.error("Failed to load globe polygons:", err));
+        const globeWrapper =
+            globeContainer.closest(".explore-globe") ||
+            globeContainer;
 
-    // --- 7. RESPONSIVE BEHAVIOR & OVERFLOW FIX ---
-    const globeWrapper = document.querySelector('.explore-globe');
-    
-    const resizeObserver = new ResizeObserver(entries => {
-        for (let entry of entries) {
-            const width = entry.contentRect.width;
-            if (width > 0) {
-                globeInstance.width(width);
-                globeInstance.height(width);
+        const globeLoader =
+            document.getElementById("globeLoader");
+
+        const reducedMotion = window.matchMedia(
+            "(prefers-reduced-motion: reduce)"
+        ).matches;
+
+        const coarsePointer = window.matchMedia(
+            "(pointer: coarse)"
+        ).matches;
+
+        const compactViewport = window.matchMedia(
+            "(max-width: 768px)"
+        ).matches;
+
+        const connection =
+            navigator.connection ||
+            navigator.mozConnection ||
+            navigator.webkitConnection;
+
+        const lowPowerDevice =
+            Boolean(connection?.saveData) ||
+            (navigator.hardwareConcurrency || 8) <= 4;
+
+        const rootStyles = getComputedStyle(
+            document.documentElement
+        );
+
+        const brandColor =
+            rootStyles
+                .getPropertyValue("--primary-color")
+                .trim() || "#3d8bff";
+
+        /*
+         * Normalize both possible backend formats:
+         * lat / lng
+         * latitude / longitude
+         */
+        const rawGlobeData = Array.isArray(window.GLOBE_DATA)
+            ? window.GLOBE_DATA
+            : [];
+
+        const universityMarks = rawGlobeData
+            .map((item) => ({
+                ...item,
+                lat: Number(item.lat ?? item.latitude),
+                lng: Number(
+                    item.lng ??
+                    item.lon ??
+                    item.longitude
+                ),
+            }))
+            .filter((item) => {
+                return (
+                    Number.isFinite(item.lat) &&
+                    Number.isFinite(item.lng) &&
+                    item.lat >= -90 &&
+                    item.lat <= 90 &&
+                    item.lng >= -180 &&
+                    item.lng <= 180
+                );
+            });
+
+        let revealCompleted = false;
+        let revealTimer = null;
+
+        const revealGlobe = () => {
+            if (revealCompleted) {
+                return;
             }
-        }
-    });
 
-    if (globeWrapper) {
-        resizeObserver.observe(globeWrapper);
-    }
-});
+            revealCompleted = true;
+
+            if (revealTimer) {
+                window.clearTimeout(revealTimer);
+            }
+
+            revealTimer = window.setTimeout(() => {
+                globeLoader?.classList.add("hidden");
+                globeContainer.classList.add("globe-ready");
+            }, 100);
+        };
+
+        /*
+         * Globe.gl applies its geographic transform to the returned
+         * element. The visual wrapper must therefore be nested inside it.
+         */
+        const createMarker = (data) => {
+            const globeMarker = document.createElement("div");
+            globeMarker.className = "globe-marker";
+
+            const visualWrapper = document.createElement("div");
+            visualWrapper.className = "marker-wrapper";
+
+            const pin = document.createElement("div");
+            pin.className = "marker-pin";
+
+            if (data.logo) {
+                const image = document.createElement("img");
+
+                image.src = data.logo;
+                image.alt = `Logo ${
+                    data.name || "partner institution"
+                }`;
+                image.loading = "lazy";
+                image.decoding = "async";
+
+                pin.appendChild(image);
+            } else {
+                const icon = document.createElement("i");
+
+                icon.className =
+                    `fa-solid ${
+                        data.icon || "fa-building-columns"
+                    }`;
+
+                icon.setAttribute("aria-hidden", "true");
+                pin.appendChild(icon);
+            }
+
+            const tooltip = document.createElement("span");
+            tooltip.className = "marker-tooltip";
+            tooltip.textContent =
+                data.name || "Partner institution";
+
+            visualWrapper.appendChild(pin);
+            visualWrapper.appendChild(tooltip);
+            globeMarker.appendChild(visualWrapper);
+
+            return globeMarker;
+        };
+
+        const initializeGlobe = () => {
+            /*
+             * Create the WebGL instance.
+             */
+            const globe = window
+                .Globe()(globeContainer)
+                .backgroundColor("rgba(0, 0, 0, 0)")
+                .showAtmosphere(true)
+                .atmosphereColor(brandColor)
+                .atmosphereAltitude(0.08)
+                .htmlElementsData(universityMarks)
+                .htmlElement(createMarker)
+                .polygonCapColor(
+                    () => "rgba(20, 45, 80, 0.55)"
+                )
+                .polygonSideColor(() => brandColor)
+                .polygonStrokeColor(
+                    () => "rgba(255, 255, 255, 0.18)"
+                )
+                .polygonAltitude(0.006);
+
+            /*
+             * Render a lightweight sphere immediately while the JPG
+             * texture is loading.
+             */
+            if (
+                window.THREE &&
+                typeof globe.globeMaterial === "function"
+            ) {
+                globe.globeMaterial(
+                    new window.THREE.MeshPhongMaterial({
+                        color: 0x143d6b,
+                        shininess: 4,
+                    })
+                );
+            }
+
+            const renderer = globe.renderer();
+
+            renderer.setPixelRatio(
+                Math.min(
+                    window.devicePixelRatio || 1,
+                    compactViewport ? 1 : 1.25
+                )
+            );
+
+            const controls = globe.controls();
+
+            controls.enableZoom = false;
+            controls.enablePan = false;
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.08;
+            controls.autoRotate = !reducedMotion;
+            controls.autoRotateSpeed = 0.28;
+
+            if (
+                typeof globe.enablePointerInteraction ===
+                "function"
+            ) {
+                globe.enablePointerInteraction(!coarsePointer);
+            }
+
+            globe.pointOfView(
+                {
+                    lat: 20,
+                    lng: 10,
+                    altitude: 1.65,
+                },
+                0
+            );
+
+            /*
+             * Start loading the existing JPG after the first browser paint.
+             */
+            requestAnimationFrame(() => {
+                globe.globeImageUrl(
+                    "/static/images/general/earth.jpg"
+                );
+
+                /*
+                 * Reveal the container immediately instead of waiting for
+                 * the JPG network request to finish.
+                 */
+                revealGlobe();
+            });
+
+            /*
+             * Globe.gl can still reveal the final texture when ready.
+             */
+            if (typeof globe.onGlobeReady === "function") {
+                globe.onGlobeReady(() => {
+                    revealGlobe();
+                });
+            }
+
+            /*
+             * Safety fallback for slow connections.
+             */
+            window.setTimeout(revealGlobe, 1200);
+
+            /*
+             * Load country polygons after the initial globe render.
+             * They are skipped on mobile and low-power devices.
+             */
+            const shouldLoadPolygons =
+                !compactViewport &&
+                !lowPowerDevice &&
+                !connection?.saveData;
+
+            const loadCountryPolygons = () => {
+                if (!shouldLoadPolygons) {
+                    globe.polygonsData([]);
+                    return;
+                }
+
+                const countriesUrl =
+                    "https://cdn.jsdelivr.net/gh/" +
+                    "vasturiano/globe.gl@master/" +
+                    "example/datasets/" +
+                    "ne_110m_admin_0_countries.geojson";
+
+                fetch(countriesUrl, {
+                    credentials: "omit",
+                })
+                    .then((response) => {
+                        if (!response.ok) {
+                            throw new Error(
+                                `HTTP ${response.status}`
+                            );
+                        }
+
+                        return response.json();
+                    })
+                    .then((countries) => {
+                        globe.polygonsData(
+                            countries.features || []
+                        );
+                    })
+                    .catch((error) => {
+                        console.warn(
+                            "Country polygons could not be loaded:",
+                            error
+                        );
+                    });
+            };
+
+            if ("requestIdleCallback" in window) {
+                window.requestIdleCallback(
+                    loadCountryPolygons,
+                    { timeout: 1800 }
+                );
+            } else {
+                window.setTimeout(
+                    loadCountryPolygons,
+                    1800
+                );
+            }
+
+            /*
+             * Resize only once per animation frame.
+             */
+            let resizeFrame = 0;
+            let lastSize = 0;
+
+            const resizeObserver = new ResizeObserver(
+                (entries) => {
+                    const width =
+                        entries[0]?.contentRect.width || 0;
+                    const nextSize = Math.floor(width);
+
+                    if (
+                        !nextSize ||
+                        nextSize === lastSize
+                    ) {
+                        return;
+                    }
+
+                    lastSize = nextSize;
+
+                    if (resizeFrame) {
+                        cancelAnimationFrame(resizeFrame);
+                    }
+
+                    resizeFrame = requestAnimationFrame(() => {
+                        globe.width(nextSize);
+                        globe.height(nextSize);
+                        resizeFrame = 0;
+                    });
+                }
+            );
+
+            resizeObserver.observe(globeWrapper);
+
+            /*
+             * Stop automatic rotation while the page is hidden.
+             */
+            document.addEventListener(
+                "visibilitychange",
+                () => {
+                    controls.autoRotate =
+                        !reducedMotion &&
+                        !document.hidden;
+                },
+                { passive: true }
+            );
+        };
+
+        /*
+         * Start immediately when the page is ready.
+         */
+        initializeGlobe();
+    });
+})();

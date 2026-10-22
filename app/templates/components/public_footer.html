@@ -1,6 +1,13 @@
-<!-- =========================================
-   PUBLIC FOOTER COMPONENT
-   ========================================= -->
+<!--
+=======================================================================
+OverseasHub - Public Footer Component
+=======================================================================
+
+Global footer component rendered on public-facing pages (Home, Auth).
+
+=======================================================================
+-->
+
 
 <footer class="footer-custom">
     <div class="footer-container">
@@ -14,40 +21,43 @@
             <p>La piattaforma definitiva per la gestione amministrativa delle mobilità internazionali studentesche.</p>
             
             <!-- University Partner Logos -->
-            <div class="footer-logos" style="display: flex; gap: 15px; align-items: center;">
-                <img src="{{ url_for('static', filename='images/logo/logo_Cafoscari.png') }}" alt="Logo Ca' Foscari" style="max-width: 80px; margin-top: 15px; opacity: 0.6;">
-                <img src="{{ url_for('static', filename='images/logo/logo_Cafoscari2.png') }}" alt="Logo Ca' Foscari2" style="max-width: 80px; margin-top: 15px; opacity: 0.6;">
-                <img src="{{ url_for('static', filename='images/logo/logo_Cafoscari3.png') }}" alt="Logo Ca' Foscari3" style="max-width: 80px; margin-top: 15px; opacity: 0.6;">
+            <div class="footer-logos public-footer-logos">
+                <img src="{{ url_for('static', filename='images/logo/logo_Cafoscari.png') }}" alt="Logo Ca' Foscari" class="public-footer-logo-img">
+                <img src="{{ url_for('static', filename='images/logo/logo_Cafoscari3.png') }}" alt="Logo Ca' Foscari" class="public-footer-logo-img">
             </div>
         </div>
         
         <!-- Navigation Quick Links -->
         <div class="footer-links">
             <h4>Navigazione</h4>
-            <a href="/">Home</a>
-            <a href="/login">Accedi</a>
-            <a href="/register">Registrati</a>
+            <a href="{{ url_for('index') }}">Home</a>
+            <a href="{{ url_for('auth.login') }}">Accedi</a>
+            <a href="{{ url_for('auth.register') }}">Registrati</a>
         </div>
 
         <!-- Support & Resources Links -->
         <div class="footer-links">
             <h4>Supporto</h4>
-            <a href="/office">Ufficio Overseas</a>
-            <a href="/guidelines">Linee Guida</a>
-            <a href="/faq">FAQ</a>
+            <a href="{{ url_for('office') }}">Ufficio Overseas</a>
+            <a href="{{ url_for('guidelines') }}">Linee Guida</a>
+            <a href="{{ url_for('faq') }}">FAQ</a>
         </div>
 
-        <!-- Legal Links (Aggiunti qui) -->
+        <!-- Legal Links -->
         <div class="footer-links">
             <h4>Note Legali</h4>
-            <a href="/terms">Termini di Servizio</a>
-            <a href="/privacy">Privacy Policy</a>
+            <a href="{{ url_for('terms') }}">Termini di Servizio</a>
+            <a href="{{ url_for('privacy') }}">Privacy Policy</a>
         </div>
 
     </div>
     
     <!-- Footer Bottom Copyright Notice -->
-    <div class="footer-bottom">
-        <p>&copy; 2026 OverseasHub. Progetto di Basi di Dati.</p>
+    <div class="footer-bottom public-footer-bottom-bar">
+        <p class="public-footer-copyright">&copy; 2026 OverseasHub. Progetto di Basi di Dati.</p>
+        
+        <a href="{{ url_for('admin.view_db') }}" title="Database Admin" class="public-footer-easter-egg">
+            <i class="fa-solid fa-database"></i>
+        </a>
     </div>
 </footer>

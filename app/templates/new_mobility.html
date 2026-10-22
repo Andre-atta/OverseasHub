@@ -1,0 +1,853 @@
+<!--
+=======================================================================
+OverseasHub - New Mobility Application
+=======================================================================
+
+A 4-step interactive wizard guiding students through the creation 
+of a new mobility dossier.
+
+=======================================================================
+-->
+{% extends "base.html" %}
+
+{% block styles %}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+
+{% block content %}
+
+{% include 'components/dashboard_navbar.html' %}
+
+<!-- Success Overlay -->
+<div id="success-overlay">
+    <div class="success-icon-container" id="success-icon">
+        <i class="fa-solid fa-check"></i>
+    </div>
+    <div class="success-text" id="success-message">
+        Generazione pratica in corso...
+    </div>
+</div>
+
+<!-- Custom Error Modal -->
+<div id="global-confirm-modal" class="glass-modal">
+    <div class="modal-content" style="max-width: 450px; text-align: center; padding: 40px 30px;">
+        <div id="global-confirm-icon" style="font-size: 3rem; margin-bottom: 20px;"></div>
+        <h2 id="global-confirm-title" style="margin-bottom: 15px; font-size: 1.5rem; color: #fff;">Errore</h2>
+        <div id="global-confirm-text" style="color: var(--text-light); font-size: 0.95rem; margin-bottom: 30px; line-height: 1.5;">Messaggio di errore</div>
+        
+        <form id="global-confirm-form" method="POST" action="" style="display: none;">
+            <input type="hidden" name="action" value="approve">
+        </form>
+        
+        <div class="global-confirm-actions" style="display: flex; gap: 15px; justify-content: center;">
+            <button type="button" class="btn-outline" style="width: 100%;">Ho capito</button>
+        </div>
+    </div>
+</div>
+
+<main class="dash-container">
+    
+    <header class="dash-header" style="text-align: center; flex-direction: column; align-items: center; margin-bottom: 40px;">
+        <h1 style="font-size: 2.2rem;">Crea Nuova Pratica</h1>
+        <p style="color: var(--text-muted);">Completa i passaggi per generare la tua domanda Overseas.</p>
+    </header>
+
+    <!-- Visual Stepper Indicator -->
+    <div class="wizard-container">
+        <div class="wizard-progress-bg">
+            <div class="wizard-progress-fill" id="progress-fill"></div>
+        </div>
+        
+        <div class="wizard-steps">
+            <div class="wizard-step active" id="indicator-1">
+                <div class="step-circle">1</div>
+                <div class="step-text">Istituto</div>
+            </div>
+            <div class="wizard-step" id="indicator-2">
+                <div class="step-circle">2</div>
+                <div class="step-text">Dettagli</div>
+            </div>
+            <div class="wizard-step" id="indicator-3">
+                <div class="step-circle">3</div>
+                <div class="step-text">Esami</div>
+            </div>
+            <div class="wizard-step" id="indicator-4">
+                <div class="step-circle"><i class="fa-solid fa-flag-checkered"></i></div>
+                <div class="step-text">Riepilogo</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Form -->
+    <form action="{{ url_for('student.new_mobility') }}" method="POST" id="wizard-form">        
+        
+        <!-- ==========================================
+             STEP 1: INSTITUTION SELECTION
+             ========================================== -->
+        <div id="step-1" class="wizard-panel">
+            <div style="text-align: center; margin-bottom: 30px;">
+                <h2 style="font-size: 1.5rem; color: #fff; margin-bottom: 10px;">Scegli la tua Destinazione</h2>
+                <p style="color: var(--text-light); font-size: 0.95rem; max-width: 600px; margin: 0 auto; line-height: 1.5;">
+                    Seleziona l'istituto universitario in cui intendi svolgere il tuo periodo di mobilità. 
+                    Puoi consultare l'offerta didattica visitando il sito web ufficiale cliccando sull'icona in alto a sinistra.
+                </p>
+            </div>
+
+            <div class="dash-grid-unis">
+                {% for inst in institutions %}
+                <label class="uni-card">
+                    <input type="radio" name="institution_id" value="{{ inst.institution_id }}" required>
+                    <i class="fa-solid fa-circle-check check-icon"></i>
+                    
+                    <a href="{{ inst.website if inst.website else 'https://www.google.com/search?q=' ~ inst.institution_name|urlencode ~ '+university' }}" target="_blank" class="uni-link" onclick="event.stopPropagation()" title="Visita il sito ufficiale">
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                    </a>
+
+                    <div style="height: 60px; display: flex; align-items: center; justify-content: center; margin-top: 10px; margin-bottom: 10px;">
+                        {% if inst.university_logo %}
+                            <img src="{{ inst.university_logo }}" alt="Logo {{ inst.institution_name }}" style="max-width: 100%; max-height: 100%; object-fit: contain;">
+                        {% else %}
+                            <i class="fa-solid fa-building-columns" style="font-size: 2.2rem; color: rgba(255,255,255,0.2);"></i>
+                        {% endif %}
+                    </div>
+
+                    <h3 style="font-size: 1.1rem; margin-bottom: 5px;" class="uni-name">{{ inst.institution_name }}</h3>
+                    <p style="color: var(--text-muted); font-size: 0.85rem;">{{ inst.city }}, {{ inst.country }}</p>
+                </label>
+                {% endfor %}
+            </div>
+
+            <div class="wizard-actions" style="justify-content: space-between;">
+                <a href="{{ url_for('student.dashboard') }}" class="btn-clean btn-back">
+                    <i class="fa-solid fa-xmark"></i> Annulla
+                </a>
+                <button type="button" class="btn-clean btn-next" onclick="nextStep(1)">Continua <i class="fa-solid fa-arrow-right"></i></button>
+            </div>
+        </div>
+
+        <!-- ==========================================
+             STEP 2: MOBILITY DETAILS 
+             ========================================== -->
+        <div id="step-2" class="wizard-panel" style="display: none; max-width: 600px; margin: 0 auto;">
+            <div class="dash-card" style="padding: 35px;">
+                
+                <div style="margin-bottom: 20px;">
+                    <label style="font-weight: 600; font-size: 0.9rem; color: var(--text-light); display:block; margin-bottom: 8px;">Anno Accademico *</label>
+                    <select name="academic_year" id="select_year" class="form-control" required>
+                        <option value="" disabled selected>Seleziona l'anno...</option>
+                        <option value="2025/2026">2025/2026</option>
+                        <option value="2026/2027">2026/2027</option>
+                        <option value="2027/2028">2027/2028</option>
+                    </select>
+                </div>
+
+                <div style="margin-bottom: 20px;">
+                    <label style="font-weight: 600; font-size: 0.9rem; color: var(--text-light); display:block; margin-bottom: 8px;">Periodo Previsto *</label>
+                    <select name="expected_period" id="select_period" class="form-control" required>
+                        <option value="" disabled selected>Seleziona prima l'anno accademico...</option>
+                        <option value="FirstSemester">Primo Semestre</option>
+                        <option value="SecondSemester">Secondo Semestre</option>
+                        <option value="FullYear">Intero Anno Accademico</option>
+                    </select>
+                </div>
+
+                <div style="display: flex; gap: 15px; margin-bottom: 25px;">
+                    <div style="flex: 1;">
+                        <label style="font-weight: 600; font-size: 0.9rem; color: var(--text-light); display:block; margin-bottom: 8px;">Data Arrivo (Prevista) *</label>
+                        <div style="position: relative;">
+                            <i class="fa-regular fa-calendar" style="color: var(--text-muted); position: absolute; left: 16px; top: 50%; transform: translateY(-50%); z-index: 2; pointer-events: none;"></i>
+                            <input type="text" id="arrival_date" name="arrival_date" class="form-control date-pad-icon" placeholder="Seleziona data" required>
+                        </div>
+                    </div>
+                    <div style="flex: 1;">
+                        <label style="font-weight: 600; font-size: 0.9rem; color: var(--text-light); display:block; margin-bottom: 8px;">Data Rientro (Prevista) *</label>
+                        <div style="position: relative;">
+                            <i class="fa-regular fa-calendar" style="color: var(--text-muted); position: absolute; left: 16px; top: 50%; transform: translateY(-50%); z-index: 2; pointer-events: none;"></i>
+                            <input type="text" id="return_date" name="return_date" class="form-control date-pad-icon" placeholder="Seleziona data" required>
+                        </div>
+                    </div>
+                </div>
+                
+                <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: -15px; margin-bottom: 20px; font-style: italic;">
+                    <i class="fa-solid fa-circle-info" style="color: #fcd34d;"></i> Le date non possono sovrapporsi a mobilità già attive per il tuo account.
+                </p>
+
+                <div style="margin-bottom: 20px;">
+                    <label style="font-weight: 600; font-size: 0.9rem; color: var(--text-light); display:block; margin-bottom: 8px;">Docente Referente *</label>
+                    <select name="lecturer_id" id="select_prof" class="form-control" required>
+                        <option value="" disabled selected>Seleziona un professore...</option>
+                        {% for prof in lecturers %}
+                        <option value="{{ prof.user_id }}">{{ prof.user.first_name }} {{ prof.user.last_name }} - {{ prof.department }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label style="font-weight: 600; font-size: 0.9rem; color: var(--text-light); display:block; margin-bottom: 8px;">Annotazioni (Opzionale)</label>
+                    <textarea name="notes" id="text_notes" class="form-control" rows="3" placeholder="Note per la segreteria o il docente..."></textarea>
+                </div>
+            </div>
+
+            <div class="wizard-actions">
+                <button type="button" class="btn-clean btn-back" onclick="prevStep(2)"><i class="fa-solid fa-arrow-left"></i> Indietro</button>
+                <button type="button" class="btn-clean btn-next" onclick="nextStep(2)">Vai agli Esami <i class="fa-solid fa-arrow-right"></i></button>
+            </div>
+        </div>
+
+        <!-- ==========================================
+             STEP 3: LEARNING AGREEMENT / MAPPING EXAMS 
+             ========================================== -->
+        <div id="step-3" class="wizard-panel" style="display: none; max-width: 800px; margin: 0 auto;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 style="font-size: 1.2rem; color: #ffffff; margin: 0;">
+                    <i class="fa-solid fa-book-open" style="color: var(--primary-accent); margin-right: 8px;"></i>Piano di Studi
+                </h2>
+                <span style="font-size: 0.85rem; color: var(--text-muted);">Corso: <strong>{{ current_user.student.study_course }}</strong></span>
+            </div>
+            
+            <div id="exams-container">
+                <div class="exam-block">
+                    <button type="button" class="btn-remove-exam" onclick="removeExam(this)" title="Rimuovi esame"><i class="fa-solid fa-xmark"></i></button>
+                    <div style="display: flex; gap: 15px; margin-bottom: 15px;">
+                        <div style="flex: 1;">
+                            <label style="font-size: 0.85rem; color: var(--text-muted);">Codice Estero</label>
+                            <input type="text" name="foreign_code[]" class="form-control f-code" placeholder="es. CS101" required>
+                        </div>
+                        <div style="flex: 2;">
+                            <label style="font-size: 0.85rem; color: var(--text-muted);">Titolo Insegnamento Estero</label>
+                            <input type="text" name="foreign_title[]" class="form-control f-title" placeholder="es. Data Structures" required>
+                        </div>
+                        <div style="flex: 1;">
+                            <label style="font-size: 0.85rem; color: var(--text-muted);">CFU Esteri</label>
+                            <input type="number" step="0.5" name="foreign_credits[]" class="form-control f-cfu" placeholder="es. 6" min="1" max="24" required>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label style="font-size: 0.85rem; color: var(--text-muted);">Riconoscimento Ca' Foscari</label>
+                        <select name="local_course[]" class="form-control l-course" required>
+                            <option value="" disabled selected>Caricamento esami...</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <button type="button" class="btn-clean btn-back" style="margin: 0 auto;" onclick="addExam()">
+                <i class="fa-solid fa-plus"></i> Aggiungi un altro esame
+            </button>
+
+            <div class="wizard-actions">
+                <button type="button" class="btn-clean btn-back" onclick="prevStep(3)"><i class="fa-solid fa-arrow-left"></i> Indietro</button>
+                <button type="button" class="btn-clean btn-next" onclick="nextStep(3)">Vai al Riepilogo <i class="fa-solid fa-arrow-right"></i></button>
+            </div>
+        </div>
+
+        <!-- ==========================================
+             STEP 4: SUMMARY & SUBMISSION 
+             ========================================== -->
+        <div id="step-4" class="wizard-panel" style="display: none; max-width: 700px; margin: 0 auto;">
+            <!-- JS dynamically injects data here -->
+            <div class="dash-card" style="padding: 40px;" id="summary-content">
+            </div>
+
+            <div class="wizard-actions">
+                <button type="button" class="btn-clean btn-back" onclick="prevStep(4)"><i class="fa-solid fa-arrow-left"></i> Modifica Dati</button>
+                <button type="submit" class="btn-clean btn-submit" onclick="handleFormSubmit(event)">Conferma e Invia Pratica <i class="fa-solid fa-paper-plane" style="margin-left: 5px;"></i></button>            
+            </div>
+        </div>
+
+    </form>
+</main>
+
+<!-- Hidden Template for Dynamic Exam Insertion -->
+<template id="exam-template">
+    <div class="exam-block">
+        <button type="button" class="btn-remove-exam" onclick="removeExam(this)" title="Rimuovi esame"><i class="fa-solid fa-xmark"></i></button>
+        <div style="display: flex; gap: 15px; margin-bottom: 15px;">
+            <div style="flex: 1;">
+                <label style="font-size: 0.85rem; color: var(--text-muted);">Codice Estero</label>
+                <input type="text" name="foreign_code[]" class="form-control f-code" placeholder="es. CS101" required>
+            </div>
+            <div style="flex: 2;">
+                <label style="font-size: 0.85rem; color: var(--text-muted);">Titolo Insegnamento Estero</label>
+                <input type="text" name="foreign_title[]" class="form-control f-title" placeholder="es. Data Structures" required>
+            </div>
+            <div style="flex: 1;">
+                <label style="font-size: 0.85rem; color: var(--text-muted);">CFU Esteri</label>
+                <input type="number" step="0.5" name="foreign_credits[]" class="form-control f-cfu" placeholder="es. 6" min="1" max="24" required>
+            </div>
+        </div>
+        <div>
+            <label style="font-size: 0.85rem; color: var(--text-muted);">Riconoscimento Ca' Foscari</label>
+            <select name="local_course[]" class="form-control l-course" required>
+            </select>
+        </div>
+    </div>
+</template>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://npmcdn.com/flatpickr/dist/l10n/it.js"></script>
+
+<script>
+    // Global variable preventing errors in shared scripts between New and Edit modes
+    const isLockedMode = {% if pratica and pratica.application_status == 'MobilityModificationPending' %}true{% else %}false{% endif %};
+    const userCourse = "{{ current_user.student.study_course }}";
+    let localExamsCache = [];
+
+    // Backend Injected Availability Maps
+    const availabilityMap = {{ availability_map|safe if availability_map is defined else '{}' }};
+    const existingDates = {{ existing_dates|safe if existing_dates is defined else '[]' }};
+
+    document.addEventListener("DOMContentLoaded", function() {
+        
+        // ==========================================
+        // FLAT PICKR: OCCUPIED DATES HELPER
+        // ==========================================
+        function getOccupiedLabel(dateObj) {
+            let checkTime = dateObj.getTime();
+            for (let i = 0; i < existingDates.length; i++) {
+                let start = new Date(existingDates[i].from + "T00:00:00").getTime();
+                let end = new Date(existingDates[i].to + "T00:00:00").getTime();
+                if (checkTime >= start && checkTime <= end) {
+                    return existingDates[i].label || "Altra Mobilità";
+                }
+            }
+            return null;
+        }
+
+        // ==========================================
+        // DYNAMIC DATE BOUNDARIES UPDATER
+        // ==========================================
+
+        function updateDateBoundaries() {
+            const yearVal = document.getElementById('select_year').value;
+            const periodVal = document.getElementById('select_period').value;
+
+            if (!yearVal || !periodVal || isLockedMode) return;
+
+            const startYear = parseInt(yearVal.split('/')[0]);
+            const endYear = parseInt(yearVal.split('/')[1]);
+
+            let minD, maxD;
+
+            //Adding a 1-month buffer for Welcome Weeks
+            if (periodVal === 'FirstSemester') {
+                minD = `${startYear}-08-01`; 
+                maxD = `${endYear}-03-15`;   
+            } else if (periodVal === 'SecondSemester') {
+                minD = `${endYear}-01-15`;   
+                maxD = `${endYear}-09-30`;   
+            } else if (periodVal === 'FullYear') {
+                minD = `${startYear}-08-01`;
+                maxD = `${endYear}-09-30`;
+            }
+
+            //Check if currently selected dates fall outside new boundaries
+            let shouldClear = false;
+            if (window.arrivalPicker && window.arrivalPicker.selectedDates.length > 0) {
+                let currArr = window.arrivalPicker.selectedDates[0];
+                if (currArr < new Date(minD + "T00:00:00") || currArr > new Date(maxD + "T00:00:00")) {
+                    shouldClear = true;
+                }
+            }
+            if (window.returnPicker && window.returnPicker.selectedDates.length > 0) {
+                let currRet = window.returnPicker.selectedDates[0];
+                if (currRet < new Date(minD + "T00:00:00") || currRet > new Date(maxD + "T00:00:00")) {
+                    shouldClear = true;
+                }
+            }
+
+            if (shouldClear) {
+                window.arrivalPicker.clear();
+                window.returnPicker.clear();
+                const msgDiv = document.createElement('div');
+                msgDiv.innerHTML = `<span style="color:#f59e0b; font-size:0.8rem;"><i class="fa-solid fa-triangle-exclamation"></i> Date resettate: fuori dal periodo.</span>`;
+                document.getElementById('arrival_date').parentElement.appendChild(msgDiv);
+                setTimeout(() => msgDiv.remove(), 4000);
+            }
+
+            if (window.arrivalPicker) {
+                 window.arrivalPicker.set({
+                     minDate: minD,
+                     maxDate: maxD
+                 });
+                 // Jump to opening month visually if empty
+                 if (window.arrivalPicker.selectedDates.length === 0) {
+                     window.arrivalPicker.jumpToDate(minD);
+                 }
+            }
+            
+            if (window.returnPicker) {
+                 let minRet = minD;
+                 if (window.arrivalPicker && window.arrivalPicker.selectedDates.length > 0) {
+                     let minRetDate = new Date(window.arrivalPicker.selectedDates[0]);
+                     minRetDate.setDate(minRetDate.getDate() + 1);
+                     minRet = minRetDate.toISOString().split('T')[0];
+                 }
+                 
+                 window.returnPicker.set({
+                     minDate: minRet,
+                     maxDate: maxD
+                 });
+                 
+                 if (window.returnPicker.selectedDates.length === 0) {
+                     window.returnPicker.jumpToDate(minRet);
+                 }
+            }
+        }
+
+        // ==========================================
+        // SEMESTER LOCKING VALIDATION
+        // ==========================================
+
+        const yearSelect = document.getElementById('select_year');
+        const periodSelect = document.getElementById('select_period');
+        
+        if (yearSelect && periodSelect) {
+            yearSelect.addEventListener('change', function() {
+                const selectedYear = this.value;
+                const existingPeriods = availabilityMap[selectedYear] || [];
+                
+                periodSelect.value = "";
+                Array.from(periodSelect.options).forEach(opt => {
+                    opt.disabled = false;
+                    opt.style.color = "white"; 
+                    if(opt.value === "") {
+                        opt.text = "Seleziona il periodo...";
+                    } else {
+                        if (opt.value === 'FirstSemester') opt.text = "Primo Semestre";
+                        if (opt.value === 'SecondSemester') opt.text = "Secondo Semestre";
+                        if (opt.value === 'FullYear') opt.text = "Intero Anno Accademico";
+                    }
+                });
+
+                if (existingPeriods.includes('FullYear')) {
+                    Array.from(periodSelect.options).forEach(opt => {
+                        if(opt.value !== "") {
+                            opt.disabled = true;
+                            opt.style.color = "rgba(255,255,255,0.2)";
+                        } else {
+                            opt.text = "⚠️ Anno accademico già interamente occupato!";
+                        }
+                    });
+                } else {
+                    if (existingPeriods.includes('FirstSemester')) {
+                        const opt = periodSelect.querySelector('option[value="FirstSemester"]');
+                        if(opt) {
+                            opt.disabled = true;
+                            opt.style.color = "rgba(255,255,255,0.2)";
+                            opt.text += " (Già occupato)";
+                        }
+                    }
+                    if (existingPeriods.includes('SecondSemester')) {
+                        const opt = periodSelect.querySelector('option[value="SecondSemester"]');
+                        if(opt) {
+                            opt.disabled = true;
+                            opt.style.color = "rgba(255,255,255,0.2)";
+                            opt.text += " (Già occupato)";
+                        }
+                    }
+                    if (existingPeriods.length > 0) {
+                        const opt = periodSelect.querySelector('option[value="FullYear"]');
+                        if(opt) {
+                            opt.disabled = true;
+                            opt.style.color = "rgba(255,255,255,0.2)";
+                        }
+                    }
+                    if (existingPeriods.includes('FirstSemester') && existingPeriods.includes('SecondSemester')) {
+                        Array.from(periodSelect.options).forEach(opt => {
+                            if(opt.value !== "") {
+                                opt.disabled = true;
+                                opt.style.color = "rgba(255,255,255,0.2)";
+                            } else {
+                                opt.text = "⚠️ Hai già due semestri occupati per quest'anno!";
+                            }
+                        });
+                    }
+                }
+                
+                // Clear calendars upon year change to prevent boundary bypass
+                if (!isLockedMode) {
+                    if(window.arrivalPicker) window.arrivalPicker.clear();
+                    if(window.returnPicker) window.returnPicker.clear();
+                }
+            });
+
+            periodSelect.addEventListener('change', updateDateBoundaries);
+        }
+
+        // ==========================================
+        // INIT FLATPICKR CALENDARS
+        // ==========================================
+        if (!isLockedMode) {
+            window.returnPicker = flatpickr("#return_date", {
+                locale: "it",
+                dateFormat: "Y-m-d",
+                altInput: true,
+                altFormat: "d/m/Y",
+                disableMobile: "true",
+                disable: existingDates,
+                onDayCreate: function(dObj, dStr, fp, dayElem) {
+                    let label = getOccupiedLabel(dayElem.dateObj);
+                    if (label) {
+                        dayElem.classList.add("occupied-date");
+                        dayElem.title = "Impegnato: " + label;
+                    }
+                }
+            });
+
+            window.arrivalPicker = flatpickr("#arrival_date", {
+                locale: "it",
+                dateFormat: "Y-m-d",
+                altInput: true,
+                altFormat: "d/m/Y",
+                disableMobile: "true",
+                disable: existingDates,
+                onDayCreate: function(dObj, dStr, fp, dayElem) {
+                    let label = getOccupiedLabel(dayElem.dateObj);
+                    if (label) {
+                        dayElem.classList.add("occupied-date");
+                        dayElem.title = "Impegnato: " + label;
+                    }
+                },
+                onChange: function(selectedDates, dateStr, instance) {
+                    if (selectedDates.length > 0) {
+                        let arrivalDate = selectedDates[0];
+                        let minReturn = new Date(arrivalDate);
+                        minReturn.setDate(minReturn.getDate() + 1);
+                        window.returnPicker.set('minDate', minReturn);
+                        
+                        let currentReturn = window.returnPicker.selectedDates[0];
+                        if (currentReturn && currentReturn <= arrivalDate) {
+                            window.returnPicker.clear();
+                        }
+                    }
+                }
+            });
+
+            // Instant limit application if fields are pre-filled (e.g. Back button)
+            if (yearSelect && periodSelect && yearSelect.value && periodSelect.value) {
+                setTimeout(updateDateBoundaries, 300);
+            }
+        }
+
+        // ==========================================
+        // ASYNCHRONOUS EXAM FETCHING
+        // ==========================================
+        fetch("{{ url_for('static', filename='data/exams_list.json') }}")
+            .then(response => response.json())
+            .then(data => {
+                localExamsCache = data.exams.filter(exam => exam.study_course === userCourse);
+                
+                const existingSelects = document.querySelectorAll('.l-course');
+                existingSelects.forEach(select => {
+                    populateSelectDropdown(select);
+                });
+
+                const templateSelect = document.getElementById('exam-template').content.querySelector('.l-course');
+                if(templateSelect) populateSelectDropdown(templateSelect);
+            })
+            .catch(error => console.error("Exams list fetch error:", error));
+
+        // ==========================================
+        // INSTITUTION CARD SELECTION UX
+        // ==========================================
+        if (!isLockedMode) {
+            const uniCards = document.querySelectorAll('.uni-card');
+            uniCards.forEach(card => {
+                card.addEventListener('click', function() {
+                    uniCards.forEach(c => c.classList.remove('selected'));
+                    this.classList.add('selected');
+                    const radio = this.querySelector('input[type="radio"]');
+                    if (radio) radio.checked = true;
+                });
+            });
+        }
+    });
+
+    // --- Helpers for Dynamic Exam Addition ---
+    function populateSelectDropdown(selectElement) {
+        selectElement.innerHTML = '<option value="" disabled selected>Scegli l\'esame corrispondente...</option>';
+        const preSelectedCode = selectElement.getAttribute('data-selected');
+
+        localExamsCache.forEach(exam => {
+            const opt = document.createElement('option');
+            opt.value = `${exam.local_code}|${exam.local_title}|${exam.local_credits}`;
+            opt.textContent = `[${exam.local_code}] ${exam.local_title} (${exam.local_credits} CFU)`;
+            
+            if (preSelectedCode === exam.local_code) {
+                opt.selected = true;
+            }
+            selectElement.appendChild(opt);
+        });
+    }
+
+    function addExam() {
+        const template = document.getElementById('exam-template');
+        const container = document.getElementById('exams-container');
+        const clone = template.content.cloneNode(true);
+        container.appendChild(clone);
+    }
+
+    function removeExam(btn) {
+        const container = document.getElementById('exams-container');
+        if (container.querySelectorAll('.exam-block').length > 1) {
+            btn.closest('.exam-block').remove();
+        } else {
+            showValidationError("Attenzione", "Devi inserire almeno un esame nel Learning Agreement.");
+        }
+    }
+
+    // --- Validation Modals ---
+    function showValidationError(title, text) {
+        document.getElementById('global-confirm-title').innerText = title;
+        document.getElementById('global-confirm-text').innerText = text;
+        
+        const iconDiv = document.getElementById('global-confirm-icon');
+        iconDiv.className = `global-confirm-icon warning`;
+        iconDiv.innerHTML = `<i class="fa-solid fa-triangle-exclamation" style="color: #f59e0b;"></i>`;
+        
+        document.getElementById('global-confirm-form').style.display = 'none';
+        
+        const cancelBtn = document.querySelector('.global-confirm-actions .btn-outline');
+        if(cancelBtn){
+            cancelBtn.innerText = 'Ho capito';
+            cancelBtn.style.flex = 'none';
+            cancelBtn.style.width = '100%';
+        }
+        document.getElementById('global-confirm-modal').classList.add('active');
+        
+        if(cancelBtn){
+            cancelBtn.onclick = function() {
+                closeGlobalConfirm();
+            };
+        }
+    }
+    
+    function closeGlobalConfirm() {
+        document.getElementById('global-confirm-modal').classList.remove('active');
+    }
+
+    // --- WIZARD NAVIGATION & VALIDATION ---
+    function nextStep(current) {
+        if (current === 1) {
+            if (!document.querySelector('input[name="institution_id"]:checked')) { 
+                showValidationError("Destinazione Mancante", "Devi selezionare un'università ospitante per poter continuare la procedura."); 
+                return; 
+            }
+        }
+        if (current === 2) {
+            const arrVal = document.getElementById('arrival_date').value;
+            const retVal = document.getElementById('return_date').value;
+
+            if (!document.getElementById('select_year').value || !document.getElementById('select_period').value || !document.getElementById('select_prof').value || !arrVal || !retVal) { 
+                showValidationError("Dati Incompleti o Bloccati", "Assicurati di aver compilato Anno Accademico, Periodo, Date previste e Docente Referente."); 
+                return; 
+            }
+            
+            // OVERLAP PREVENTION
+            if(!isLockedMode) {
+                const d1 = new Date(arrVal);
+                const d2 = new Date(retVal);
+                
+                if(d2 <= d1) {
+                    showValidationError("Date Invalide", "La data di rientro deve essere successiva alla data di arrivo.");
+                    return;
+                }
+
+                let hasOverlap = false;
+                existingDates.forEach(range => {
+                    const rStart = new Date(range.from);
+                    const rEnd = new Date(range.to);
+                    if (d1 <= rEnd && rStart <= d2) {
+                        hasOverlap = true;
+                    }
+                });
+
+                if(hasOverlap) {
+                    showValidationError("Sovrapposizione Date", "Il periodo scelto si sovrappone con un'altra tua pratica di mobilità già esistente. Controlla il calendario e modifica le date.");
+                    return;
+                }
+
+                const selectedPeriod = document.getElementById('select_period');
+                if(selectedPeriod.options[selectedPeriod.selectedIndex].disabled) {
+                    showValidationError("Periodo Non Disponibile", "Hai selezionato un periodo accademico già occupato da un'altra pratica di mobilità. Scegli un periodo diverso.");
+                    return;
+                }
+            }
+        }
+        if (current === 3) {
+            const step3Inputs = document.getElementById('step-3').querySelectorAll('input, select');
+            let isValid = true;
+            step3Inputs.forEach(input => {
+                if(!input.checkValidity()) {
+                    input.reportValidity();
+                    isValid = false;
+                }
+            });
+            if(!isValid) return;
+
+            const firstCode = document.querySelector('.f-code').value;
+            if(!firstCode) { 
+                showValidationError("Esami Mancanti", "Devi inserire almeno un esame estero nel tuo Learning Agreement."); 
+                return; 
+            }
+            buildSummary();
+        }
+
+        const next = current + 1;
+        document.getElementById(`step-${current}`).style.display = 'none';
+        document.getElementById(`step-${next}`).style.display = 'block';
+        window.scrollTo(0, 0);
+        updateStepper(next);
+    }
+
+    function prevStep(current) {
+        const prev = current - 1;
+        document.getElementById(`step-${current}`).style.display = 'none';
+        document.getElementById(`step-${prev}`).style.display = 'block';
+        window.scrollTo(0, 0);
+        updateStepper(prev);
+    }
+
+    function updateStepper(step) {
+        const bar = document.getElementById('progress-fill');
+        if (step === 1) bar.style.width = '0%';
+        if (step === 2) bar.style.width = '33.3%';
+        if (step === 3) bar.style.width = '66.6%';
+        if (step === 4) bar.style.width = '100%';
+
+        for(let i=1; i<=4; i++) document.getElementById(`indicator-${i}`).className = 'wizard-step';
+        for(let i=1; i<step; i++) document.getElementById(`indicator-${i}`).classList.add('completed');
+        document.getElementById(`indicator-${step}`).classList.add('active');
+    }
+
+    // --- STEP 4: SUMMARY GENERATION ---
+    function buildSummary() {
+        let html = '';
+
+        let uniName, yearText, periodText, profText, rawArrival, rawReturn;
+
+        if (isLockedMode) {
+            uniName = document.getElementById('locked-uni-name')?.innerText || '';
+            yearText = document.getElementById('locked-year')?.innerText || '';
+            let rawPeriodLocked = document.getElementById('locked-period')?.innerText || '';
+            
+            if (rawPeriodLocked.includes("FirstSemester")) periodText = "1° Semestre";
+            else if (rawPeriodLocked.includes("SecondSemester")) periodText = "2° Semestre";
+            else if (rawPeriodLocked.includes("FullYear")) periodText = "Intero Anno (1° e 2° Sem.)";
+            else periodText = rawPeriodLocked;
+
+            rawArrival = document.querySelector('input[name="arrival_date"]').value;
+            rawReturn = document.querySelector('input[name="return_date"]').value;
+            profText = document.getElementById('locked-prof')?.innerText || '';
+        } else {
+            const selectedRadio = document.querySelector('input[name="institution_id"]:checked');
+            uniName = selectedRadio ? selectedRadio.closest('.uni-card').querySelector('.uni-name').innerText : 'Non selezionato';
+            
+            const sYear = document.getElementById('select_year');
+            yearText = sYear.options[sYear.selectedIndex].text;
+            
+            const sPeriod = document.getElementById('select_period');
+            let periodRaw = sPeriod.value;
+            if (periodRaw === "FirstSemester") periodText = "1° Semestre";
+            else if (periodRaw === "SecondSemester") periodText = "2° Semestre";
+            else if (periodRaw === "FullYear") periodText = "Intero Anno (1° e 2° Sem.)";
+            else periodText = periodRaw;
+            
+            rawArrival = document.getElementById('arrival_date').value;
+            rawReturn = document.getElementById('return_date').value;
+            
+            const sProf = document.getElementById('select_prof');
+            profText = sProf.options[sProf.selectedIndex]?.text || 'N/A';
+        }
+
+        let formatArrival = rawArrival ? rawArrival.split('-').reverse().join('/') : '';
+        let formatReturn = rawReturn ? rawReturn.split('-').reverse().join('/') : '';
+        
+        const notes = document.getElementById('text_notes').value || 'Nessuna nota aggiuntiva';
+
+        html += `
+            <div class="summary-section">
+                <h4><i class="fa-solid fa-user-graduate"></i> Dati Studente</h4>
+                <p>
+                    <strong>Nome:</strong> {{ current_user.first_name }} {{ current_user.last_name }}<br>
+                    <strong>Matricola:</strong> {{ current_user.student.matriculation_number }}<br>
+                    <strong>Corso di Studi:</strong> {{ current_user.student.study_course }}
+                </p>
+            </div>
+            <div class="summary-section">
+                <h4><i class="fa-solid fa-building-columns"></i> Destinazione</h4>
+                <p><strong>${uniName}</strong></p>
+            </div>
+            <div class="summary-section">
+                <h4><i class="fa-solid fa-list-check"></i> Dettagli Mobilità</h4>
+                <p>
+                    <strong>Anno Accademico:</strong> ${yearText}<br>
+                    <strong>Periodo:</strong> ${periodText}<br>
+                    <strong>Date Previste:</strong> Dal ${formatArrival} al ${formatReturn}<br>
+                    <strong>Docente Referente:</strong> ${profText}<br>
+                    <strong>Annotazioni:</strong> ${notes}
+                </p>
+            </div>
+            <div class="summary-section">
+                <h4><i class="fa-solid fa-book-open"></i> Learning Agreement</h4>
+                <ul style="list-style: none; padding: 0;">
+        `;
+
+        const examBlocks = document.querySelectorAll('.exam-block');
+        examBlocks.forEach(block => {
+            const code = block.querySelector('.f-code').value;
+            const title = block.querySelector('.f-title').value;
+            const cfu = block.querySelector('.f-cfu').value;
+            const lSelect = block.querySelector('.l-course');
+            const local = lSelect.options[lSelect.selectedIndex]?.text || '';
+
+            if(code && title) {
+                html += `
+                    <li class="summary-item">
+                        <div style="color: var(--text-light); margin-bottom: 5px;"><strong>[${code}]</strong> ${title} <em>(${cfu} CFU)</em></div>
+                        <div style="color: var(--primary-accent); font-size: 0.85rem;"><i class="fa-solid fa-arrow-right-arrow-left"></i> Riconosciuto come: <strong>${local}</strong></div>
+                    </li>
+                `;
+            }
+        });
+
+        html += `</ul></div>`;
+        document.getElementById('summary-content').innerHTML = html;
+    }
+
+    // --- FORM SUBMISSION W/ ANIMATION ---
+    function handleFormSubmit(e) {
+        e.preventDefault(); 
+        
+        const overlay = document.getElementById('success-overlay');
+        const iconContainer = document.getElementById('success-icon');
+        const message = document.getElementById('success-message');
+        
+        const form = document.getElementById('wizard-form') || document.getElementById('edit-form');
+        
+        overlay.classList.add('active');
+        
+        setTimeout(() => {
+            iconContainer.classList.add('done');
+            message.innerHTML = 'Pratica salvata correttamente!<br><span style="font-size:1rem; font-weight:400; color:var(--text-muted); display:block; margin-top:10px;">Salvataggio nel database in corso...</span>';
+            
+            setTimeout(() => {
+                form.submit();
+            }, 2000);
+        }, 1200); 
+    }
+    
+    function goBackToEdit() {
+        document.getElementById('summary-section').style.display = 'none';
+        document.getElementById('edit-section').style.display = 'block';
+        window.scrollTo(0, 0);
+    }
+</script>
+{% endblock %}

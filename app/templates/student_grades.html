@@ -1,0 +1,212 @@
+<!--
+=======================================================================
+OverseasHub - Student Grades Transcription 
+=======================================================================
+
+Interface for students to transcribe official grades obtained abroad 
+before final evaluation.
+
+=======================================================================
+-->
+{% extends "base.html" %}
+
+{% block styles %}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+
+{% block content %}
+
+{% include 'components/dashboard_navbar.html' %}
+
+<!-- Success Animation Overlay -->
+<div id="success-overlay" class="overlay-emerald">
+    <div class="success-icon-container" id="success-icon">
+        <i class="fa-solid fa-check"></i>
+    </div>
+    <div class="success-text" id="success-message">
+        Salvataggio in corso...
+    </div>
+</div>
+
+<main class="grades-container">
+    
+    <header style="text-align: center; margin-bottom: 45px;">
+        <div style="display: inline-flex; align-items: center; justify-content: center; width: 65px; height: 65px; background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.3); color: var(--emerald-accent); border-radius: 50%; font-size: 1.8rem; margin-bottom: 20px;">
+            <i class="fa-solid fa-graduation-cap"></i>
+        </div>
+        <h1 style="font-size: 2.3rem; margin-bottom: 12px; font-weight: 700; color: #fff;">Trascrizione Voti Ufficiali</h1>
+        <p style="color: var(--text-muted); font-size: 1.05rem; max-width: 650px; margin: 0 auto; line-height: 1.5;">
+            Trascrivi con esattezza i voti e le date ottenuti presso <strong>{{ pratica.institution.institution_name }}</strong>. 
+            Questi dati saranno verificati dal Docente con il PDF allegato.
+        </p>
+    </header>
+
+    <div class="dash-card">
+        <!-- Grades Input Form -->
+        <form id="grades-form" action="{{ url_for('student.valutazione_esami') }}" method="POST" 
+              data-arrival-date="{{ pratica.arrival_date }}" 
+              data-return-date="{{ pratica.return_date }}"
+              onsubmit="handleGradesSubmit(event)">
+            
+            <input type="hidden" name="application_id" value="{{ pratica.application_id }}">
+            
+            <!-- Validated Exams Iteration -->
+            {% if pratica.display_exams %}
+                {% for exam in pratica.display_exams %}
+                <div class="grade-block">
+                    <!-- Exam Header (Visual Comparison) -->
+                    <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 15px; border-bottom: 1px dashed rgba(255,255,255,0.08); padding-bottom: 20px;">
+                        <div style="flex: 1; min-width: 250px;">
+                            <span style="color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em;"><i class="fa-solid fa-globe" style="margin-right: 5px;"></i> Host University</span><br>
+                            <strong style="color: white; font-size: 1.15rem; display: block; margin: 5px 0;">[{{ exam.foreign_code }}] {{ exam.foreign_title }}</strong>
+                            <span style="display: inline-block; background: rgba(255,255,255,0.08); padding: 3px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; color: var(--text-light); border: 1px solid var(--glass-border);">{{ exam.foreign_credits }} CFU Esteri</span>
+                        </div>
+                        
+                        <div style="flex: 1; min-width: 250px; text-align: right; border-left: 1px solid var(--glass-border); padding-left: 20px;">
+                            <span style="color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em;"><i class="fa-solid fa-building-columns" style="margin-right: 5px;"></i> Ca' Foscari</span><br>
+                            <strong style="color: var(--primary-accent); font-size: 1.05rem; display: block; margin: 5px 0;">[{{ exam.local_code }}] {{ exam.local_title }}</strong>
+                            <span style="display: inline-block; background: rgba(61,139,255,0.12); padding: 3px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; color: var(--primary-accent); border: 1px solid rgba(61,139,255,0.3);">{{ exam.local_credits }} CFU Locali</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Input Fields -->
+                    <div class="form-grid">
+                        <div>
+                            <label class="input-label">Voto Conseguito *</label>
+                            <input type="text" name="grade_{{ exam.mapping_id }}" class="form-control grade-input" data-mapping-id="{{ exam.mapping_id }}" placeholder="Es: A+, 28, 30..." value="{{ exam.grade or '' }}" required autocomplete="off">
+                        </div>
+                        
+                        <div>
+                            <label class="input-label">Data Verbalizzazione *</label>
+                            <div style="position: relative;">
+                                <i class="fa-regular fa-calendar" style="position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--text-muted); z-index: 2; pointer-events: none;"></i>
+                                <input type="text" name="date_{{ exam.mapping_id }}" class="form-control date-picker date-pad-icon" placeholder="Seleziona data" value="{{ exam.exam_date or '' }}" required>
+                            </div>
+                        </div>
+                        
+                        <!-- Honors Box (Smart JS Toggle) -->
+                        <div id="lode-container-{{ exam.mapping_id }}" class="lode-container-wrapper">
+                            <label class="input-label" style="color: transparent; user-select: none;">Lode</label> 
+                            <label class="check-container" title="Spunta se hai ottenuto la Lode (Disponibile solo per massimi voti)">
+                                <input type="checkbox" id="honors_{{ exam.mapping_id }}" name="honors_{{ exam.mapping_id }}" {% if exam.honors %}checked{% endif %}>
+                                <div class="checkmark"><i class="fa-solid fa-check"></i></div>
+                                <span class="honors-text">Lode</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div style="text-align: center; padding: 60px 20px; background: rgba(0,0,0,0.2); border: 1px dashed var(--glass-border); border-radius: 16px;">
+                    <i class="fa-solid fa-book-open-reader" style="font-size: 3rem; color: var(--text-muted); opacity: 0.4; margin-bottom: 15px; display: block;"></i>
+                    <h3 style="color: #fff; font-size: 1.35rem; margin-bottom: 5px;">Nessun Esame Approvato</h3>
+                    <p style="color: var(--text-muted); font-size: 0.95rem; margin: 0;">Non ci sono esami convalidati nel Learning Agreement per questa pratica.</p>
+                </div>
+            {% endif %}
+
+            <!-- Action Bar -->
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 40px; border-top: 1px solid var(--glass-border); padding-top: 25px;">
+                <a href="{{ url_for('student.dashboard') }}" class="btn-outline"><i class="fa-solid fa-arrow-left"></i> Annulla e Torna Indietro</a>
+                {% if pratica.display_exams %}
+                <button type="submit" class="btn-submit-emerald"><i class="fa-solid fa-floppy-disk"></i> Salva Valutazioni</button>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://npmcdn.com/flatpickr/dist/l10n/it.js"></script>
+
+<script>
+    
+
+    document.addEventListener("DOMContentLoaded", function() {
+        
+        // --- 1. Extrapolate boundary dates from HTML dataset ---
+        const formObj = document.getElementById('grades-form');
+        const minArrival = formObj.getAttribute('data-arrival-date');
+        const maxReturn = formObj.getAttribute('data-return-date');
+        
+        // Define maxDate (if no return date is set, cap to 'today')
+        let maxDateToUse = maxReturn && maxReturn !== "None" ? maxReturn : "today";
+        let minDateToUse = minArrival && minArrival !== "None" ? minArrival : null;
+
+        // --- 2. Apply Flatpickr constraints ---
+        flatpickr(".date-picker", {
+            locale: "it",
+            dateFormat: "Y-m-d",
+            altInput: true,
+            altFormat: "d/m/Y",
+            altInputClass: "form-control date-pad-icon",
+            disableMobile: "true",
+            minDate: minDateToUse, // Cannot log exam before arriving
+            maxDate: maxDateToUse  // Cannot log exam after returning
+        });
+
+        // --- 3. SMART HONORS (LODE) TOGGLE ---
+        const gradeInputs = document.querySelectorAll('.grade-input');
+        
+        const toggleLode = (inputElem) => {
+            const val = inputElem.value.trim().toUpperCase();
+            const mappingId = inputElem.dataset.mappingId;
+            const lodeContainer = document.getElementById('lode-container-' + mappingId);
+            const lodeCheckbox = document.getElementById('honors_' + mappingId);
+
+            // Logic: Show Honors checkbox only if grade is '30' or starts with 'A'
+            if (val === '30' || val.startsWith('A')) {
+                lodeContainer.classList.add('visible');
+            } else {
+                lodeContainer.classList.remove('visible');
+                // Force uncheck if hidden (data sanitization safety)
+                if (lodeCheckbox) lodeCheckbox.checked = false;
+            }
+        };
+
+        // Initialize state on load (for pre-filled edit views)
+        gradeInputs.forEach(input => {
+            toggleLode(input);
+            // Bind input listener for real-time toggling
+            input.addEventListener('input', function() {
+                toggleLode(this);
+            });
+        });
+    });
+
+    // --- 4. SUBMIT ANIMATION & LOCK ---
+    function handleGradesSubmit(e) {
+        e.preventDefault(); 
+        
+        const form = document.getElementById('grades-form');
+        
+        if(!form.checkValidity()) {
+            form.reportValidity();
+            return;
+        }
+
+        const overlay = document.getElementById('success-overlay');
+        const iconContainer = document.getElementById('success-icon');
+        const message = document.getElementById('success-message');
+        
+        // Reset overlay state
+        iconContainer.classList.remove('done'); 
+        message.innerHTML = 'Salvataggio voti nel database in corso...';
+        overlay.classList.add('active');
+        document.body.style.overflow = 'hidden';
+        
+        // Timing sequence to simulate "background processing" UX
+        setTimeout(() => {
+            iconContainer.classList.add('done');
+            message.innerHTML = 'Voti registrati con successo!<br><span style="font-size:0.95rem; font-weight:400; color:rgba(255,255,255,0.7); display:block; margin-top:10px;">Ritorno alla dashboard...</span>';
+            
+            setTimeout(() => {
+                HTMLFormElement.prototype.submit.call(form);
+            }, 1400);
+        }, 1500);
+    }
+</script>
+{% endblock %}

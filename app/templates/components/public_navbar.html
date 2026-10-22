@@ -1,6 +1,14 @@
-<!-- =========================================
-   PUBLIC NAVBAR & MOBILE MENU COMPONENT
-   ========================================= -->
+<!--
+=======================================================================
+OverseasHub - Public Navbar & Mobile Menu 
+=======================================================================
+
+Global navigation bar component rendered on public-facing pages (Home, Auth).
+Features a fully responsive design with a dedicated slide-in menu for
+mobile devices, ensuring optimal usability across all screen sizes. 
+
+=======================================================================
+-->
 
 <!-- Backdrop blur overlay for mobile slide-in menu -->
 <div class="menu-overlay" id="menuOverlay"></div>
@@ -26,16 +34,27 @@
     
     <!-- Mobile action buttons (Auth triggers) -->
     <div class="project-section">
-        <a href="/login" class="btn-outline" style="text-align: center;">Accedi</a>
-        <a href="/register" class="btn-primary-custom" style="text-align: center;">Registrati</a>
+        {% if current_user.is_authenticated %}
+            {% if current_user.role == 'student' %}
+                <a href="{{ url_for('student.dashboard') }}" class="btn-primary-custom public-mobile-btn-center">Area Studente</a>
+            {% elif current_user.role == 'lecturer' %}
+                <a href="{{ url_for('lecturer.dashboard') }}" class="btn-primary-custom public-mobile-btn-center">Area Docente</a>
+            {% elif current_user.role == 'overseas_staff' %}
+                <a href="{{ url_for('overseas_staff.dashboard') }}" class="btn-primary-custom public-mobile-btn-center">Area Ufficio</a>
+            {% else %}
+                <a href="/" class="btn-primary-custom public-mobile-btn-center">La mia Area</a>
+            {% endif %}
+        {% else %}
+            <a href="{{ url_for('auth.login') }}" class="btn-outline public-mobile-btn-center">Accedi</a>
+            <a href="{{ url_for('auth.register') }}" class="btn-primary-custom public-mobile-btn-center">Registrati</a>
+        {% endif %}
     </div>
 </div>
 
 <!-- Main fixed desktop/mobile header -->
 <header class="navbar-custom">
-    <!-- Brand Logo / Home redirect -->
     <div class="logo">
-        <a href="/" style="color: inherit; text-decoration: none; display: flex; align-items: center; gap: 10px;">
+        <a href="/" class="public-navbar-logo-link">
             <i class="fa-solid fa-globe"></i>
             <span>OverseasHub</span>
         </a>
@@ -56,10 +75,19 @@
 
     <!-- Desktop action buttons (Auth triggers) -->
     <div class="nav-actions desktop-only">
-        <a href="/login" class="btn-outline">Accedi</a>
-        <a href="/register" class="btn-primary-custom">Registrati</a>
+        {% if current_user.is_authenticated %}
+            {% if current_user.role == 'student' %}
+                <a href="{{ url_for('student.dashboard') }}" class="btn-primary-custom">Area Studente</a>
+            {% elif current_user.role == 'lecturer' %}
+                <a href="{{ url_for('lecturer.dashboard') }}" class="btn-primary-custom">Area Docente</a>
+            {% elif current_user.role == 'overseas_staff' %}
+                <a href="{{ url_for('overseas_staff.dashboard') }}" class="btn-primary-custom public-mobile-btn-center">Area Ufficio</a>
+            {% endif %}
+        {% else %}
+            <a href="{{ url_for('auth.login') }}" class="btn-outline">Accedi</a>
+            <a href="{{ url_for('auth.register') }}" class="btn-primary-custom">Registrati</a>
+        {% endif %}
     </div>
 
-    <!-- Mobile hamburger trigger icon (PNG driven via CSS) -->
     <div class="hamburger-menu" id="hamburgerMenu"></div>
 </header>

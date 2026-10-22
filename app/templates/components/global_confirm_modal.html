@@ -1,0 +1,32 @@
+<!--
+=======================================================================
+OverseasHub - Global Confirmation Modal Component
+=======================================================================
+
+A reusable modal interface triggered globally across the 
+application to intercept critical actions and require explicit user consent.
+
+Global availability included in base layouts and 
+toggled via the `openGlobalConfirm()` Javascript function.
+
+=======================================================================
+-->
+
+<div id="global-confirm-modal" class="global-confirm-modal">
+    <div class="global-confirm-content">
+        <div id="global-confirm-icon" class="global-confirm-icon warning">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <h3 id="global-confirm-title" class="global-confirm-title">Conferma Operazione</h3>
+        <p id="global-confirm-text" class="global-confirm-text">Sei sicuro di voler procedere?</p>
+        
+        <div class="global-confirm-actions">
+            <button type="button" class="btn-outline" onclick="closeGlobalConfirm()">Annulla</button>
+            <form id="global-confirm-form" method="POST" class="global-confirm-form-wrapper">
+                <button type="submit" id="global-confirm-submit-btn" class="btn-primary-custom btn-confirm-danger">
+                    Conferma
+                </button>
+            </form>
+        </div>
+    </div>
+</div>

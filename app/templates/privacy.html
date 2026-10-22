@@ -1,4 +1,16 @@
+<!--
+=======================================================================
+OverseasHub - Privacy Policy Page
+=======================================================================
+
+Static informational page detailing GDPR compliance, data handling, 
+and user rights for the OverseasHub platform.
+
+=======================================================================
+-->
 {% extends "base.html" %}
+
+{% block title %} Informativa sulla Privacy | OverseasHub {% endblock %}
 
 {% block styles %}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/legal.css') }}">
@@ -10,10 +22,10 @@
     <!-- Public Navbar Component Injection -->
     {% include 'components/public_navbar.html' %}
 
-    <!-- Main Content Full Page Container -->
+    <!-- Main Content Container -->
     <main class="legal-container">
         
-        <!-- Intestazione con Titolo e Logo Ca' Foscari -->
+        <!-- Header Section with Title and Logo -->
         <div class="legal-header">
             <div class="legal-header-text">
                 <h1>Informativa sulla Privacy</h1>

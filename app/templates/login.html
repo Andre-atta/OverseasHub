@@ -1,21 +1,29 @@
+<!--
+=======================================================================
+OverseasHub - Login Page 
+=======================================================================
+
+Renders the primary authentication interface for all user roles.
+
+=======================================================================
+-->
 {% extends "base.html" %}
 
 {% block styles %}
-    <!-- Page-Specific Stylesheet for Auth Layout -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
 {% endblock %}
 
 {% block content %}
+
 <div class="auth-page">
 
     <!-- Public Navbar Component Injection -->
     {% include 'components/public_navbar.html' %}
 
-    <!-- Main Authentication Form Wrapper -->
     <section class="auth-wrapper">
         <div class="auth-card">
 
-            <!-- Intestazione con Titolo a Sinistra e Logo a Destra -->
+            <!-- Card Header -->
             <div class="auth-card-header">
                 <div class="auth-header-text">
                     <h1>Accedi al tuo account</h1>
@@ -28,62 +36,79 @@
                 </div>
             </div>
 
-            <form class="auth-form" method="POST">
+            <!-- Server-Side Flash Messages Injection -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-messages flash-container">
+                        {% for category, msg in messages %}
+                            <div class="auth-alert alert-{{ category }}">
+                                {% if category == 'danger' %}
+                                    <i class="fa-solid fa-circle-exclamation"></i>
+                                {% elif category == 'success' %}
+                                    <i class="fa-solid fa-circle-check"></i>
+                                {% else %}
+                                    <i class="fa-solid fa-circle-info"></i>
+                                {% endif %}
+                                {{ msg }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <!-- Core Authentication Form -->
+            <form class="auth-form" method="POST" action="{{ url_for('auth.login') }}">
                 
-                <!-- Email Input Field -->
+                <!-- Email Input -->
                 <label>Email</label>
                 <div class="input-group-custom">
                     <i class="fa-regular fa-user"></i>
-                    <input type="email" name="email" placeholder="Inserisci la tua email" required>
+                    <input type="email" name="email" placeholder="Inserisci la tua email" required autocomplete="email">
                 </div>
 
-                <!-- Password Input Field with Toggle Eye Icon -->
+                <!-- Password Input with Visibility Toggle -->
                 <label>Password</label>
                 <div class="input-group-custom">
                     <i class="fa-solid fa-lock"></i>
-                    <input type="password" name="password" id="passwordInput" placeholder="Inserisci la tua password" required>
-                    <i class="fa-regular fa-eye eye-icon" id="togglePassword"></i>
+                    <input type="password" name="password" id="passwordInput" placeholder="Inserisci la tua password" required autocomplete="current-password">
+                    <i class="fa-regular fa-eye eye-icon" id="togglePassword" title="Mostra/Nascondi Password"></i>
                 </div>
 
-                <!-- Remember Me & Forgot Password Links -->
+                <!-- Utilities: Remember Me & Password Reset -->
                 <div class="auth-options">
                     <label class="remember">
                         <input type="checkbox" name="remember">
                         <span>Ricordami</span>
                     </label>
-
-                    <a href="#">Password dimenticata?</a>
+                    <a href="{{ url_for('auth.forgot_password') }}">Password dimenticata?</a>
                 </div>
 
-                <!-- Form Submit Button -->
-                <button type="submit" class="auth-submit btn-primary-custom" style="width: 100%; justify-content: center; cursor: pointer;">
-                    <i class="fa-regular fa-user"></i>
-                    Accedi
+                <!-- Submit Action -->
+                <button type="submit" class="auth-submit btn-primary-custom w-100 justify-center cursor-pointer">
+                    <i class="fa-regular fa-user"></i> Accedi
                 </button>
 
-                <!-- Visual Divider -->
+                <!-- Third-Party Integrations (SSO) -->
                 <div class="divider">
-                    <span></span>
-                    <p>oppure</p>
-                    <span></span>
+                    <span></span><p>oppure</p><span></span>
                 </div>
 
-                <!-- Social Google Login Button -->
+                <!-- Provider: Google -->
                 <button type="button" class="google-btn">
                     <img src="{{ url_for('static', filename='images/icons/google.png') }}" alt="Google" class="auth-icon-img">
                     Accedi con Google
                 </button>
 
-                <!-- SPID / CIE Login Button -->
+                <!-- Provider: National Identity (SPID/CIE) -->
                 <button type="button" class="spid-btn">
                     <img src="{{ url_for('static', filename='images/icons/id.png') }}" alt="SPID / CIE" class="auth-icon-img">
                     Accedi con SPID / CIE
                 </button>
 
-                <!-- Footer Switcher to Register Page -->
+                <!-- Switch to Registration -->
                 <p class="auth-switch">
                     Non hai ancora un account?
-                    <a href="/register">Registrati</a>
+                    <a href="{{ url_for('auth.register') }}">Registrati</a>
                 </p>
 
             </form>
@@ -100,6 +125,9 @@
 
 {% block scripts %}
 <script>
+   
+
+    // --- Password Visibility Toggle ---
     const togglePassword = document.getElementById('togglePassword');
     const passwordInput = document.getElementById('passwordInput');
 
@@ -107,9 +135,53 @@
         togglePassword.addEventListener('click', function () {
             const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
             passwordInput.setAttribute('type', type);
+            
             this.classList.toggle('fa-eye');
             this.classList.toggle('fa-eye-slash');
         });
     }
+
+    // ---SSO Placeholder Handling (Google / SPID) ---
+    let isMockAlertActive = false;
+
+    function showMockAlert(providerName) {
+        if (isMockAlertActive) return; 
+        isMockAlertActive = true;
+
+        let flashContainer = document.querySelector('.flash-messages');
+        
+        if (!flashContainer) {
+            flashContainer = document.createElement('div');
+            flashContainer.className = 'flash-messages flash-container';
+            
+            const form = document.querySelector('.auth-form');
+            form.parentNode.insertBefore(flashContainer, form);
+        }
+
+        // Inject the info message
+        const msgDiv = document.createElement('div');
+        msgDiv.className = "auth-alert alert-info"; 
+        msgDiv.innerHTML = `<i class="fa-solid fa-circle-info"></i> L'integrazione con <strong>${providerName}</strong> è prevista nella roadmap di sviluppo (Fase 2). Utilizza l'accesso standard.`;
+
+        flashContainer.appendChild(msgDiv);
+        
+        // Fade-out and auto-remove after 5 seconds
+        setTimeout(() => {
+            msgDiv.style.transition = 'opacity 0.3s ease';
+            msgDiv.style.opacity = '0';
+            setTimeout(() => {
+                msgDiv.remove();
+                isMockAlertActive = false; 
+            }, 300);
+        }, 5000);
+    }
+
+    // Bind Event Listeners
+    const googleBtn = document.querySelector('.google-btn');
+    const spidBtn = document.querySelector('.spid-btn');
+
+    if (googleBtn) googleBtn.addEventListener('click', () => showMockAlert('Google Workspace'));
+    if (spidBtn) spidBtn.addEventListener('click', () => showMockAlert('SPID / CIE'));
+
 </script>
 {% endblock %}

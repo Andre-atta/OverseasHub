@@ -1,60 +1,122 @@
-<!--work in progress -->
+<!--
+=======================================================================
+OverseasHub - Dynamic Dashboard Navigation Bar
+=======================================================================
+Role-Based navigation Navbar. 
+
+Renders responsive top navigation for desktops and a slide-in menu 
+for mobile devices, adapting links based on user roles.
+
+Dynamic Routing uses Jinja2 logic evaluates `current_user.role` to securely 
+display authorized routes (Student, Lecturer, Overseas Staff).
+
+=======================================================================
+-->
 
 
-<!-- OVERLAY SFOCATO (Per Mobile) -->
+<!-- Backdrop blur overlay for mobile slide-in menu -->
 <div class="menu-overlay" id="menuOverlay"></div>
 
-<!-- MENU LATERALE SLIDE-IN (Mobile Dashboard) -->
+<!-- Slide-in mobile navigation container -->
 <div class="menu-container" id="menuContainer">
-    <div class="menu-close" id="closeMenu"><i class="fa-solid fa-xmark"></i></div>
+    <!-- Close icon trigger -->
+    <div class="menu-close" id="closeMenu">
+        <i class="fa-solid fa-xmark"></i>
+    </div>
     
+    <!-- Mobile navigation links list -->
     <div class="items-section">
         <ul>
-            <!-- Mettiamo active sul primo per far posizionare la linea -->
-            <li><a href="/dashboard" class="active">Panoramica</a></li>
-            <li><a href="/pratiche">Le mie pratiche</a></li>
-            <li><a href="/documenti">Documenti</a></li>
-            <li><a href="/profilo">Profilo</a></li>
+
+            {% if current_user.role == 'student' %}
+                <li><a href="{{ url_for('student.dashboard') }}" class="{% if request.endpoint == 'student.dashboard' %}active{% endif %}">La mia Scrivania</a></li>
+                <li><a href="{{ url_for('student.mie_pratiche') }}" class="{% if request.endpoint == 'student.mie_pratiche' %}active{% endif %}">Le mie Pratiche</a></li>
+                <li><a href="{{ url_for('student.sedi') }}" class="{% if request.endpoint == 'student.sedi' %}active{% endif %}">Cerca Sedi</a></li>
+                
+
+            {% elif current_user.role == 'lecturer' %}
+                <li><a href="{{ url_for('lecturer.dashboard') }}" class="{% if request.endpoint == 'lecturer.dashboard' %}active{% endif %}">La mia Scrivania</a></li>
+                <li><a href="{{ url_for('lecturer.history') }}" class="{% if request.endpoint == 'lecturer.history' %}active{% endif %}">Archivio Storico</a></li>
+                
+
+            {% elif current_user.role == 'overseas_staff' %}
+                <li><a href="{{ url_for('overseas_staff.dashboard') }}" class="{% if request.endpoint == 'overseas_staff.dashboard' %}active{% endif %}">Console Ufficio</a></li>
+                <li><a href="{{ url_for('overseas_staff.global_archive') }}" class="{% if request.endpoint == 'overseas_staff.global_archive' %}active{% endif %}">Archivio Globale</a></li>
+                <li><a href="{{ url_for('overseas_staff.global_statistics') }}" class="{% if request.endpoint == 'overseas_staff.global_statistics' %}active{% endif %}">Statistiche</a></li>
+                <li><a href="{{ url_for('overseas_staff.manage_institutions') }}" class="{% if request.endpoint in ['overseas_staff.manage_institutions', 'overseas_staff.manage_lecturers', 'overseas_staff.manage_students'] %}active{% endif %}">Gestione Sistema</a></li>
+            {% endif %}
         </ul>
     </div>
     
-    <div class="project-section">
-        <a href="/logout" class="btn-outline" style="text-align: center; color: #ff4d4d; border-color: rgba(255, 77, 77, 0.3);">
-            <i class="fa-solid fa-right-from-bracket"></i> Esci
-        </a>
+    <!-- Mobile action buttons (Profile, Settings, Logout) -->
+    <div class="project-section mobile-footer-section">
+        <div class="user-profile-badge mobile-user-badge">
+            <i class="fa-regular fa-circle-user mobile-user-icon"></i>
+            <span>{{ current_user.first_name }} {{ current_user.last_name }}</span>
+        </div>
+        
+        <div class="mobile-btn-group">
+            <a href="{{ url_for('auth.settings') }}" class="btn-outline btn-mobile-settings">
+                <i class="fa-solid fa-gear"></i> Impostazioni
+            </a>
+            <a href="{{ url_for('auth.logout') }}" class="btn-outline btn-mobile-logout">
+                <i class="fa-solid fa-arrow-right-from-bracket"></i> Esci
+            </a>
+        </div>
     </div>
 </div>
 
-<!-- NAVBAR PRINCIPALE DASHBOARD -->
-<header class="navbar-custom">
+<!-- Main fixed desktop/mobile header -->
+<header class="navbar-custom dashboard-navbar navbar-bottom-border">
+    <!-- Brand Logo / Return to dashboard -->
     <div class="logo">
-        <a href="/dashboard" style="color: inherit; text-decoration: none; display: flex; align-items: center; gap: 10px;">
-            <i class="fa-solid fa-globe"></i>
-            <span>OverseasHub <span style="font-size: 12px; font-weight: 500; color: #3d8bff; text-transform: uppercase; letter-spacing: 1px; margin-left: 5px;">Dashboard</span></span>
+        <a href="/" class="navbar-logo-link">
+            <i class="fa-solid fa-graduation-cap navbar-logo-icon"></i>
+            <span>OverseasHub</span>
         </a>
     </div>
 
-    <!-- Menu Centrale Desktop -->
+    <!-- Desktop navigation links-->
     <nav class="nav-links desktop-only">
-        <a href="/dashboard" class="active">Panoramica</a>
-        <a href="/pratiche">Le mie pratiche</a>
-        <a href="/documenti">Documenti</a>
-        <a href="/profilo">Profilo</a>
         
-        <!-- LA MAGIA: Questa riga verrà animata dal tuo main.js globale -->
+        {% if current_user.role == 'student' %}
+            <a href="{{ url_for('student.dashboard') }}" class="{% if request.endpoint == 'student.dashboard' %}active{% endif %}">La mia Scrivania</a>
+            <a href="{{ url_for('student.mie_pratiche') }}" class="{% if request.endpoint == 'student.mie_pratiche' %}active{% endif %}">Le mie Pratiche</a>
+            <a href="{{ url_for('student.sedi') }}" class="{% if request.endpoint == 'student.sedi' %}active{% endif %}">Cerca Sedi</a>
+            
+
+        {% elif current_user.role == 'lecturer' %}
+            <a href="{{ url_for('lecturer.dashboard') }}" class="{% if request.endpoint == 'lecturer.dashboard' %}active{% endif %}">La mia Scrivania</a>
+            <a href="{{ url_for('lecturer.history') }}" class="{% if request.endpoint == 'lecturer.history' %}active{% endif %}">Archivio Storico</a>
+            
+            
+        {% elif current_user.role == 'overseas_staff' %}
+            <a href="{{ url_for('overseas_staff.dashboard') }}" class="{% if request.endpoint == 'overseas_staff.dashboard' %}active{% endif %}">Console Ufficio</a>
+            <a href="{{ url_for('overseas_staff.global_archive') }}" class="{% if request.endpoint == 'overseas_staff.global_archive' %}active{% endif %}">Archivio Globale</a>
+            <a href="{{ url_for('overseas_staff.global_statistics') }}" class="{% if request.endpoint == 'overseas_staff.global_statistics' %}active{% endif %}">Statistiche</a>
+            <a href="{{ url_for('overseas_staff.manage_institutions') }}" class="{% if request.endpoint in ['overseas_staff.manage_institutions', 'overseas_staff.manage_lecturers', 'overseas_staff.manage_students'] %}active{% endif %}">Anagrafica Sedi</a>
+        {% endif %}
+        
         <div class="nav-slider"></div>
     </nav>
 
-    <!-- Azioni a Destra (Profilo ed Esci) -->
-    <div class="nav-actions desktop-only" style="align-items: center;">
-        <div style="width: 38px; height: 38px; border-radius: 50%; background: rgba(61, 139, 255, 0.2); display: flex; align-items: center; justify-content: center; border: 1px solid rgba(61, 139, 255, 0.5); cursor: pointer;">
-            <i class="fa-solid fa-user" style="color: #3d8bff;"></i>
+    <!-- Desktop action buttons (Profile, Settings, Logout) -->
+    <div class="nav-actions desktop-only desktop-actions-wrapper">
+        <div class="user-profile-badge desktop-user-badge">
+            <i class="fa-regular fa-circle-user desktop-user-icon"></i>
+            <span>{{ current_user.first_name }} {{ current_user.last_name }}</span>
         </div>
-        <a href="/logout" class="btn-outline" style="padding: 8px 16px; color: #ff4d4d; border-color: rgba(255, 77, 77, 0.3);">Esci</a>
+        
+        <div class="desktop-btn-group">
+            <a href="{{ url_for('auth.settings') }}" class="btn-outline btn-nav-settings" title="Impostazioni Account">
+                <i class="fa-solid fa-gear"></i>
+            </a>
+            <a href="{{ url_for('auth.logout') }}" class="btn-outline btn-nav-logout" title="Disconnettiti">
+                <i class="fa-solid fa-arrow-right-from-bracket"></i> Esci
+            </a>
+        </div>
     </div>
 
-    <!-- Hamburger solo per Mobile -->
-    <div class="hamburger-menu" id="hamburgerMenu">
-        <i class="fa-solid fa-bars"></i>
-    </div>
+    <!-- Mobile hamburger trigger icon -->
+    <div class="hamburger-menu" id="hamburgerMenu"></div>
 </header>

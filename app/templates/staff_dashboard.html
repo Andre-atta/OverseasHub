@@ -1,0 +1,848 @@
+<!--
+=======================================================================
+OverseasHub - Staff Console 
+=======================================================================
+
+Primary operational dashboard for the Overseas Office staff.
+Handles administrative validations for pre-departure documents and 
+post-mobility grade recognitions.
+
+=======================================================================
+-->
+{% extends "base.html" %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/staff.css') }}">
+{% endblock %}
+
+{% block content %}
+
+{% include 'components/dashboard_navbar.html' %}
+
+<!-- Jinja Data Segmentation for Staff Dashboard -->
+{% set pratiche_fase1 = pratiche_da_gestire | selectattr('application_status', 'equalto', 'WaitingOffice') | list %}
+{% set pratiche_fase3 = pratiche_da_gestire | selectattr('application_status', 'equalto', 'WaitingOfficeRecognition') | list %}
+
+<main class="dash-container">
+    
+    <!-- HEADER CONSOLE CON STATO OPERATORE -->
+    <header class="dash-header-compact">
+        <div class="header-title-wrapper">
+            <h1>
+                <span>Console Overseas</span>
+                <span style="font-size: 1.4rem;">🏛️</span>
+            </h1>
+            <p>Supervisione amministrativa, gestione validazioni e directory d'Ateneo.</p>
+        </div>
+
+        <div class="operator-pill-badge">
+            <span class="status-dot"></span>
+            <span><strong>{{ current_user.first_name }} {{ current_user.last_name }}</strong></span>
+            <span style="opacity: 0.35;">|</span>
+            <span style="color: var(--text-muted); font-size: 0.8rem;"><i class="fa-solid fa-id-badge" style="margin-right: 4px;"></i>Op. {{ current_user.overseas_staff.staff_code }}</span>
+        </div>
+    </header>
+
+    <!-- BARRA DI NAVIGAZIONE TAB E RICERCA -->
+    <div class="admin-nav-bar">
+        <div class="modern-segmented-tabs">
+            <button class="tab-btn active" onclick="switchTab('ufficio')">
+                <i class="fa-solid fa-inbox"></i> Pratiche in Carico 
+                <span class="tab-counter">{{ pratiche_da_gestire|length }}</span>
+            </button>
+            <button class="tab-btn" onclick="switchTab('pre-partenza')">
+                <i class="fa-solid fa-plane-departure"></i> Pre-partenza (Fase 1)
+                <span class="tab-counter" style="background: rgba(245, 158, 11, 0.2); color: #fbbf24;">{{ pratiche_fase1|length }}</span>
+            </button>
+            <button class="tab-btn" onclick="switchTab('riconoscimento')">
+                <i class="fa-solid fa-stamp"></i> Verifica Voti (Fase 3)
+                <span class="tab-counter" style="background: rgba(61, 139, 255, 0.2); color: #60a5fa;">{{ pratiche_fase3|length }}</span>
+            </button>
+            <button class="tab-btn" onclick="switchTab('anagrafiche')">
+                <i class="fa-solid fa-database"></i> Dati Sistema
+            </button>
+        </div>
+        
+        <div class="search-spotlight-wrapper">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" class="dossierSearch" placeholder="Filtra studente, matricola, università...">
+        </div>
+    </div>
+
+    <!-- FLASH MESSAGES -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div style="margin-bottom: 25px;">
+                {% for category, msg in messages %}
+                    <div style="padding: 14px 18px; border-radius: 12px; font-weight: 600; display: flex; align-items: center; gap: 10px; font-size: 0.92rem;
+                        {% if category == 'danger' %} background: rgba(239,68,68,0.1); color: #ef4444; border: 1px solid rgba(239,68,68,0.3);
+                        {% elif category == 'success' %} background: rgba(16,185,129,0.1); color: #10b981; border: 1px solid rgba(16,185,129,0.3);
+                        {% elif category == 'warning' %} background: rgba(252,211,77,0.1); color: #fcd34d; border: 1px solid rgba(252,211,77,0.3);
+                        {% else %} background: rgba(61,139,255,0.1); color: var(--primary-accent); border: 1px solid rgba(61,139,255,0.3); {% endif %}">
+                        <i class="fa-solid fa-circle-info"></i> {{ msg }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <div id="dynamicContainer">
+        
+        <!-- ==============================================
+             TAB 1: TUTTE LE PRATICHE IN CARICO ALL'UFFICIO
+             ============================================== -->
+        <div id="tab-ufficio" class="tab-content active">
+            {% if pratiche_da_gestire %}
+                {% for p in pratiche_da_gestire %}
+                {% set is_recognition = (p.application_status == 'WaitingOfficeRecognition') %}
+                
+                <article class="admin-dossier-card {% if is_recognition %}status-fase3{% else %}status-fase1{% endif %}">
+                    
+                    <!-- HEADER DOSSIER -->
+                    <div class="dossier-header-admin">
+                        <div class="student-meta-group">
+                            <img src="https://ui-avatars.com/api/?name={{ p.student.user.first_name }}+{{ p.student.user.last_name }}&background=1e2538&color=fff&size=52" class="student-avatar-badge">
+                            <div class="student-name-box">
+                                <h3>{{ p.student.user.last_name }} {{ p.student.user.first_name }}</h3>
+                                <div class="student-sub-info">
+                                    <span>Pratica <strong class="id-badge-code">#{{ p.application_id }}</strong></span>
+                                    <span style="margin: 0 6px; opacity: 0.35;">|</span>
+                                    <span>Mat. <strong>{{ p.student.matriculation_number }}</strong></span>
+                                    <span style="margin: 0 6px; opacity: 0.35;">|</span>
+                                    <span>{{ p.student.study_course }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            {% if is_recognition %}
+                                <span class="status-badge phase3"><i class="fa-solid fa-stamp"></i> Verifica Voti (Fase 3)</span>
+                            {% else %}
+                                <span class="status-badge phase1"><i class="fa-solid fa-plane-departure"></i> Pre-partenza (Fase 1)</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- TILES INFORMATIVE DI SINTESI -->
+                    <div class="dossier-tiles-summary">
+                        <div class="summary-tile">
+                            <span class="tile-sub-label"><i class="fa-solid fa-building-columns"></i> Istituzione Ospitante</span>
+                            <div class="tile-main-val">{{ p.institution.institution_name }}</div>
+                            <span style="font-size: 0.78rem; color: var(--text-muted); display: block; margin-top: 2px;">{{ p.institution.city }}, {{ p.institution.country }}</span>
+                        </div>
+                        
+                        <div class="summary-tile">
+                            <span class="tile-sub-label"><i class="fa-regular fa-calendar-check"></i> Tempistiche Accademiche</span>
+                            <div class="tile-main-val">
+                                {% if p.expected_period == 'FirstSemester' %}1° Semestre
+                                {% elif p.expected_period == 'SecondSemester' %}2° Semestre
+                                {% else %}Intero Anno{% endif %} ({{ p.academic_year }})
+                            </div>
+                            <span style="font-size: 0.78rem; color: {% if p.arrival_date %}var(--emerald-accent){% else %}var(--text-muted){% endif %}; display: block; margin-top: 2px;">
+                                {% if p.arrival_date and p.return_date %}
+                                    <i class="fa-solid fa-calendar-days" style="margin-right: 4px;"></i>{{ p.arrival_date }} ➔ {{ p.return_date }}
+                                {% elif p.arrival_date %}
+                                    <i class="fa-solid fa-calendar-days" style="margin-right: 4px;"></i>Arrivo: {{ p.arrival_date }}
+                                {% else %}
+                                    Date soggiorno non confermate
+                                {% endif %}
+                            </span>
+                        </div>
+
+                        <div class="summary-tile">
+                            <span class="tile-sub-label"><i class="fa-solid fa-chalkboard-user"></i> Referente Didattico</span>
+                            <div class="tile-main-val">Prof. {{ p.lecturer.user.last_name }}</div>
+                            <span style="font-size: 0.78rem; color: var(--emerald-accent); display: block; margin-top: 2px;"><i class="fa-solid fa-check" style="margin-right: 4px;"></i>Valutazione Convalidata</span>
+                        </div>
+                    </div>
+
+                    <!-- NOTE STUDENTE -->
+                    {% if p.notes %}
+                    <div class="student-notes-box">
+                        <span style="font-size: 0.72rem; color: var(--primary-accent); text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 4px;">
+                            <i class="fa-solid fa-comment-dots" style="margin-right: 5px;"></i>Note dello Studente:
+                        </span>
+                        <p style="margin: 0; font-size: 0.88rem; color: var(--text-light); line-height: 1.45;">{{ p.notes }}</p>
+                    </div>
+                    {% endif %}
+
+                    <!-- TABELLA ESAMI -->
+                    <div class="table-section-wrapper">
+                        <div class="table-section-title">
+                            <i class="fa-solid fa-book-open"></i> Piano di Studi Sottoposto ad Autorizzazione
+                        </div>
+                        <div class="glass-table-wrapper" style="{% if is_recognition %}border-color: rgba(61, 139, 255, 0.25);{% endif %}">
+                            <table class="glass-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width: {% if is_recognition %}40%{% else %}50%{% endif %};">Esame Estero (Host)</th>
+                                        <th style="width: {% if is_recognition %}40%{% else %}50%{% endif %};">Equivalente Ca' Foscari (Local)</th>
+                                        {% if is_recognition %}
+                                            <th style="width: 10%; text-align: center;">Esito</th>
+                                            <th style="width: 10%; text-align: center;">Data Verb.</th>
+                                        {% endif %}
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for exam in p.mapped_exams %}
+                                    <tr>
+                                        <td>
+                                            <span style="font-size:0.7rem; color:var(--text-muted); font-family: monospace;">[{{ exam.foreign_code }}]</span><br>
+                                            <strong style="color: #ffffff;">{{ exam.foreign_title }}</strong> 
+                                            <span class="cfu-badge" style="margin-left: 4px;">{{ exam.foreign_credits }} CFU</span>
+                                        </td>
+                                        <td>
+                                            <span style="font-size:0.7rem; color:var(--text-muted); font-family: monospace;">[{{ exam.local_code }}]</span><br>
+                                            <strong style="color: #ffffff;">{{ exam.local_title }}</strong> 
+                                            <span class="cfu-badge" style="margin-left: 4px;">{{ exam.local_credits }} CFU</span>
+                                        </td>
+                                        {% if is_recognition %}
+                                            <td style="text-align: center;">
+                                                {% if exam.grade %}
+                                                    <strong style="color: var(--emerald-accent); font-size: 1.05rem;">{{ exam.grade }}</strong>
+                                                    {% if exam.honors %}<span style="font-size: 0.75rem; color: var(--amber-accent); margin-left: 3px;"><i class="fa-solid fa-star"></i>L</span>{% endif %}
+                                                {% else %}
+                                                    <span style="font-size: 0.8rem; color: var(--text-muted); font-style: italic;">In attesa</span>
+                                                {% endif %}
+                                            </td>
+                                            <td style="text-align: center;">
+                                                <span style="font-size: 0.82rem; color: var(--text-light);">{{ exam.exam_date or '-' }}</span>
+                                            </td>
+                                        {% endif %}
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- FOOTER ACTIONS -->
+                    <div class="dossier-footer-admin">
+                        {% set doc = p.documents | selectattr('type', 'equalto', 'Transcript' if is_recognition else 'LA') | list | first %}
+                        
+                        {% if doc %}
+                        <a href="{{ doc.file_url }}" download target="_blank" class="btn-doc-download">
+                            <i class="fa-solid fa-file-pdf" style="color: #ef4444;"></i> 
+                            Scarica {% if is_recognition %}Transcript of Records{% else %}Learning Agreement Approvato{% endif %}
+                        </a>
+                        {% else %}
+                        <span style="color: #f87171; font-size: 0.82rem; display: flex; align-items: center; gap: 6px;">
+                            <i class="fa-solid fa-triangle-exclamation"></i> Documento PDF non caricato
+                        </span>
+                        {% endif %}
+
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <button type="button" class="btn-danger-outline" onclick="openRejectModal({{ p.application_id }}, '{{ p.student.user.first_name|escape }} {{ p.student.user.last_name|escape }}', '{{ p.application_status }}', '{{ p.institution.institution_name|escape }}')">
+                                <i class="fa-solid fa-ban"></i> Segnala Irregolarità
+                            </button>
+                            
+                            <form action="{{ url_for('overseas_staff.evaluate_application', app_id=p.application_id) }}" method="POST" style="margin: 0;" onsubmit="askConfirm(event, '{% if is_recognition %}Convalida Voti e Chiusura{% else %}Autorizzazione Partenza{% endif %}', 'Stai per {% if is_recognition %}convalidare definitivamente i voti registrati e chiudere la pratica{% else %}autorizzare ufficialmente la partenza{% endif %} dello studente <strong style=\'color:#fff;\'>{{ p.student.user.first_name|escape }} {{ p.student.user.last_name|escape }}</strong>.<br><br><div style=\'background: rgba(0,0,0,0.3); padding: 14px 16px; border-radius: 10px; font-size: 0.85rem; text-align: left; border-left: 3px solid #10b981;\'><span style=\'color: var(--text-muted); display: block; margin-bottom: 3px; text-transform: uppercase; font-weight: 700; font-size: 0.72rem;\'>Destinazione:</span><strong style=\'color: #fff; font-size: 0.95rem;\'>{{ p.institution.institution_name|escape }}</strong><br><span style=\'color: var(--text-muted); display: block; margin-top: 8px; margin-bottom: 3px; text-transform: uppercase; font-weight: 700; font-size: 0.72rem;\'>Periodo Assegnato:</span><strong style=\'color: #fff; font-size: 0.95rem;\'>{{ p.expected_period }} ({{ p.academic_year }})</strong></div>', this, '{% if is_recognition %}success{% else %}primary{% endif %}', '{% if is_recognition %}<i class=\'fa-solid fa-graduation-cap\'></i>{% else %}<i class=\'fa-solid fa-plane-departure\'></i>{% endif %}')">
+                                <input type="hidden" name="action" value="approve">
+                                <button type="submit" class="btn-primary-action">
+                                    <i class="fa-solid fa-check"></i> 
+                                    {% if is_recognition %}Convalida e Chiudi Fascicolo{% else %}Autorizza Partenza Ufficiale{% endif %}
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </article>
+                {% endfor %}
+            {% else %}
+                <div style="text-align: center; padding: 80px 24px; background: rgba(0,0,0,0.18); border: 1px dashed var(--glass-border); border-radius: 20px;">
+                    <div style="width: 72px; height: 72px; background: rgba(16, 185, 129, 0.1); color: var(--emerald-accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2.2rem; margin: 0 auto 16px;">
+                        <i class="fa-solid fa-check-double"></i>
+                    </div>
+                    <h3 style="color: #ffffff; font-size: 1.35rem; margin-bottom: 6px;">Coda Amministrativa Pulita</h3>
+                    <p style="color: var(--text-muted); font-size: 0.95rem; margin: 0;">Nessuna pratica necessita attualmente dell'approvazione finale dell'Ufficio Overseas.</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- ==============================================
+             TAB 2: FASE 1 (PRE-PARTENZA)
+             ============================================== -->
+        <div id="tab-pre-partenza" class="tab-content">
+            {% if pratiche_fase1 %}
+                {% for p in pratiche_fase1 %}
+                {% set is_recognition = (p.application_status == 'WaitingOfficeRecognition') %}
+                
+                <article class="admin-dossier-card {% if is_recognition %}status-fase3{% else %}status-fase1{% endif %}">
+                    
+                    <!-- HEADER DOSSIER -->
+                    <div class="dossier-header-admin">
+                        <div class="student-meta-group">
+                            <img src="https://ui-avatars.com/api/?name={{ p.student.user.first_name }}+{{ p.student.user.last_name }}&background=1e2538&color=fff&size=52" class="student-avatar-badge">
+                            <div class="student-name-box">
+                                <h3>{{ p.student.user.last_name }} {{ p.student.user.first_name }}</h3>
+                                <div class="student-sub-info">
+                                    <span>Pratica <strong class="id-badge-code">#{{ p.application_id }}</strong></span>
+                                    <span style="margin: 0 6px; opacity: 0.35;">|</span>
+                                    <span>Mat. <strong>{{ p.student.matriculation_number }}</strong></span>
+                                    <span style="margin: 0 6px; opacity: 0.35;">|</span>
+                                    <span>{{ p.student.study_course }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            {% if is_recognition %}
+                                <span class="status-badge phase3"><i class="fa-solid fa-stamp"></i> Verifica Voti (Fase 3)</span>
+                            {% else %}
+                                <span class="status-badge phase1"><i class="fa-solid fa-plane-departure"></i> Pre-partenza (Fase 1)</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- TILES INFORMATIVE DI SINTESI -->
+                    <div class="dossier-tiles-summary">
+                        <div class="summary-tile">
+                            <span class="tile-sub-label"><i class="fa-solid fa-building-columns"></i> Istituzione Ospitante</span>
+                            <div class="tile-main-val">{{ p.institution.institution_name }}</div>
+                            <span style="font-size: 0.78rem; color: var(--text-muted); display: block; margin-top: 2px;">{{ p.institution.city }}, {{ p.institution.country }}</span>
+                        </div>
+                        
+                        <div class="summary-tile">
+                            <span class="tile-sub-label"><i class="fa-regular fa-calendar-check"></i> Tempistiche Accademiche</span>
+                            <div class="tile-main-val">
+                                {% if p.expected_period == 'FirstSemester' %}1° Semestre
+                                {% elif p.expected_period == 'SecondSemester' %}2° Semestre
+                                {% else %}Intero Anno{% endif %} ({{ p.academic_year }})
+                            </div>
+                            <span style="font-size: 0.78rem; color: {% if p.arrival_date %}var(--emerald-accent){% else %}var(--text-muted){% endif %}; display: block; margin-top: 2px;">
+                                {% if p.arrival_date and p.return_date %}
+                                    <i class="fa-solid fa-calendar-days" style="margin-right: 4px;"></i>{{ p.arrival_date }} ➔ {{ p.return_date }}
+                                {% elif p.arrival_date %}
+                                    <i class="fa-solid fa-calendar-days" style="margin-right: 4px;"></i>Arrivo: {{ p.arrival_date }}
+                                {% else %}
+                                    Date soggiorno non confermate
+                                {% endif %}
+                            </span>
+                        </div>
+
+                        <div class="summary-tile">
+                            <span class="tile-sub-label"><i class="fa-solid fa-chalkboard-user"></i> Referente Didattico</span>
+                            <div class="tile-main-val">Prof. {{ p.lecturer.user.last_name }}</div>
+                            <span style="font-size: 0.78rem; color: var(--emerald-accent); display: block; margin-top: 2px;"><i class="fa-solid fa-check" style="margin-right: 4px;"></i>Valutazione Convalidata</span>
+                        </div>
+                    </div>
+
+                    <!-- NOTE STUDENTE -->
+                    {% if p.notes %}
+                    <div class="student-notes-box">
+                        <span style="font-size: 0.72rem; color: var(--primary-accent); text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 4px;">
+                            <i class="fa-solid fa-comment-dots" style="margin-right: 5px;"></i>Note dello Studente:
+                        </span>
+                        <p style="margin: 0; font-size: 0.88rem; color: var(--text-light); line-height: 1.45;">{{ p.notes }}</p>
+                    </div>
+                    {% endif %}
+
+                    <!-- TABELLA ESAMI -->
+                    <div class="table-section-wrapper">
+                        <div class="table-section-title">
+                            <i class="fa-solid fa-book-open"></i> Piano di Studi Sottoposto ad Autorizzazione
+                        </div>
+                        <div class="glass-table-wrapper" style="{% if is_recognition %}border-color: rgba(61, 139, 255, 0.25);{% endif %}">
+                            <table class="glass-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width: {% if is_recognition %}40%{% else %}50%{% endif %};">Esame Estero (Host)</th>
+                                        <th style="width: {% if is_recognition %}40%{% else %}50%{% endif %};">Equivalente Ca' Foscari (Local)</th>
+                                        {% if is_recognition %}
+                                            <th style="width: 10%; text-align: center;">Esito</th>
+                                            <th style="width: 10%; text-align: center;">Data Verb.</th>
+                                        {% endif %}
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for exam in p.mapped_exams %}
+                                    <tr>
+                                        <td>
+                                            <span style="font-size:0.7rem; color:var(--text-muted); font-family: monospace;">[{{ exam.foreign_code }}]</span><br>
+                                            <strong style="color: #ffffff;">{{ exam.foreign_title }}</strong> 
+                                            <span class="cfu-badge" style="margin-left: 4px;">{{ exam.foreign_credits }} CFU</span>
+                                        </td>
+                                        <td>
+                                            <span style="font-size:0.7rem; color:var(--text-muted); font-family: monospace;">[{{ exam.local_code }}]</span><br>
+                                            <strong style="color: #ffffff;">{{ exam.local_title }}</strong> 
+                                            <span class="cfu-badge" style="margin-left: 4px;">{{ exam.local_credits }} CFU</span>
+                                        </td>
+                                        {% if is_recognition %}
+                                            <td style="text-align: center;">
+                                                {% if exam.grade %}
+                                                    <strong style="color: var(--emerald-accent); font-size: 1.05rem;">{{ exam.grade }}</strong>
+                                                    {% if exam.honors %}<span style="font-size: 0.75rem; color: var(--amber-accent); margin-left: 3px;"><i class="fa-solid fa-star"></i>L</span>{% endif %}
+                                                {% else %}
+                                                    <span style="font-size: 0.8rem; color: var(--text-muted); font-style: italic;">In attesa</span>
+                                                {% endif %}
+                                            </td>
+                                            <td style="text-align: center;">
+                                                <span style="font-size: 0.82rem; color: var(--text-light);">{{ exam.exam_date or '-' }}</span>
+                                            </td>
+                                        {% endif %}
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- FOOTER ACTIONS -->
+                    <div class="dossier-footer-admin">
+                        {% set doc = p.documents | selectattr('type', 'equalto', 'Transcript' if is_recognition else 'LA') | list | first %}
+                        
+                        {% if doc %}
+                        <a href="{{ doc.file_url }}" download target="_blank" class="btn-doc-download">
+                            <i class="fa-solid fa-file-pdf" style="color: #ef4444;"></i> 
+                            Scarica {% if is_recognition %}Transcript of Records{% else %}Learning Agreement Approvato{% endif %}
+                        </a>
+                        {% else %}
+                        <span style="color: #f87171; font-size: 0.82rem; display: flex; align-items: center; gap: 6px;">
+                            <i class="fa-solid fa-triangle-exclamation"></i> Documento PDF non caricato
+                        </span>
+                        {% endif %}
+
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <button type="button" class="btn-danger-outline" onclick="openRejectModal({{ p.application_id }}, '{{ p.student.user.first_name|escape }} {{ p.student.user.last_name|escape }}', '{{ p.application_status }}', '{{ p.institution.institution_name|escape }}')">
+                                <i class="fa-solid fa-ban"></i> Segnala Irregolarità
+                            </button>
+                            
+                            <form action="{{ url_for('overseas_staff.evaluate_application', app_id=p.application_id) }}" method="POST" style="margin: 0;" onsubmit="askConfirm(event, '{% if is_recognition %}Convalida Voti e Chiusura{% else %}Autorizzazione Partenza{% endif %}', 'Stai per {% if is_recognition %}convalidare definitivamente i voti registrati e chiudere la pratica{% else %}autorizzare ufficialmente la partenza{% endif %} dello studente <strong style=\'color:#fff;\'>{{ p.student.user.first_name|escape }} {{ p.student.user.last_name|escape }}</strong>.<br><br><div style=\'background: rgba(0,0,0,0.3); padding: 14px 16px; border-radius: 10px; font-size: 0.85rem; text-align: left; border-left: 3px solid #10b981;\'><span style=\'color: var(--text-muted); display: block; margin-bottom: 3px; text-transform: uppercase; font-weight: 700; font-size: 0.72rem;\'>Destinazione:</span><strong style=\'color: #fff; font-size: 0.95rem;\'>{{ p.institution.institution_name|escape }}</strong><br><span style=\'color: var(--text-muted); display: block; margin-top: 8px; margin-bottom: 3px; text-transform: uppercase; font-weight: 700; font-size: 0.72rem;\'>Periodo Assegnato:</span><strong style=\'color: #fff; font-size: 0.95rem;\'>{{ p.expected_period }} ({{ p.academic_year }})</strong></div>', this, '{% if is_recognition %}success{% else %}primary{% endif %}', '{% if is_recognition %}<i class=\'fa-solid fa-graduation-cap\'></i>{% else %}<i class=\'fa-solid fa-plane-departure\'></i>{% endif %}')">
+                                <input type="hidden" name="action" value="approve">
+                                <button type="submit" class="btn-primary-action">
+                                    <i class="fa-solid fa-check"></i> 
+                                    {% if is_recognition %}Convalida e Chiudi Fascicolo{% else %}Autorizza Partenza Ufficiale{% endif %}
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </article>
+                {% endfor %}
+            {% else %}
+                <div style="text-align: center; padding: 80px 24px; background: rgba(0,0,0,0.18); border: 1px dashed var(--glass-border); border-radius: 20px;">
+                    <div style="width: 72px; height: 72px; background: rgba(245, 158, 11, 0.1); color: var(--amber-accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2.2rem; margin: 0 auto 16px;">
+                        <i class="fa-solid fa-plane-departure"></i>
+                    </div>
+                    <h3 style="color: #ffffff; font-size: 1.35rem; margin-bottom: 6px;">Nessuna Pratica in Partenza</h3>
+                    <p style="color: var(--text-muted); font-size: 0.95rem; margin: 0;">Non ci sono pratiche in attesa di autorizzazione alla partenza.</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- ==============================================
+             TAB 3: FASE 3 (RICONOSCIMENTO)
+             ============================================== -->
+        <div id="tab-riconoscimento" class="tab-content">
+            {% if pratiche_fase3 %}
+                {% for p in pratiche_fase3 %}
+                {% set is_recognition = (p.application_status == 'WaitingOfficeRecognition') %}
+                
+                <article class="admin-dossier-card {% if is_recognition %}status-fase3{% else %}status-fase1{% endif %}">
+                    
+                    <!-- HEADER DOSSIER -->
+                    <div class="dossier-header-admin">
+                        <div class="student-meta-group">
+                            <img src="https://ui-avatars.com/api/?name={{ p.student.user.first_name }}+{{ p.student.user.last_name }}&background=1e2538&color=fff&size=52" class="student-avatar-badge">
+                            <div class="student-name-box">
+                                <h3>{{ p.student.user.last_name }} {{ p.student.user.first_name }}</h3>
+                                <div class="student-sub-info">
+                                    <span>Pratica <strong class="id-badge-code">#{{ p.application_id }}</strong></span>
+                                    <span style="margin: 0 6px; opacity: 0.35;">|</span>
+                                    <span>Mat. <strong>{{ p.student.matriculation_number }}</strong></span>
+                                    <span style="margin: 0 6px; opacity: 0.35;">|</span>
+                                    <span>{{ p.student.study_course }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            {% if is_recognition %}
+                                <span class="status-badge phase3"><i class="fa-solid fa-stamp"></i> Verifica Voti (Fase 3)</span>
+                            {% else %}
+                                <span class="status-badge phase1"><i class="fa-solid fa-plane-departure"></i> Pre-partenza (Fase 1)</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- TILES INFORMATIVE DI SINTESI -->
+                    <div class="dossier-tiles-summary">
+                        <div class="summary-tile">
+                            <span class="tile-sub-label"><i class="fa-solid fa-building-columns"></i> Istituzione Ospitante</span>
+                            <div class="tile-main-val">{{ p.institution.institution_name }}</div>
+                            <span style="font-size: 0.78rem; color: var(--text-muted); display: block; margin-top: 2px;">{{ p.institution.city }}, {{ p.institution.country }}</span>
+                        </div>
+                        
+                        <div class="summary-tile">
+                            <span class="tile-sub-label"><i class="fa-regular fa-calendar-check"></i> Tempistiche Accademiche</span>
+                            <div class="tile-main-val">
+                                {% if p.expected_period == 'FirstSemester' %}1° Semestre
+                                {% elif p.expected_period == 'SecondSemester' %}2° Semestre
+                                {% else %}Intero Anno{% endif %} ({{ p.academic_year }})
+                            </div>
+                            <span style="font-size: 0.78rem; color: {% if p.arrival_date %}var(--emerald-accent){% else %}var(--text-muted){% endif %}; display: block; margin-top: 2px;">
+                                {% if p.arrival_date and p.return_date %}
+                                    <i class="fa-solid fa-calendar-days" style="margin-right: 4px;"></i>{{ p.arrival_date }} ➔ {{ p.return_date }}
+                                {% elif p.arrival_date %}
+                                    <i class="fa-solid fa-calendar-days" style="margin-right: 4px;"></i>Arrivo: {{ p.arrival_date }}
+                                {% else %}
+                                    Date soggiorno non confermate
+                                {% endif %}
+                            </span>
+                        </div>
+
+                        <div class="summary-tile">
+                            <span class="tile-sub-label"><i class="fa-solid fa-chalkboard-user"></i> Referente Didattico</span>
+                            <div class="tile-main-val">Prof. {{ p.lecturer.user.last_name }}</div>
+                            <span style="font-size: 0.78rem; color: var(--emerald-accent); display: block; margin-top: 2px;"><i class="fa-solid fa-check" style="margin-right: 4px;"></i>Valutazione Convalidata</span>
+                        </div>
+                    </div>
+
+                    <!-- NOTE STUDENTE -->
+                    {% if p.notes %}
+                    <div class="student-notes-box">
+                        <span style="font-size: 0.72rem; color: var(--primary-accent); text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 4px;">
+                            <i class="fa-solid fa-comment-dots" style="margin-right: 5px;"></i>Note dello Studente:
+                        </span>
+                        <p style="margin: 0; font-size: 0.88rem; color: var(--text-light); line-height: 1.45;">{{ p.notes }}</p>
+                    </div>
+                    {% endif %}
+
+                    <!-- TABELLA ESAMI -->
+                    <div class="table-section-wrapper">
+                        <div class="table-section-title">
+                            <i class="fa-solid fa-book-open"></i> Piano di Studi Sottoposto ad Autorizzazione
+                        </div>
+                        <div class="glass-table-wrapper" style="{% if is_recognition %}border-color: rgba(61, 139, 255, 0.25);{% endif %}">
+                            <table class="glass-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width: {% if is_recognition %}40%{% else %}50%{% endif %};">Esame Estero (Host)</th>
+                                        <th style="width: {% if is_recognition %}40%{% else %}50%{% endif %};">Equivalente Ca' Foscari (Local)</th>
+                                        {% if is_recognition %}
+                                            <th style="width: 10%; text-align: center;">Esito</th>
+                                            <th style="width: 10%; text-align: center;">Data Verb.</th>
+                                        {% endif %}
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for exam in p.mapped_exams %}
+                                    <tr>
+                                        <td>
+                                            <span style="font-size:0.7rem; color:var(--text-muted); font-family: monospace;">[{{ exam.foreign_code }}]</span><br>
+                                            <strong style="color: #ffffff;">{{ exam.foreign_title }}</strong> 
+                                            <span class="cfu-badge" style="margin-left: 4px;">{{ exam.foreign_credits }} CFU</span>
+                                        </td>
+                                        <td>
+                                            <span style="font-size:0.7rem; color:var(--text-muted); font-family: monospace;">[{{ exam.local_code }}]</span><br>
+                                            <strong style="color: #ffffff;">{{ exam.local_title }}</strong> 
+                                            <span class="cfu-badge" style="margin-left: 4px;">{{ exam.local_credits }} CFU</span>
+                                        </td>
+                                        {% if is_recognition %}
+                                            <td style="text-align: center;">
+                                                {% if exam.grade %}
+                                                    <strong style="color: var(--emerald-accent); font-size: 1.05rem;">{{ exam.grade }}</strong>
+                                                    {% if exam.honors %}<span style="font-size: 0.75rem; color: var(--amber-accent); margin-left: 3px;"><i class="fa-solid fa-star"></i>L</span>{% endif %}
+                                                {% else %}
+                                                    <span style="font-size: 0.8rem; color: var(--text-muted); font-style: italic;">In attesa</span>
+                                                {% endif %}
+                                            </td>
+                                            <td style="text-align: center;">
+                                                <span style="font-size: 0.82rem; color: var(--text-light);">{{ exam.exam_date or '-' }}</span>
+                                            </td>
+                                        {% endif %}
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- FOOTER ACTIONS -->
+                    <div class="dossier-footer-admin">
+                        {% set doc = p.documents | selectattr('type', 'equalto', 'Transcript' if is_recognition else 'LA') | list | first %}
+                        
+                        {% if doc %}
+                        <a href="{{ doc.file_url }}" download target="_blank" class="btn-doc-download">
+                            <i class="fa-solid fa-file-pdf" style="color: #ef4444;"></i> 
+                            Scarica {% if is_recognition %}Transcript of Records{% else %}Learning Agreement Approvato{% endif %}
+                        </a>
+                        {% else %}
+                        <span style="color: #f87171; font-size: 0.82rem; display: flex; align-items: center; gap: 6px;">
+                            <i class="fa-solid fa-triangle-exclamation"></i> Documento PDF non caricato
+                        </span>
+                        {% endif %}
+
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <button type="button" class="btn-danger-outline" onclick="openRejectModal({{ p.application_id }}, '{{ p.student.user.first_name|escape }} {{ p.student.user.last_name|escape }}', '{{ p.application_status }}', '{{ p.institution.institution_name|escape }}')">
+                                <i class="fa-solid fa-ban"></i> Segnala Irregolarità
+                            </button>
+                            
+                            <form action="{{ url_for('overseas_staff.evaluate_application', app_id=p.application_id) }}" method="POST" style="margin: 0;" onsubmit="askConfirm(event, '{% if is_recognition %}Convalida Voti e Chiusura{% else %}Autorizzazione Partenza{% endif %}', 'Stai per {% if is_recognition %}convalidare definitivamente i voti registrati e chiudere la pratica{% else %}autorizzare ufficialmente la partenza{% endif %} dello studente <strong style=\'color:#fff;\'>{{ p.student.user.first_name|escape }} {{ p.student.user.last_name|escape }}</strong>.<br><br><div style=\'background: rgba(0,0,0,0.3); padding: 14px 16px; border-radius: 10px; font-size: 0.85rem; text-align: left; border-left: 3px solid #10b981;\'><span style=\'color: var(--text-muted); display: block; margin-bottom: 3px; text-transform: uppercase; font-weight: 700; font-size: 0.72rem;\'>Destinazione:</span><strong style=\'color: #fff; font-size: 0.95rem;\'>{{ p.institution.institution_name|escape }}</strong><br><span style=\'color: var(--text-muted); display: block; margin-top: 8px; margin-bottom: 3px; text-transform: uppercase; font-weight: 700; font-size: 0.72rem;\'>Periodo Assegnato:</span><strong style=\'color: #fff; font-size: 0.95rem;\'>{{ p.expected_period }} ({{ p.academic_year }})</strong></div>', this, '{% if is_recognition %}success{% else %}primary{% endif %}', '{% if is_recognition %}<i class=\'fa-solid fa-graduation-cap\'></i>{% else %}<i class=\'fa-solid fa-plane-departure\'></i>{% endif %}')">
+                                <input type="hidden" name="action" value="approve">
+                                <button type="submit" class="btn-primary-action">
+                                    <i class="fa-solid fa-check"></i> 
+                                    {% if is_recognition %}Convalida e Chiudi Fascicolo{% else %}Autorizza Partenza Ufficiale{% endif %}
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </article>
+                {% endfor %}
+            {% else %}
+                <div style="text-align: center; padding: 80px 24px; background: rgba(0,0,0,0.18); border: 1px dashed var(--glass-border); border-radius: 20px;">
+                    <div style="width: 72px; height: 72px; background: rgba(61, 139, 255, 0.1); color: var(--primary-accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2.2rem; margin: 0 auto 16px;">
+                        <i class="fa-solid fa-stamp"></i>
+                    </div>
+                    <h3 style="color: #ffffff; font-size: 1.35rem; margin-bottom: 6px;">Nessuna Convalida in Coda</h3>
+                    <p style="color: var(--text-muted); font-size: 0.95rem; margin: 0;">Nessun rientro in attesa di trascrizione voti da parte della segreteria.</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- ==============================================
+             TAB 4: GESTIONE ANAGRAFICHE E SISTEMA
+             ============================================== -->
+        <div id="tab-anagrafiche" class="tab-content">
+            <div style="margin-bottom: 24px;">
+                <h2 style="font-size: 1.35rem; color: #ffffff; margin: 0 0 4px 0;">Directory Dati & Configurazione</h2>
+                <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0;">Gestione delle entità di sistema, atenei partner e archivio storico.</p>
+            </div>
+            
+            <div class="registry-grid">
+                
+                <!-- CARD ARCHIVIO GLOBALE -->
+                <a href="{{ url_for('overseas_staff.global_archive') }}" class="registry-card archive-card" style="border-color: rgba(168, 85, 247, 0.28);">
+                    <div>
+                        <h3>Archivio Globale</h3>
+                        <p>Ricerca e consultazione dell'intero storico pratiche d'Ateneo.</p>
+                    </div>
+                    <div class="registry-icon-box purple">
+                        <i class="fa-solid fa-globe"></i>
+                    </div>
+                </a>
+
+                <!-- STATISTICHE GLOBALI -->
+                <a href="{{ url_for('overseas_staff.global_statistics') }}" class="registry-card" style="border-color: rgba(61, 139, 255, 0.35);">
+                    <div>
+                        <h3>Statistiche & Trend</h3>
+                        <p>Osservatorio flussi, conteggio CFU e bilanciamento dei carichi d'Ateneo.</p>
+                    </div>
+                    <div class="registry-icon-box blue">
+                        <i class="fa-solid fa-chart-pie"></i>
+                    </div>
+                </a>
+
+                <!-- SEDI PARTNER -->
+                <a href="{{ url_for('overseas_staff.manage_institutions') }}" class="registry-card">
+                    <div>
+                        <h3>Istituzioni Partner</h3>
+                        <p>Gestione atenei esteri convenzionati, loghi e disponibilità.</p>
+                    </div>
+                    <div class="registry-icon-box blue">
+                        <i class="fa-solid fa-building-columns"></i>
+                    </div>
+                </a>
+
+                <!-- CORPO DOCENTI -->
+                <a href="{{ url_for('overseas_staff.manage_lecturers') }}" class="registry-card">
+                    <div>
+                        <h3>Corpo Docenti</h3>
+                        <p>Directory referenti accademici, afferenze e uffici.</p>
+                    </div>
+                    <div class="registry-icon-box green">
+                        <i class="fa-solid fa-chalkboard-user"></i>
+                    </div>
+                </a>
+
+                <!-- ANAGRAFICA STUDENTI -->
+                <a href="{{ url_for('overseas_staff.manage_students') }}" class="registry-card">
+                    <div>
+                        <h3>Anagrafica Studenti</h3>
+                        <p>Profili immatricolati, corsi di laurea e storico mobilità.</p>
+                    </div>
+                    <div class="registry-icon-box amber">
+                        <i class="fa-solid fa-user-graduate"></i>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+    </div>
+</main>
+
+
+<!-- MODALE SEGNALAZIONE IRREGOLARITÀ -->
+<div id="rejectModal" class="glass-modal">
+    <div class="modal-content">
+        <button type="button" class="modal-close-btn" onclick="closeRejectModal()" title="Chiudi" style="position: absolute; top: 20px; right: 20px; background: transparent; border: none; color: var(--text-muted); font-size: 1.4rem; cursor: pointer;">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+
+        <h2 style="font-size: 1.4rem; color: #ffffff; margin-top: 0; margin-bottom: 12px; display: flex; align-items: center; gap: 10px;">
+            <i class="fa-solid fa-triangle-exclamation" style="color: var(--danger-accent);"></i> Segnala Irregolarità
+        </h2>
+        
+        <div style="background: rgba(239, 68, 68, 0.08); border-left: 3px solid var(--danger-accent); padding: 12px 16px; border-radius: 8px; margin-bottom: 20px;">
+            <p style="color: var(--text-light); font-size: 0.88rem; margin: 0; line-height: 1.45;">
+                Stai bloccando la pratica di <strong id="modalStudentName" style="color: #ffffff;"></strong>.<br>
+                <span id="modalRejectText" style="color: var(--text-muted); font-size: 0.8rem; display: block; margin-top: 4px;">Inserisci la motivazione formale. La pratica verrà retrocessa allo studente per la correzione.</span>
+            </p>
+        </div>
+
+        <form id="rejectForm" method="POST" action="">
+            <input type="hidden" name="action" value="reject">
+            
+            <label style="display: block; font-size: 0.78rem; color: var(--text-muted); font-weight: 700; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.05em;">Motivo del Blocco Amministrativo *</label>
+            <textarea name="motivazione" class="modal-textarea" placeholder="Descrivi chiaramente la non conformità riscontrata..." required></textarea>
+
+            <div style="display: flex; gap: 12px; justify-content: flex-end;">
+                <button type="button" class="btn-doc-download" onclick="closeRejectModal()">Annulla</button>
+                <button type="submit" class="btn-danger-outline" style="background: rgba(239, 68, 68, 0.1);">
+                    <i class="fa-solid fa-paper-plane"></i> Notifica e Blocca
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODALE CONFERMA DIRETTA AZIONI -->
+<div id="global-confirm-modal" class="glass-modal">
+    <div class="modal-content" style="text-align: center; max-width: 480px;">
+        <div id="global-confirm-icon" class="global-confirm-icon"></div>
+        <h2 id="global-confirm-title" style="margin-top: 0; margin-bottom: 12px; font-size: 1.45rem; color: #ffffff;"></h2>
+        <div id="global-confirm-text" style="color: var(--text-light); font-size: 0.92rem; margin-bottom: 28px; line-height: 1.5;"></div>
+        
+        <form id="global-confirm-form" method="POST" action="">
+            <input type="hidden" name="action" value="approve">
+            <div style="display: flex; gap: 12px; justify-content: center;">
+                <button type="button" class="btn-doc-download" onclick="document.getElementById('global-confirm-modal').classList.remove('active'); document.body.style.overflow='';">Annulla</button>
+                <button type="submit" class="btn-primary-action">
+                    Conferma Operazione
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% include 'components/dashboard_footer.html' %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+    /**
+     * Toggles visibility of the main dashboard tabs.
+     * Re-initializes search behavior if a user switches tabs while searching.
+     */
+    function switchTab(tabId) {
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+        
+        document.getElementById('tab-' + tabId).classList.add('active');
+        const tabBtn = document.querySelector(`.tab-btn[onclick="switchTab('${tabId}')"]`);
+        if (tabBtn) tabBtn.classList.add('active');
+        
+        // Reset search input on tab switch to avoid hidden elements confusion
+        const searchInput = document.querySelector('.dossierSearch');
+        if (searchInput) {
+            searchInput.value = '';
+            searchInput.dispatchEvent(new Event('keyup'));
+        }
+    }
+
+    // Rejection Modal Control
+    function openRejectModal(appId, studentName, status, institution) {
+        const modal = document.getElementById('rejectModal');
+        if (modal) {
+            if (modal.parentElement !== document.body) {
+                document.body.appendChild(modal);
+            }
+            document.getElementById('modalStudentName').innerText = studentName;
+            document.getElementById('rejectForm').action = "{{ url_for('overseas_staff.dashboard') }}valuta/" + appId;
+            
+            const modalText = document.getElementById('modalRejectText');
+            if (status === 'WaitingOfficeRecognition') {
+                modalText.innerHTML = `Spiega perché l'Ufficio non può convalidare il Transcript o i Voti per l'istituto <strong>${institution}</strong>. Lo studente dovrà ricaricare la certificazione.`;
+            } else {
+                modalText.innerHTML = `Spiega la non conformità amministrativa per la sede <strong>${institution}</strong>. La pratica tornerà allo studente in bozza.`;
+            }
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+    }
+
+    function closeRejectModal() {
+        const modal = document.getElementById('rejectModal');
+        if (modal) {
+            modal.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+    }
+
+    // Global Confirmation Modal Control
+    function askConfirm(event, title, text, formObj, iconClass, iconHtml) {
+        event.preventDefault(); 
+        const modal = document.getElementById('global-confirm-modal');
+        if (modal) {
+            if (modal.parentElement !== document.body) {
+                document.body.appendChild(modal);
+            }
+            
+            document.getElementById('global-confirm-title').innerText = title;
+            document.getElementById('global-confirm-text').innerHTML = text; 
+            
+            const iconDiv = document.getElementById('global-confirm-icon');
+            if (iconDiv) {
+                iconDiv.className = `global-confirm-icon ${iconClass}`;
+                iconDiv.innerHTML = iconHtml;
+            }
+            
+            const modalForm = document.getElementById('global-confirm-form');
+            if (modalForm) {
+                const targetAction = formObj.getAttribute('action') || formObj.action;
+                modalForm.setAttribute('action', targetAction);
+            }
+            
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+    }
+
+    
+    //Dynamic Search specifically scoped to the active tab.
+    document.querySelectorAll(".dossierSearch").forEach(input => {
+        input.addEventListener("keyup", function() {
+            const filter = this.value.toLowerCase().trim();
+            // Selects cards ONLY within the currently active tab
+            const activeTab = document.querySelector('.tab-content.active');
+            if (!activeTab) return;
+            
+            const cards = activeTab.querySelectorAll('.admin-dossier-card');
+            
+            cards.forEach(card => {
+                const text = card.innerText.toLowerCase();
+                card.style.display = text.includes(filter) ? "" : "none";
+            });
+        });
+    });
+
+    // Outer click & Escape key listeners for Modals
+    document.querySelectorAll('.glass-modal').forEach(modal => {
+        modal.addEventListener('click', function(e) {
+            if (e.target === this) {
+                this.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+        });
+    });
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            document.querySelectorAll('.glass-modal.active').forEach(modal => {
+                modal.classList.remove('active');
+            });
+            document.body.style.overflow = '';
+        }
+    });
+</script>
+{% endblock %}

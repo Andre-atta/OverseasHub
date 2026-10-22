@@ -1,4 +1,16 @@
+<!--
+=======================================================================
+OverseasHub - Terms and Conditions Page 
+=======================================================================
+
+Static informational page detailing the rules, liabilities, and 
+intellectual property agreements for using the OverseasHub platform.
+
+=======================================================================
+-->
 {% extends "base.html" %}
+
+{% block title %}Termini e Condizioni | OverseasHub{% endblock %}
 
 {% block styles %}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/legal.css') }}">
@@ -10,10 +22,10 @@
     <!-- Public Navbar Component Injection -->
     {% include 'components/public_navbar.html' %}
 
-    <!-- Main Content Full Page Container -->
+    <!-- Main Content Container -->
     <main class="legal-container">
         
-        <!-- Intestazione con Titolo e Logo Ca' Foscari -->
+        <!-- Header Section with Title and Logo -->
         <div class="legal-header">
             <div class="legal-header-text">
                 <h1>Termini e Condizioni di Utilizzo</h1>
@@ -52,7 +64,7 @@
 
             <section class="legal-section">
                 <h2>6. Modifiche ai Termini</h2>
-                <p>Ci riservo il diritto di modificare o aggiornare i presenti termini in qualsiasi momento. Gli utenti verranno informati di eventuali variazioni rilevanti direttamente tramite la piattaforma.</p>
+                <p>Ci riserviamo il diritto di modificare o aggiornare i presenti termini in qualsiasi momento. Gli utenti verranno informati di eventuali variazioni rilevanti direttamente tramite la piattaforma.</p>
             </section>
         </div>
 

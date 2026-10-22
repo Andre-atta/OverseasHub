@@ -1,4 +1,16 @@
+<!--
+=======================================================================
+OverseasHub - Office Contact Page
+=======================================================================
+
+Static informational page providing contact details, opening hours, 
+and staff references for the Overseas Mobility Office.
+
+=======================================================================
+-->
 {% extends "base.html" %}
+
+{% block title %} Contatti Ufficio | OverseasHub {% endblock %}
 
 {% block styles %}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/office.css') }}">
@@ -13,7 +25,7 @@
     <!-- Main Content Container -->
     <main class="office-container">
         
-        <!-- Header Sezione -->
+        <!-- Header Section -->
         <div class="office-header">
             <div class="office-header-text">
                 <h1>Ufficio Mobilità Internazionale</h1>
@@ -24,13 +36,13 @@
             </div>
         </div>
 
-        <!-- Layout Principale a Due Colonne -->
+        <!-- Two-Column Layout Grid -->
         <div class="office-grid">
 
-            <!-- Colonna Sinistra: Informazioni e Orari -->
+            <!-- Left Column: Timetables and Direct Contacts -->
             <div class="office-info-col">
                 
-                <!-- Card Orari di Ricevimento -->
+                <!-- Opening Hours Card -->
                 <div class="office-card">
                     <h2><i class="fa-solid fa-clock"></i> Orari di Apertura e Ricevimento</h2>
                     <div class="schedule-list">
@@ -49,7 +61,7 @@
                     </div>
                 </div>
 
-                <!-- Card Contatti Rapidi -->
+                <!-- Direct Contacts Card -->
                 <div class="office-card">
                     <h2><i class="fa-solid fa-address-book"></i> Contatti Diretti</h2>
                     <div class="contact-details">
@@ -79,10 +91,10 @@
 
             </div>
 
-            <!-- Colonna Destra: Team Referenti e Prenotazione -->
+            <!-- Right Column: Staff Team and Booking CTA -->
             <div class="office-side-col">
                 
-                <!-- Card Referenti Didattici -->
+                <!-- Team References Card -->
                 <div class="office-card">
                     <h2><i class="fa-solid fa-user-tie"></i> Referenti del Programma</h2>
                     <div class="team-list">
@@ -107,7 +119,7 @@
                     </div>
                 </div>
 
-                <!-- Card Box di Prenotazione Appuntamento -->
+                <!-- Booking Call To Action Card -->
                 <div class="office-card booking-cta">
                     <h3><i class="fa-solid fa-calendar-check"></i> Hai bisogno di aiuto?</h3>
                     <p>Prenota un appuntamento individuale per risolvere dubbi sulla compilazione del Learning Agreement o sulle graduatorie.</p>

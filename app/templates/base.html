@@ -1,11 +1,22 @@
+<!--
+=======================================================================
+OverseasHub - Base Template 
+=======================================================================
+
+Core HTML skeleton extended by all application pages. Handles global 
+asset preloading, typography, base stylesheets, modal components, 
+and core JavaScript inclusion.
+
+=======================================================================
+-->
 <!DOCTYPE html>
 <html lang="it">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>OverseasHub</title>
-
-    <!-- Preload critico dello sfondo: forza il download immediato dell'immagine -->
+    
+    <!-- Background Image Preload -->
     <link rel="preload" as="image" href="{{ url_for('static', filename='images/background/back1.webp') }}" type="image/webp">
 
     <!-- Google Fonts (Urbanist) -->
@@ -27,8 +38,14 @@
     <!-- Dynamic Page Content Injection Block -->
     {% block content %}{% endblock %}
 
-    <!-- Global Core JavaScript (Navbar, Hamburger, Scrollspy) -->
+    <!-- Global Included Components -->
+    {% include 'components/global_confirm_modal.html' %}
+
+    <!-- Global Core JavaScript -->
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    
+    <!-- Modal Logic Handler -->
+    <script src="{{ url_for('static', filename='js/modals.js') }}"></script>
 
     <!-- Page-Specific Scripts Extension Block -->
     {% block scripts %}{% endblock %}

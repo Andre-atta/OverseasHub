@@ -1,6 +1,14 @@
-// ==========================================
-// MAIN.JS - GLOBAL SCRIPTS (Navbar & Menu)
-// ==========================================
+/*
+=======================================================================
+OverseasHub - Global Scripts 
+=======================================================================
+
+Handles global UI interactions, specifically the mobile slide-in 
+navigation menu and the desktop scrollspy with dynamic sliding underline.
+
+=======================================================================
+*/
+
 document.addEventListener('DOMContentLoaded', () => {
     
     // --- 1. MOBILE HAMBURGER MENU ---
@@ -36,7 +44,6 @@ document.addEventListener('DOMContentLoaded', () => {
             navSlider.style.width = activeLink.offsetWidth + "px";
             navSlider.style.transform = `translateX(${activeLink.offsetLeft}px)`;
         } else if (navSlider) {
-            // Hides the slider if no link is currently active (e.g., on Auth pages)
             navSlider.style.width = "0px"; 
         }
     }
