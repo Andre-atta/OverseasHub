@@ -1,7 +1,17 @@
-<!-- =========================================
-     MODALE DI CONFERMA GLOBALE (GLASSMORPHISM)
-     Da usare in tutto il sito richiamando openGlobalConfirm()
-     ========================================= -->
+<!--
+=======================================================================
+OverseasHub - Global Confirmation Modal Component
+=======================================================================
+
+A reusable modal interface triggered globally across the 
+application to intercept critical actions and require explicit user consent.
+
+Global availability included in base layouts and 
+toggled via the `openGlobalConfirm()` Javascript function.
+
+=======================================================================
+-->
+
 <div id="global-confirm-modal" class="global-confirm-modal">
     <div class="global-confirm-content">
         <div id="global-confirm-icon" class="global-confirm-icon warning">
@@ -12,8 +22,8 @@
         
         <div class="global-confirm-actions">
             <button type="button" class="btn-outline" onclick="closeGlobalConfirm()">Annulla</button>
-            <form id="global-confirm-form" method="POST" style="margin: 0; flex: 1;">
-                <button type="submit" id="global-confirm-submit-btn" class="btn-primary-custom" style="width: 100%; border-color: #ef4444; color: #ef4444; background: rgba(239, 68, 68, 0.1);">
+            <form id="global-confirm-form" method="POST" class="global-confirm-form-wrapper">
+                <button type="submit" id="global-confirm-submit-btn" class="btn-primary-custom btn-confirm-danger">
                     Conferma
                 </button>
             </form>

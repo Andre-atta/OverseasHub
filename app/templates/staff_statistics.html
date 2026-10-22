@@ -1,0 +1,845 @@
+<!--
+=======================================================================
+OverseasHub - Executive Analytics Dashboard 
+=======================================================================
+
+Provides high-level KPIs and trends regarding international mobility 
+flows, applications, and department loads.
+
+=======================================================================
+-->
+{% extends "base.html" %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/staff.css') }}">
+    <style>
+    
+        .analytics-container {
+            max-width: 1440px;
+            margin: 105px auto 60px;
+            padding: 0 24px;
+            min-height: calc(100vh - 220px);
+            animation: appleFadeUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .analytics-hero-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 38px;
+            padding-bottom: 28px;
+            border-bottom: 1px solid var(--glass-border);
+            flex-wrap: wrap;
+            gap: 20px;
+            position: relative;
+        }
+
+        .analytics-hero-header::before {
+            content: '';
+            position: absolute;
+            top: -60px;
+            left: -40px;
+            width: 350px;
+            height: 250px;
+            background: radial-gradient(circle, rgba(61, 139, 255, 0.08) 0%, transparent 70%);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .header-title-wrapper h1 {
+            font-size: 2.3rem;
+            color: #ffffff;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            margin: 0 0 6px 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-title-wrapper p {
+            color: var(--text-muted);
+            font-size: 1rem;
+            margin: 0;
+        }
+
+        .executive-kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 22px;
+            margin-bottom: 38px;
+        }
+
+        .executive-stat-card {
+            background: linear-gradient(145deg, rgba(255,255,255,0.035) 0%, rgba(255,255,255,0.01) 100%);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 26px 28px;
+            box-shadow: var(--glass-shadow);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .executive-stat-card:hover {
+            border-color: var(--glass-border-hover);
+            transform: translateY(-3px);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .executive-stat-card::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+        }
+
+        .executive-stat-card.blue::before { background: var(--primary-accent); box-shadow: 0 0 12px rgba(61, 139, 255, 0.8); }
+        .executive-stat-card.purple::before { background: var(--purple-accent); box-shadow: 0 0 12px rgba(168, 85, 247, 0.8); }
+        .executive-stat-card.green::before { background: var(--emerald-accent); box-shadow: 0 0 12px rgba(16, 185, 129, 0.8); }
+        .executive-stat-card.amber::before { background: var(--amber-accent); box-shadow: 0 0 12px rgba(245, 158, 11, 0.8); }
+
+        .executive-icon-box {
+            width: 58px;
+            height: 58px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            flex-shrink: 0;
+            border: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .executive-stat-card.blue .executive-icon-box { background: rgba(61, 139, 255, 0.12); color: var(--primary-accent); }
+        .executive-stat-card.purple .executive-icon-box { background: rgba(168, 85, 247, 0.12); color: var(--purple-accent); }
+        .executive-stat-card.green .executive-icon-box { background: rgba(16, 185, 129, 0.12); color: var(--emerald-accent); }
+        .executive-stat-card.amber .executive-icon-box { background: rgba(245, 158, 11, 0.12); color: var(--amber-accent); }
+
+        .executive-meta span {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            font-weight: 700;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .executive-meta h3 {
+            font-size: 2.2rem;
+            color: #ffffff;
+            margin: 0;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            line-height: 1;
+        }
+
+        .analytics-grid-layout {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 24px;
+        }
+
+        .analytics-card-panel {
+            background: var(--glass-surface);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: var(--glass-shadow);
+            backdrop-filter: blur(28px);
+            -webkit-backdrop-filter: blur(28px);
+            display: flex;
+            flex-direction: column;
+            transition: border-color 0.3s ease;
+        }
+
+        .analytics-card-panel:hover {
+            border-color: rgba(255, 255, 255, 0.14);
+        }
+
+        .analytics-card-panel.span-8 { grid-column: span 8; }
+        .analytics-card-panel.span-4 { grid-column: span 4; }
+        .analytics-card-panel.span-6 { grid-column: span 6; }
+        .analytics-card-panel.span-12 { grid-column: span 12; }
+
+        @media (max-width: 1100px) {
+            .analytics-card-panel.span-8,
+            .analytics-card-panel.span-4,
+            .analytics-card-panel.span-6 { grid-column: span 12; }
+        }
+
+        .panel-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 14px;
+        }
+
+        .panel-heading h4 {
+            font-size: 1.05rem;
+            color: #ffffff;
+            margin: 0;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            letter-spacing: 0.01em;
+        }
+
+        .panel-heading h4 i { 
+            color: var(--primary-accent); 
+            background: rgba(61, 139, 255, 0.1);
+            padding: 8px;
+            border-radius: 10px;
+            font-size: 0.95rem;
+        }
+
+        .chart-canvas-wrapper {
+            position: relative;
+            flex: 1;
+            min-height: 310px;
+            width: 100%;
+        }
+
+        .leaderboard-list {
+            display: flex; flex-direction: column; gap: 12px; height: 100%; justify-content: center;
+        }
+        .leaderboard-item {
+            display: flex; align-items: center; justify-content: space-between;
+            background: rgba(255, 255, 255, 0.02); border: 1px solid var(--glass-border);
+            padding: 10px 16px; border-radius: 12px; transition: transform 0.2s ease, background 0.2s ease;
+        }
+        .leaderboard-item:hover {
+            background: rgba(255, 255, 255, 0.05); transform: translateX(4px);
+        }
+        .leaderboard-inst-info {
+            display: flex; align-items: center; gap: 14px; flex: 1; min-width: 0; padding-right: 15px;
+        }
+        .leaderboard-logo {
+            width: 38px; height: 38px; border-radius: 8px; background: #fff; padding: 4px; object-fit: contain;
+        }
+        .leaderboard-name {
+            color: #ffffff; font-size: 0.95rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .leaderboard-score {
+            background: rgba(168, 85, 247, 0.2); color: #d8b4fe; border: 1px solid rgba(168, 85, 247, 0.3);
+            padding: 4px 12px; border-radius: 20px; font-weight: 700; font-size: 0.85rem;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+
+{% include 'components/dashboard_navbar.html' %}
+
+<main class="analytics-container">
+
+    <!-- HERO HEADER -->
+    <header class="analytics-hero-header">
+        <div class="header-title-wrapper">
+            <h1>
+                <span>Analytics & Trend di Ateneo</span>
+                <span>📈</span>
+            </h1>
+            <p>Cruscotto direzionale per l'analisi dei flussi di mobilità internazionale, carichi didattici e KPI.</p>
+        </div>
+        
+        <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+            <!-- PDF EXPORT BUTTON -->
+            <button id="downloadPdfBtn" class="btn-glass-nav" style="background: rgba(16, 185, 129, 0.15); border-color: rgba(16, 185, 129, 0.4); color: #10b981;">
+                <i class="fa-solid fa-file-pdf"></i> Scarica Report PDF
+            </button>
+            <a href="{{ url_for('overseas_staff.dashboard') }}" class="btn-glass-nav">
+                <i class="fa-solid fa-arrow-left"></i> Torna alla Dashboard
+            </a>
+        </div>
+    </header>
+
+    <!-- EXECUTIVE KPI ROW -->
+    <div class="executive-kpi-grid">
+        <div class="executive-stat-card blue">
+            <div class="executive-icon-box">
+                <i class="fa-solid fa-file-contract"></i>
+            </div>
+            <div class="executive-meta">
+                <span>Candidature Totali</span>
+                <h3>{{ data.total_apps }}</h3>
+            </div>
+        </div>
+
+        <div class="executive-stat-card purple">
+            <div class="executive-icon-box">
+                <i class="fa-solid fa-graduation-cap"></i>
+            </div>
+            <div class="executive-meta">
+                <span>Studenti Coinvolti</span>
+                <h3>{{ data.active_students }}</h3>
+            </div>
+        </div>
+
+        <div class="executive-stat-card amber">
+            <div class="executive-icon-box">
+                <i class="fa-solid fa-building-columns"></i>
+            </div>
+            <div class="executive-meta">
+                <span>Atenei Partner Attivi</span>
+                <h3>{{ data.active_institutions }}</h3>
+            </div>
+        </div>
+
+        <div class="executive-stat-card green">
+            <div class="executive-icon-box">
+                <i class="fa-solid fa-chalkboard-user"></i>
+            </div>
+            <div class="executive-meta">
+                <span>Corpo Docenti</span>
+                <h3>{{ data.total_lecturers }}</h3>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN ANALYTICS GRID -->
+    <div class="analytics-grid-layout">
+
+        <!-- 1. ACADEMIC YEARS HISTORICAL TREND (SPAN 8) -->
+        <div class="analytics-card-panel span-8">
+            <div class="panel-heading">
+                <h4><i class="fa-solid fa-chart-line"></i> Evoluzione Candidature per Anno Accademico</h4>
+                <span style="font-size: 0.78rem; color: var(--text-muted); background: rgba(255,255,255,0.04); padding: 4px 10px; border-radius: 8px; border: 1px solid var(--glass-border);">Storico Ateneo</span>
+            </div>
+            <div class="chart-canvas-wrapper">
+                <canvas id="yearsChart"></canvas>
+            </div>
+        </div>
+
+        <!-- 2. OPERATIONAL STATUS PIPELINE (SPAN 4) -->
+        <div class="analytics-card-panel span-4">
+            <div class="panel-heading">
+                <h4><i class="fa-solid fa-chart-pie"></i> Pipeline Pratiche Correnti</h4>
+                <span style="font-size: 0.78rem; color: var(--text-muted);">Stato avanzamento</span>
+            </div>
+            <div class="chart-canvas-wrapper">
+                <canvas id="statusChart"></canvas>
+            </div>
+        </div>
+
+        <!-- 3. TOP 5 REQUESTED INSTITUTIONS (SPAN 6) -->
+        <div class="analytics-card-panel span-6">
+            <div class="panel-heading">
+                <h4><i class="fa-solid fa-plane-arrival"></i> Top 5 Atenei Esteri più Selezionati</h4>
+                <span style="font-size: 0.78rem; color: var(--text-muted);">Preferenze destinazioni</span>
+            </div>
+            <div id="institutionsLeaderboard" class="chart-canvas-wrapper">
+                <!-- Javascript will inject leaderboard items here -->
+            </div>
+        </div>
+
+        <!-- 4. STAY PERIODS BREAKDOWN (SPAN 6) -->
+        <div class="analytics-card-panel span-6">
+            <div class="panel-heading">
+                <h4><i class="fa-solid fa-calendar-week"></i> Durata Soggiorno (Semestre vs Anno)</h4>
+                <span style="font-size: 0.78rem; color: var(--text-muted);">Ripartizione temporale</span>
+            </div>
+            <div class="chart-canvas-wrapper">
+                <canvas id="periodsChart"></canvas>
+            </div>
+        </div>
+
+        <!-- 5. TOP STUDY COURSES (SPAN 6) -->
+        <div class="analytics-card-panel span-6">
+            <div class="panel-heading">
+                <h4><i class="fa-solid fa-user-graduate"></i> Top 5 Corsi di Studio Partecipanti</h4>
+                <span style="font-size: 0.78rem; color: var(--text-muted);">Provenienza iscritti</span>
+            </div>
+            <div class="chart-canvas-wrapper">
+                <canvas id="coursesChart"></canvas>
+            </div>
+        </div>
+
+        <!-- 6. VALIDATIONS LOAD BY DEPARTMENT (SPAN 6) -->
+        <div class="analytics-card-panel span-6">
+            <div class="panel-heading">
+                <h4><i class="fa-solid fa-chalkboard-user"></i> Carico Gestione Docenti per Dipartimento</h4>
+                <span style="font-size: 0.78rem; color: var(--text-muted);">Distribuzione accademica</span>
+            </div>
+            <div class="chart-canvas-wrapper">
+                <canvas id="deptsChart"></canvas>
+            </div>
+        </div>
+
+    </div>
+
+</main>
+
+{% include 'components/dashboard_footer.html' %}
+{% endblock %}
+
+{% block scripts %}
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- Only jsPDF is needed for structured PDF export -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script>
+    const analyticsData = {{ data | tojson }};
+
+    Chart.defaults.color = 'rgba(255, 255, 255, 0.55)';
+    Chart.defaults.font.family = '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif';
+    Chart.defaults.font.size = 12;
+
+    const smoothGridConfig = {
+        color: 'rgba(255, 255, 255, 0.04)',
+        drawBorder: false,
+        borderDash: [4, 4]
+    };
+
+    // ==============================================================
+    // 1. CHART: ACADEMIC YEARS
+    // ==============================================================
+    const ctxYears = document.getElementById('yearsChart').getContext('2d');
+    const gradientFill = ctxYears.createLinearGradient(0, 0, 0, 300);
+    gradientFill.addColorStop(0, 'rgba(61, 139, 255, 0.28)');
+    gradientFill.addColorStop(1, 'rgba(61, 139, 255, 0.0)');
+
+    new Chart(ctxYears, {
+        type: 'line',
+        data: {
+            labels: analyticsData.years.labels,
+            datasets: [{
+                label: 'Candidature',
+                data: analyticsData.years.values,
+                borderColor: '#3d8bff',
+                backgroundColor: gradientFill,
+                borderWidth: 3.5,
+                fill: true,
+                tension: 0.4,
+                pointBackgroundColor: '#141822',
+                pointBorderColor: '#3d8bff',
+                pointBorderWidth: 3,
+                pointRadius: 6,
+                pointHoverRadius: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { 
+                legend: { display: false },
+                tooltip: {
+                    backgroundColor: 'rgba(18, 24, 38, 0.9)',
+                    titleFont: { weight: '700', size: 13 },
+                    bodyFont: { size: 13 },
+                    padding: 12,
+                    cornerRadius: 10,
+                    borderColor: 'rgba(255,255,255,0.1)',
+                    borderWidth: 1
+                }
+            },
+            scales: {
+                x: { grid: smoothGridConfig, ticks: { padding: 8 } },
+                y: { grid: smoothGridConfig, beginAtZero: true, ticks: { stepSize: 1, padding: 8 } }
+            }
+        }
+    });
+
+    // ==============================================================
+    // 2. CHART: OPERATIONAL STATUS
+    // ==============================================================
+    new Chart(document.getElementById('statusChart'), {
+        type: 'doughnut',
+        data: {
+            labels: analyticsData.statuses.labels,
+            datasets: [{
+                data: analyticsData.statuses.values,
+                backgroundColor: [
+                    'rgba(255, 255, 255, 0.15)',
+                    'rgba(61, 139, 255, 0.82)',
+                    'rgba(245, 158, 11, 0.88)',
+                    'rgba(16, 185, 129, 0.88)',
+                    'rgba(168, 85, 247, 0.88)',
+                    'rgba(52, 211, 153, 0.55)'
+                ],
+                borderWidth: 0,
+                hoverOffset: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: { 
+                        boxWidth: 10, 
+                        boxHeight: 10, 
+                        borderRadius: 4, 
+                        padding: 14, 
+                        font: { size: 11, weight: '500' },
+                        color: 'rgba(255, 255, 255, 0.8)'
+                    }
+                },
+                tooltip: {
+                    backgroundColor: 'rgba(18, 24, 38, 0.9)',
+                    padding: 12,
+                    cornerRadius: 10,
+                    borderColor: 'rgba(255,255,255,0.1)',
+                    borderWidth: 1
+                }
+            },
+            cutout: '75%'
+        }
+    });
+
+    // ==============================================================
+    // 3. TOP 5 INSTITUTIONS LEADERBOARD
+    // ==============================================================
+    const instContainer = document.getElementById('institutionsLeaderboard');
+    const instLabels = analyticsData.institutions?.labels || [];
+    const instLogos = analyticsData.institutions?.logos || [];
+    const instValues = analyticsData.institutions?.values || [];
+
+    let leaderboardHtml = '<div class="leaderboard-list">';
+    for(let i = 0; i < instLabels.length; i++) {
+        let instName = instLabels[i] || "Istituzione N/D";
+        
+        let logoUrl = instLogos[i];
+        
+        if (!logoUrl || logoUrl === 'None') {
+            let encodedName = encodeURIComponent(instName);
+            logoUrl = `https://ui-avatars.com/api/?name=${encodedName}&background=1e293b&color=3d8bff&size=128&rounded=true&bold=true`;
+        }
+        
+        leaderboardHtml += `
+            <div class="leaderboard-item">
+                <div class="leaderboard-inst-info">
+                    <img src="${logoUrl}" alt="Logo" class="leaderboard-logo" crossorigin="anonymous">
+                    <span class="leaderboard-name" title="${instName}">${instName}</span>
+                </div>
+                <div class="leaderboard-score">${instValues[i] || 0}</div>
+            </div>
+        `;
+    }
+    leaderboardHtml += '</div>';
+    instContainer.innerHTML = leaderboardHtml;
+
+    // ==============================================================
+    // 4. CHART: STAY PERIODS
+    // ==============================================================
+    new Chart(document.getElementById('periodsChart'), {
+        type: 'bar',
+        data: {
+            labels: analyticsData.periods.labels,
+            datasets: [{
+                data: analyticsData.periods.values,
+                backgroundColor: [
+                    'rgba(61, 139, 255, 0.75)',
+                    'rgba(245, 158, 11, 0.75)',
+                    'rgba(16, 185, 129, 0.75)'
+                ],
+                borderRadius: 10,
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { 
+                legend: { display: false },
+                tooltip: { backgroundColor: 'rgba(18, 24, 38, 0.9)', padding: 12, cornerRadius: 10 }
+            },
+            scales: {
+                x: { grid: { display: false }, ticks: { font: { weight: '600' } } },
+                y: { grid: smoothGridConfig, beginAtZero: true, ticks: { stepSize: 1 } }
+            }
+        }
+    });
+
+    // ==============================================================
+    // 5. CHART: COURSES
+    // ==============================================================
+    new Chart(document.getElementById('coursesChart'), {
+        type: 'bar',
+        data: {
+            labels: analyticsData.courses.labels,
+            datasets: [{
+                data: analyticsData.courses.values,
+                backgroundColor: 'rgba(245, 158, 11, 0.7)',
+                hoverBackgroundColor: 'rgba(245, 158, 11, 0.9)',
+                borderRadius: 8,
+                borderWidth: 0
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { 
+                legend: { display: false },
+                tooltip: { backgroundColor: 'rgba(18, 24, 38, 0.9)', padding: 12, cornerRadius: 10 }
+            },
+            scales: {
+                x: { grid: smoothGridConfig, beginAtZero: true, ticks: { stepSize: 1 } },
+                y: { grid: { display: false }, ticks: { font: { weight: '600' } } }
+            }
+        }
+    });
+
+    // ==============================================================
+    // 6. CHART: DEPARTMENTS ONLY ACRONYM LABELS 
+    // ==============================================================
+    const shortDeptLabels = analyticsData.departments.labels.map(label => {
+        const match = label.match(/\(([^)]+)\)/);
+        return match ? match[1] : label;
+    });
+
+    new Chart(document.getElementById('deptsChart'), {
+        type: 'bar',
+        data: {
+            labels: shortDeptLabels, 
+            datasets: [{
+                data: analyticsData.departments.values,
+                backgroundColor: 'rgba(16, 185, 129, 0.7)',
+                hoverBackgroundColor: 'rgba(16, 185, 129, 0.9)',
+                borderRadius: 8,
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { 
+                legend: { display: false },
+                tooltip: { 
+                    backgroundColor: 'rgba(18, 24, 38, 0.9)', 
+                    padding: 12, 
+                    cornerRadius: 10,
+                    callbacks: {
+                        title: function(tooltipItems) {
+                            return analyticsData.departments.labels[tooltipItems[0].dataIndex]; 
+                        }
+                    }
+                }
+            },
+            scales: {
+                x: { grid: { display: false }, ticks: { font: { weight: '600' } } },
+                y: { grid: smoothGridConfig, beginAtZero: true, ticks: { stepSize: 1 } }
+            }
+        }
+    });
+
+    // ==============================================================
+    // CLIENT-SIDE TRUE PDF DOCUMENT GENERATOR (jsPDF Only)
+    // ==============================================================
+    document.getElementById('downloadPdfBtn').addEventListener('click', function() {
+        const btn = this;
+        const originalHtml = btn.innerHTML;
+        
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Creazione Documento...';
+        btn.style.pointerEvents = 'none';
+
+        setTimeout(() => {
+            try {
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF('p', 'mm', 'a4');
+                
+                const pageWidth = pdf.internal.pageSize.getWidth();
+                const pageHeight = pdf.internal.pageSize.getHeight();
+                const margin = 15;
+                let cursorY = 20;
+
+                function drawBackground() {
+                    pdf.setFillColor(15, 20, 31); 
+                    pdf.rect(0, 0, pageWidth, pageHeight, 'F');
+                }
+
+                drawBackground();
+
+                pdf.setTextColor(255, 255, 255); 
+                pdf.setFont("helvetica", "bold");
+                pdf.setFontSize(22);
+                pdf.text("Executive Analytics Report", margin, cursorY);
+                
+                cursorY += 8;
+                pdf.setFont("helvetica", "normal");
+                pdf.setFontSize(10);
+                pdf.setTextColor(150, 150, 160);
+                
+                const dateStr = new Date().toLocaleDateString('it-IT', { year: 'numeric', month: 'long', day: 'numeric' });
+                const timeStr = new Date().toLocaleTimeString('it-IT');
+                const operatorName = "{{ current_user.first_name }} {{ current_user.last_name }}";
+                
+                pdf.text(`Generato da: Operatore ${operatorName} | Data: ${dateStr} - Ora: ${timeStr}`, margin, cursorY);
+                cursorY += 16;
+
+                const kpis = [
+                    { label: "Candidature Totali", value: analyticsData.total_apps.toString() },
+                    { label: "Studenti Coinvolti", value: analyticsData.active_students.toString() },
+                    { label: "Atenei Partner", value: analyticsData.active_institutions.toString() },
+                    { label: "Corpo Docenti", value: analyticsData.total_lecturers.toString() }
+                ];
+
+                const boxWidth = (pageWidth - (margin * 2) - 15) / 2;
+                let startX = margin;
+                
+                kpis.forEach((kpi, index) => {
+                    if (index === 2) { 
+                        cursorY += 24;
+                        startX = margin;
+                    }
+                    
+                    // Box background and border
+                    pdf.setFillColor(30, 36, 50); 
+                    pdf.setDrawColor(50, 55, 70); 
+                    pdf.roundedRect(startX, cursorY, boxWidth, 20, 3, 3, 'FD');
+                    
+                    // Label
+                    pdf.setFontSize(9);
+                    pdf.setTextColor(150, 150, 160);
+                    pdf.text(kpi.label.toUpperCase(), startX + 5, cursorY + 7);
+                    
+                    // Value
+                    pdf.setFontSize(16);
+                    pdf.setFont("helvetica", "bold");
+                    pdf.setTextColor(255, 255, 255);
+                    pdf.text(kpi.value, startX + 5, cursorY + 16);
+                    
+                    startX += boxWidth + 15;
+                });
+
+                cursorY += 32;
+                pdf.setDrawColor(50, 55, 70);
+                pdf.setLineWidth(0.5);
+                pdf.line(margin, cursorY, pageWidth - margin, cursorY); 
+                cursorY += 12;
+
+                // 3. CHART EMBEDDING HELPER
+                function addChartToPdf(title, canvasId, isHalfWidth = false, customX = null, customY = null) {
+                    const requiredSpace = isHalfWidth ? 95 : 130;
+                    
+                    if ((customY || cursorY) + requiredSpace > pageHeight - margin) {
+                        pdf.addPage();
+                        drawBackground();
+                        cursorY = 20;
+                        if (customY !== null) { customY = 20; }
+                    }
+
+                    let xPos = customX !== null ? customX : margin;
+                    let yPos = customY !== null ? customY : cursorY;
+
+                    pdf.setFontSize(11);
+                    pdf.setFont("helvetica", "bold");
+                    pdf.setTextColor(255, 255, 255);
+                    pdf.text(title, xPos, yPos);
+                    yPos += 6;
+
+                    const canvas = document.getElementById(canvasId);
+                    if (canvas) {
+                        const imgData = canvas.toDataURL("image/png", 1.0);
+                        const targetWidth = isHalfWidth ? (pageWidth - margin * 2 - 10) / 2 : pageWidth - margin * 2;
+                        const ratio = canvas.width / canvas.height;
+                        const targetHeight = targetWidth / ratio;
+
+                        // Dark container for chart to make elements pop
+                        pdf.setFillColor(22, 28, 44); 
+                        pdf.setDrawColor(50, 55, 70);
+                        pdf.roundedRect(xPos, yPos - 2, targetWidth, targetHeight + 4, 4, 4, 'FD');
+
+                        pdf.addImage(imgData, 'PNG', xPos, yPos, targetWidth, targetHeight);
+                        return targetHeight + 14; 
+                    }
+                    return 0;
+                }
+
+                let heightUsed = addChartToPdf("Evoluzione Candidature per Anno Accademico", "yearsChart");
+                cursorY += heightUsed + 8;
+
+                const halfWidth = (pageWidth - margin * 2 - 10) / 2;
+                
+                // Row 2: Status & Periods (Side by side)
+                let h1 = addChartToPdf("Pipeline Pratiche Correnti", "statusChart", true, margin, cursorY);
+                let h2 = addChartToPdf("Durata Soggiorno", "periodsChart", true, margin + halfWidth + 10, cursorY);
+                cursorY += Math.max(h1, h2) + 8;
+
+                // Row 3: Courses & Departments (Side by side)
+                let h3 = addChartToPdf("Corsi di Studio Partecipanti", "coursesChart", true, margin, cursorY);
+                let h4 = addChartToPdf("Carico per Dipartimento", "deptsChart", true, margin + halfWidth + 10, cursorY);
+                cursorY += Math.max(h3, h4) + 12;
+
+                // 4. LEADERBOARD SECTION (Native Text Generation with Image Extraction)
+                if (cursorY + 60 > pageHeight - margin) {
+                    pdf.addPage();
+                    drawBackground();
+                    cursorY = 20;
+                }
+
+                pdf.setFontSize(12);
+                pdf.setFont("helvetica", "bold");
+                pdf.setTextColor(255, 255, 255);
+                pdf.text("Top 5 Atenei Esteri più Selezionati", margin, cursorY);
+                cursorY += 8;
+
+                const leaderboardItems = document.querySelectorAll('.leaderboard-item');
+                leaderboardItems.forEach((item, index) => {
+                    const name = item.querySelector('.leaderboard-name').innerText;
+                    const score = item.querySelector('.leaderboard-score').innerText;
+                    const imgEl = item.querySelector('.leaderboard-logo');
+                    
+                    // Draw Leaderboard Card Background
+                    pdf.setFillColor(30, 36, 50);
+                    pdf.setDrawColor(50, 55, 70);
+                    pdf.roundedRect(margin, cursorY, pageWidth - margin * 2, 12, 2, 2, 'FD');
+                    
+                    try {
+                        const tempCanvas = document.createElement('canvas');
+                        tempCanvas.width = imgEl.naturalWidth || 38;
+                        tempCanvas.height = imgEl.naturalHeight || 38;
+                        const ctx = tempCanvas.getContext('2d');
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fillRect(0, 0, tempCanvas.width, tempCanvas.height);
+                        ctx.drawImage(imgEl, 0, 0, tempCanvas.width, tempCanvas.height);
+                        const logoData = tempCanvas.toDataURL('image/jpeg'); 
+                        pdf.addImage(logoData, 'JPEG', margin + 3, cursorY + 2, 8, 8);
+                    } catch(e) {}
+
+                    // Draw Institution Name
+                    pdf.setFontSize(10);
+                    pdf.setFont("helvetica", "normal");
+                    pdf.setTextColor(255, 255, 255);
+                    pdf.text(`${index + 1}.  ${name}`, margin + 15, cursorY + 7.5);
+                    
+                    // Draw Application Count
+                    pdf.setFont("helvetica", "bold");
+                    pdf.setTextColor(168, 85, 247); // Purple accent to match UI
+                    pdf.text(`${score} pratiche`, pageWidth - margin - 25, cursorY + 7.5);
+                    
+                    cursorY += 15;
+                });
+
+                // 5. SAVE PDF
+                const fileDate = new Date().toISOString().split('T')[0];
+                pdf.save(`Report_Strutturato_Overseas_${fileDate}.pdf`);
+
+            } catch(e) {
+                console.error("PDF Error: ", e);
+                alert("Si è verificato un errore durante la generazione del PDF.");
+            } finally {
+                // Restore button state
+                btn.innerHTML = originalHtml;
+                btn.style.pointerEvents = 'auto';
+            }
+        }, 100); 
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,383 @@
+<!--
+=======================================================================
+OverseasHub - Lecturers Registry Management
+=======================================================================
+
+Interface for Overseas Staff to consult the academic lecturers directory.
+Allows for quick visualization of the teaching staff, their contact 
+details, and the current load of mobility applications assigned to them.
+
+=======================================================================
+-->
+{% extends "base.html" %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/staff.css') }}">
+{% endblock %}
+
+{% block content %}
+
+{% include 'components/dashboard_navbar.html' %}
+
+<main class="admin-container">
+    
+    <!-- HEADER LECTURERS DIRECTORY -->
+    <header class="lecturers-header">
+        <div class="header-title-area" style="flex: 1; min-width: 320px;">
+            <div style="margin-bottom: 12px;">
+                <a href="{{ url_for('overseas_staff.dashboard') }}" class="btn-glass-nav" style="padding: 7px 14px; font-size: 0.8rem;">
+                    <i class="fa-solid fa-arrow-left"></i> Torna alla Dashboard
+                </a>
+            </div>
+            <h1>
+                <span>Corpo Docenti</span>
+                <span style="font-size: 1.5rem;">👨‍🏫</span>
+            </h1>
+            <p>Directory dei referenti accademici d'Ateneo e monitoraggio del carico pratiche.</p>
+        </div>
+    </header>
+
+    <!-- CONTROLS TOOLBAR -->
+    <div class="controls-toolbar" style="margin-bottom: 28px;">
+        <div class="search-spotlight-wrapper">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="tableSearch" class="search-spotlight-input" placeholder="Cerca per cognome, nome, dipartimento, ufficio...">
+            <span id="resultsCounter" class="results-pill-counter">{{ lecturers|length }} docenti</span>
+        </div>
+
+        <div class="sort-wrapper">
+            <i class="fa-solid fa-arrow-down-wide-short"></i>
+            <select id="tableSort">
+                <option value="name_asc">Docente (A-Z)</option>
+                <option value="name_desc">Docente (Z-A)</option>
+                <option value="dept_asc">Dipartimento (A-Z)</option>
+                <option value="pratiche_desc">Più Pratiche in Carico</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- FLASH MESSAGES -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div style="margin-bottom: 25px;">
+                {% for category, msg in messages %}
+                    <div style="padding: 14px 18px; border-radius: 12px; font-weight: 600; display: flex; align-items: center; gap: 10px; font-size: 0.92rem;
+                        {% if category == 'danger' %} background: rgba(239,68,68,0.1); color: #ef4444; border: 1px solid rgba(239,68,68,0.25);
+                        {% else %} background: rgba(16,185,129,0.1); color: #10b981; border: 1px solid rgba(16,185,129,0.25); {% endif %}">
+                        <i class="fa-solid {% if category == 'danger' %}fa-triangle-exclamation{% else %}fa-check-circle{% endif %}"></i> 
+                        {{ msg }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- LECTURERS TABLE -->
+    <div class="glass-table-container">
+        <div class="table-responsive hide-scrollbar">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th style="width: 70px; text-align: center;">Profilo</th>
+                        <th style="width: 26%;">Docente</th>
+                        <th style="width: 22%;">Dipartimento</th>
+                        <th style="width: 14%;">Ufficio</th>
+                        <th style="width: 18%;">Recapiti</th>
+                        <th style="width: 8%; text-align: center;">Pratiche</th>
+                        <th style="width: 12%; text-align: center;">Azioni</th>
+                    </tr>
+                </thead>
+                <tbody id="lecturersTableBody">
+                    {% for lecturer in lecturers %}
+                    <tr class="search-row">
+                        <!-- AVATAR -->
+                        <td style="text-align: center;">
+                            <div class="lecturer-avatar-badge" style="margin: 0 auto;">
+                                {{ lecturer.user.first_name[0] }}{{ lecturer.user.last_name[0] }}
+                            </div>
+                        </td>
+
+                        <!-- NAME & ID -->
+                        <td>
+                            <strong class="lecturer-name" style="color: #ffffff; font-size: 1.05rem; display: block; line-height: 1.25;">
+                                Prof. {{ lecturer.user.last_name }} {{ lecturer.user.first_name }}
+                            </strong>
+                            <span style="font-size: 0.78rem; color: var(--text-muted); font-family: monospace;">
+                                ID Docente: <span class="id-badge-code">#{{ lecturer.user_id }}</span>
+                            </span>
+                        </td>
+
+                        <!-- DEPARTMENT -->
+                        <td>
+                            <div class="dept-pill">
+                                <i class="fa-solid fa-building" style="color: var(--primary-accent); font-size: 0.8rem;"></i>
+                                <span class="lecturer-dept">{{ lecturer.department or 'Non assegnato' }}</span>
+                            </div>
+                        </td>
+
+                        <!-- OFFICE -->
+                        <td>
+                            <span style="color: #ffffff; font-weight: 500;">
+                                <i class="fa-solid fa-door-open" style="color: var(--text-muted); margin-right: 6px;"></i>
+                                {{ lecturer.office_number or '—' }}
+                            </span>
+                        </td>
+
+                        <!-- CONTACTS -->
+                        <td>
+                            <div style="font-size: 0.85rem; margin-bottom: 3px;">
+                                <a href="mailto:{{ lecturer.user.email }}" style="color: #e2e8f0; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
+                                    <i class="fa-regular fa-envelope" style="color: var(--primary-accent);"></i> {{ lecturer.user.email }}
+                                </a>
+                            </div>
+                            <div style="font-size: 0.8rem; color: var(--text-muted); display: flex; align-items: center; gap: 6px;">
+                                <i class="fa-solid fa-phone" style="font-size: 0.75rem;"></i>
+                                <span>{{ lecturer.user.personal_phone or 'Non inserito' }}</span>
+                            </div>
+                        </td>
+
+                        <!-- APPLICATIONS COUNT -->
+                        <td style="text-align: center;">
+                            <span class="app-count-pill {% if lecturer.applications|length == 0 %}empty{% endif %} pratiche-count">
+                                {{ lecturer.applications|length }}
+                            </span>
+                        </td>
+
+                        <!-- ACTIONS -->
+                        <td style="text-align: center;">
+                            <div style="display: flex; gap: 8px; justify-content: center; align-items: center;">
+                                <a href="mailto:{{ lecturer.user.email }}" class="action-icon-btn" title="Invia Email al docente">
+                                    <i class="fa-solid fa-paper-plane"></i>
+                                </a>
+                                
+                                <button class="btn-inspect-dossier" onclick="openApplicationsModal({{ lecturer.user_id }}, '{{ lecturer.user.first_name|replace("'", "\\'") }} {{ lecturer.user.last_name|replace("'", "\\'") }}')" title="Visualizza pratiche associate">
+                                    <i class="fa-solid fa-folder-open"></i> Pratiche
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" style="text-align: center; padding: 80px 20px; color: var(--text-muted);">
+                            <i class="fa-solid fa-chalkboard-user" style="font-size: 3rem; opacity: 0.15; margin-bottom: 16px; display: block;"></i>
+                            <span style="font-size: 1.05rem;">Nessun docente registrato a sistema.</span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- HIDDEN APPLICATIONS DATA FOR EACH LECTURER -->
+    <div id="hidden-applications-data" style="display: none;">
+        {% for lecturer in lecturers %}
+            <div id="apps-lecturer-{{ lecturer.user_id }}">
+                {% if lecturer.applications|length > 0 %}
+                    <div class="modal-table-wrapper">
+                        <table class="modal-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 15%;">Pratica</th>
+                                    <th style="width: 35%;">Studente Candidato</th>
+                                    <th style="width: 30%;">Destinazione Host</th>
+                                    <th style="width: 20%;">Stato Pratica</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for p in lecturer.applications %}
+                                <tr>
+                                    <td>
+                                        <span class="id-badge-code">#{{ p.application_id }}</span>
+                                    </td>
+                                    <td>
+                                        <strong style="color: #ffffff; display: block;">
+                                            {{ p.student.user.last_name }} {{ p.student.user.first_name }}
+                                        </strong>
+                                        <span style="font-size: 0.75rem; color: var(--text-muted);">
+                                            <i class="fa-regular fa-id-card" style="margin-right: 3px;"></i>Mat. {{ p.student.matriculation_number }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span style="color: #ffffff; font-weight: 500;">
+                                            <i class="fa-solid fa-location-dot" style="color: var(--primary-accent); margin-right: 5px;"></i>
+                                            {{ p.institution.institution_name }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if p.application_status in ['WaitingProf', 'WaitingProfRecognition', 'MobilityModificationPending'] %}
+                                            <span class="status-badge waiting-prof"><i class="fa-solid fa-hourglass-half"></i> In Valutazione Prof.</span>
+                                        {% elif p.application_status in ['WaitingOffice', 'WaitingOfficeRecognition'] %}
+                                            <span class="status-badge waiting-office"><i class="fa-solid fa-inbox"></i> Verifica Ufficio</span>
+                                        {% elif p.application_status == 'Draft' %}
+                                            <span class="status-badge draft"><i class="fa-solid fa-pen-ruler"></i> Bozza Studente</span>
+                                        {% elif p.application_status == 'Closed' %}
+                                            <span class="status-badge closed"><i class="fa-solid fa-lock"></i> Conclusa</span>
+                                        {% else %}
+                                            <span class="status-badge other">{{ p.application_status }}</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div style="text-align: center; padding: 50px 20px; background: rgba(0,0,0,0.2); border: 1px dashed var(--glass-border); border-radius: 14px;">
+                        <i class="fa-solid fa-folder-open" style="font-size: 2.5rem; color: rgba(255,255,255,0.12); margin-bottom: 14px; display: block;"></i>
+                        <p style="color: var(--text-muted); font-size: 0.95rem; margin: 0;">Nessuna pratica attiva attualmente assegnata a questo docente.</p>
+                    </div>
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+
+</main>
+
+<div id="applicationsModal" class="glass-modal">
+    <div class="modal-content hide-scrollbar">
+        <button type="button" class="modal-close-btn" onclick="closeApplicationsModal()" title="Chiudi finestra">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+
+        <div class="modal-banner-header">
+            <div class="modal-banner-title">
+                <h2>Pratiche Assegnate</h2>
+                <p>Referente accademico: <strong id="modal_lecturer_name" style="color: var(--primary-accent);"></strong></p>
+            </div>
+        </div>
+        
+        <!-- Dynamic content injected via JS -->
+        <div id="modal_applications_content" style="margin-bottom: 24px;">
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; border-top: 1px solid var(--glass-border); padding-top: 18px;">
+            <button type="button" class="btn-glass-nav" onclick="closeApplicationsModal()">Chiudi Visualizzazione</button>
+        </div>
+    </div>
+</div>
+
+{% include 'components/dashboard_footer.html' %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // --- APPLICATIONS MODAL MANAGEMENT ---
+    function openApplicationsModal(id, name) {
+        const modal = document.getElementById('applicationsModal');
+        
+        document.getElementById('modal_lecturer_name').innerText = 'Prof. ' + name;
+        
+        const hiddenDataContainer = document.getElementById('apps-lecturer-' + id);
+        if (hiddenDataContainer) {
+            document.getElementById('modal_applications_content').innerHTML = hiddenDataContainer.innerHTML;
+        } else {
+            document.getElementById('modal_applications_content').innerHTML = "<p style='color: var(--text-muted); text-align: center;'>Nessun dato disponibile.</p>";
+        }
+
+        if (modal.parentElement !== document.body) {
+            document.body.appendChild(modal);
+        }
+        
+        modal.classList.add('active');
+        document.body.classList.add('modal-open');
+    }
+
+    function closeApplicationsModal() {
+        const modal = document.getElementById('applicationsModal');
+        if (modal) {
+            modal.classList.remove('active');
+            document.body.classList.remove('modal-open');
+        }
+    }
+
+    // --- LIVE SPOTLIGHT SEARCH ENGINE ---
+    const searchInput = document.getElementById('tableSearch');
+    const resultsCounter = document.getElementById('resultsCounter');
+
+    if (searchInput) {
+        searchInput.addEventListener('keyup', function() {
+            const filter = this.value.toLowerCase().trim();
+            const rows = document.querySelectorAll('#lecturersTableBody .search-row');
+            let visibleCount = 0;
+
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                if (text.includes(filter)) {
+                    row.style.display = "";
+                    visibleCount++;
+                } else {
+                    row.style.display = "none";
+                }
+            });
+
+            if (resultsCounter) {
+                resultsCounter.innerText = visibleCount + (visibleCount === 1 ? " docente" : " docenti");
+            }
+
+            // "No results" state management
+            let noResultRow = document.getElementById('no-search-results');
+            if (visibleCount === 0 && rows.length > 0) {
+                if (!noResultRow) {
+                    noResultRow = document.createElement('tr');
+                    noResultRow.id = 'no-search-results';
+                    noResultRow.innerHTML = '<td colspan="7" style="text-align: center; padding: 40px 20px; color: var(--text-muted);"><i class="fa-solid fa-magnifying-glass" style="font-size: 2rem; opacity: 0.2; margin-bottom: 12px; display: block;"></i>Nessun docente corrisponde alla ricerca.</td>';
+                    document.getElementById('lecturersTableBody').appendChild(noResultRow);
+                }
+                noResultRow.style.display = "";
+            } else if (noResultRow) {
+                noResultRow.style.display = "none";
+            }
+        });
+    }
+
+    // --- DYNAMIC TABLE SORTING ENGINE ---
+    document.getElementById('tableSort').addEventListener('change', function() {
+        const tbody = document.getElementById('lecturersTableBody');
+        const rows = Array.from(tbody.querySelectorAll('.search-row'));
+        const sortType = this.value;
+
+        rows.sort((a, b) => {
+            if (sortType === 'name_asc') {
+                return a.querySelector('.lecturer-name').textContent.trim().localeCompare(b.querySelector('.lecturer-name').textContent.trim());
+            } else if (sortType === 'name_desc') {
+                return b.querySelector('.lecturer-name').textContent.trim().localeCompare(a.querySelector('.lecturer-name').textContent.trim());
+            } else if (sortType === 'dept_asc') {
+                return a.querySelector('.lecturer-dept').textContent.trim().localeCompare(b.querySelector('.lecturer-dept').textContent.trim());
+            } else if (sortType === 'pratiche_desc') {
+                const valA = parseInt(a.querySelector('.pratiche-count').textContent.trim()) || 0;
+                const valB = parseInt(b.querySelector('.pratiche-count').textContent.trim()) || 0;
+                return valB - valA;
+            }
+        });
+
+        // Re-append sorted rows
+        rows.forEach(row => tbody.appendChild(row));
+        
+        // Re-append no-results row at the end if it exists
+        const noResultRow = document.getElementById('no-search-results');
+        if (noResultRow) tbody.appendChild(noResultRow);
+    });
+
+    // Close on external click or Escape key press
+    document.querySelectorAll('.glass-modal').forEach(modal => {
+        modal.addEventListener('click', function(e) {
+            if (e.target === this) {
+                this.classList.remove('active');
+                document.body.classList.remove('modal-open');
+            }
+        });
+    });
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            const activeModal = document.querySelector('.glass-modal.active');
+            if (activeModal) {
+                activeModal.classList.remove('active');
+                document.body.classList.remove('modal-open');
+            }
+        }
+    });
+</script>
+{% endblock %}

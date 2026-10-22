@@ -1,3 +1,12 @@
+<!--
+=======================================================================
+OverseasHub - Frequently Asked Questions 
+=======================================================================
+
+Public-facing knowledge base for students and university staff.
+
+=======================================================================
+-->
 {% extends "base.html" %}
 
 {% block styles %}
@@ -5,6 +14,7 @@
 {% endblock %}
 
 {% block content %}
+
 <div class="faq-page">
 
     <!-- Public Navbar Component Injection -->
@@ -13,7 +23,7 @@
     <!-- Main Content Container -->
     <main class="faq-container">
         
-        <!-- Header Sezione -->
+        <!-- Page Header -->
         <div class="faq-header">
             <div class="faq-header-text">
                 <h1>Domande Frequenti (FAQ)</h1>
@@ -24,16 +34,18 @@
             </div>
         </div>
 
-        <!-- Barra di Ricerca Dinamica -->
+        <!-- Dynamic Search Bar -->
         <div class="faq-search-wrapper">
             <i class="fa-solid fa-magnifying-glass faq-search-icon"></i>
             <input type="text" id="faqSearchInput" placeholder="Cerca una domanda (es. Learning Agreement, Scadenze, Borsa...)..." autocomplete="off">
         </div>
 
-        <!-- Lista Accordion FAQ -->
+        <!-- FAQ Accordion List -->
         <div class="faq-accordion-container" id="faqAccordion">
 
-            <!-- Categoria 1: Candidatura e Requisiti -->
+            <!-- ==============================================
+                 CATEGORY 1: REQUIREMENTS & APPLICATION
+                 ============================================== -->
             <div class="faq-category-title">
                 <i class="fa-solid fa-graduation-cap"></i> Candidatura e Requisiti
             </div>
@@ -44,7 +56,7 @@
                     <i class="fa-solid fa-chevron-down faq-icon"></i>
                 </button>
                 <div class="faq-answer">
-                    <p>Possono presentare domanda tutti gli studenti regolarmente iscritti a un corso di laurea triennale, magistrale o a ciclo unico dell'Ateneo che rispettino i requisiti minimi di CFU e di media ponderata specificati nel singolo bando di riferimento.</p>
+                    <p>Possono presentare domanda tutti gli studenti regolarmente iscritti a un corso di laurea (triennale, magistrale o a ciclo unico) dell'Ateneo. È necessario mantenere lo status di studente per l'intera durata del soggiorno e rispettare i requisiti minimi di CFU e media ponderata indicati nello specifico bando di riferimento.</p>
                 </div>
             </div>
 
@@ -54,36 +66,104 @@
                     <i class="fa-solid fa-chevron-down faq-icon"></i>
                 </button>
                 <div class="faq-answer">
-                    <p>Sì, la maggior parte delle università partner estere richiede una certificazione ufficiale (es. TOEFL, IELTS o certificati CLA) attestante il livello di conoscenza linguistica (solitamente B2 o C1). Verifica la scheda informativa dell'ateneo di destinazione.</p>
+                    <p>Sì. La maggior parte degli atenei esteri richiede un attestato ufficiale (es. TOEFL, IELTS o certificazioni del Centro Linguistico di Ateneo) che dimostri un livello adeguato alla frequenza dei corsi universitari in loco (solitamente B2 o C1). Verifica le richieste specifiche nella scheda informativa dell'ateneo di destinazione.</p>
                 </div>
             </div>
 
-            <!-- Categoria 2: Learning Agreement e Corsi -->
+            <div class="faq-item">
+                <button class="faq-question">
+                    <span>Posso candidarmi per più di una destinazione?</span>
+                    <i class="fa-solid fa-chevron-down faq-icon"></i>
+                </button>
+                <div class="faq-answer">
+                    <p>In fase di bando puoi generalmente esprimere un numero limitato di preferenze (es. massimo 3 destinazioni), ordinate per priorità. Tuttavia, la pratica sulla piattaforma OverseasHub verrà attivata unicamente per la singola sede di assegnazione finale risultante dalla graduatoria.</p>
+                </div>
+            </div>
+
+            <!-- ==============================================
+                 CATEGORY 2: PLATFORM WORKFLOW
+                 ============================================== -->
             <div class="faq-category-title">
-                <i class="fa-solid fa-book-open"></i> Learning Agreement e Piano di Studi
+                <i class="fa-solid fa-laptop-code"></i> La Piattaforma OverseasHub
             </div>
 
             <div class="faq-item">
                 <button class="faq-question">
-                    <span>Cos'è il Learning Agreement e come si compila?</span>
+                    <span>Qual è l'iter di approvazione della pratica sulla piattaforma?</span>
                     <i class="fa-solid fa-chevron-down faq-icon"></i>
                 </button>
                 <div class="faq-answer">
-                    <p>Il Learning Agreement è il contratto formativo ufficiale in cui indichi gli esami che intendi sostenere all'estero e i relativi insegnamenti dell'Ateneo di appartenenza che ti verranno riconosciuti. Viene compilato e approvato direttamente tramite il portale OverseasHub con la supervisione del docente referente.</p>
+                    <p>La pratica segue un flusso di validazione rigoroso in 3 Fasi. Dopo aver compilato la "Bozza", invii i documenti per la "Valutazione Docente". Se approvata, passa al "Controllo Ufficio". Ottenuto il nullaosta, la pratica diventa "Autorizzata" (Pre-Partenza Ok). Si passerà poi allo stato "In Mobilità" e, al tuo rientro, allo stato "Rientrato" per avviare il riconoscimento formale dei voti.</p>
                 </div>
             </div>
 
             <div class="faq-item">
                 <button class="faq-question">
-                    <span>Posso modificare il Learning Agreement dopo l'arrivo all'estero?</span>
+                    <span>Cosa succede se il mio Learning Agreement viene "Respinto"?</span>
                     <i class="fa-solid fa-chevron-down faq-icon"></i>
                 </button>
                 <div class="faq-answer">
-                    <p>Sì, entro le prime 3-4 settimane dall'inizio dei corsi presso la sede ospitante è possibile richiedere una modifica al Learning Agreement (sezione <i>During the Mobility</i>) inviando la richiesta di variazione tramite il tuo pannello studente su OverseasHub.</p>
+                    <p>Riceverai una notifica con la motivazione dettagliata del rifiuto (che può provenire dal Docente Referente o dall'Ufficio Overseas). La pratica retrocederà automaticamente allo stato di bozza, permettendoti di correggere le anomalie segnalate, modificare il piano studi e ricaricare un PDF aggiornato.</p>
                 </div>
             </div>
 
-            <!-- Categoria 3: Borse di Studio e Finanziamenti -->
+            <!-- ==============================================
+                 CATEGORY 3: LEARNING AGREEMENT & STUDY PLAN
+                 ============================================== -->
+            <div class="faq-category-title">
+                <i class="fa-solid fa-book-open"></i> Learning Agreement e Didattica
+            </div>
+
+            <div class="faq-item">
+                <button class="faq-question">
+                    <span>Cos'è il Learning Agreement (L.A.) e come si compila?</span>
+                    <i class="fa-solid fa-chevron-down faq-icon"></i>
+                </button>
+                <div class="faq-answer">
+                    <p>Il Learning Agreement è il contratto formativo ufficiale che garantisce il riconoscimento degli esami. Nel modulo di OverseasHub dovrai mappare esattamente ogni esame estero (Host) con il corrispondente insegnamento di Ca' Foscari (Local). Una volta compilato il form, dovrai caricare il file PDF firmato.</p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <button class="faq-question">
+                    <span>Posso modificare il L.A. una volta arrivato all'estero?</span>
+                    <i class="fa-solid fa-chevron-down faq-icon"></i>
+                </button>
+                <div class="faq-answer">
+                    <p>Assolutamente sì. Spesso gli orari dei corsi esteri si sovrappongono. Entro le prime 3-4 settimane dall'inizio delle lezioni potrai usare l'apposita funzione "Richiedi Modifica" su OverseasHub. La pratica passerà nello stato "Modifica in Itinere" per permetterti di aggiornare i mapping e far approvare il nuovo L.A.</p>
+                </div>
+            </div>
+
+            <!-- ==============================================
+                 CATEGORY 4: RETURN & GRADE CONVERSION
+                 ============================================== -->
+            <div class="faq-category-title">
+                <i class="fa-solid fa-plane-arrival"></i> Rientro e Convalida Esami
+            </div>
+
+            <div class="faq-item">
+                <button class="faq-question">
+                    <span>Quali documenti sono necessari al termine della mobilità?</span>
+                    <i class="fa-solid fa-chevron-down faq-icon"></i>
+                </button>
+                <div class="faq-answer">
+                    <p>Al tuo rientro dovrai procurarti un unicodocumento fondamentale: il "Transcript of Records" (il certificato ufficiale con i voti e i crediti che hai conseguito). Dovrai caricarlo sul portale.</p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <button class="faq-question">
+                    <span>Come funziona la conversione e la registrazione dei voti esteri?</span>
+                    <i class="fa-solid fa-chevron-down faq-icon"></i>
+                </button>
+                <div class="faq-answer">
+                    <p>Caricato il Transcript of Records (Fase 3), il portale ti sbloccherà l'inserimento manuale delle valutazioni estere. Inviando il dossier, il tuo Docente Referente verificherà la veridicità del certificato e applicherà le tabelle di conversione ufficiali per tradurre i voti in trentesimi (trenta/trentesimi). L'Ufficio concluderà la pratica caricando i CFU a libretto.</p>
+                </div>
+            </div>
+
+            <!-- ==============================================
+                 CATEGORY 5: SCHOLARSHIPS & FUNDING
+                 ============================================== -->
             <div class="faq-category-title">
                 <i class="fa-solid fa-wallet"></i> Borse di Studio e Contributi
             </div>
@@ -94,26 +174,26 @@
                     <i class="fa-solid fa-chevron-down faq-icon"></i>
                 </button>
                 <div class="faq-answer">
-                    <p>La borsa di studio viene erogata solitamente in due tranche: un anticipo (pari circa al 70-80% dell'importo totale) prima della partenza o all'arrivo presso la sede estera, e il saldo finale al rientro, previa consegna del Transcript of Records e attestato di soggiorno.</p>
+                    <p>L'erogazione avviene generalmente in due tranche: un anticipo (calcolato su circa il 70-80% dell'importo totale spettante) prima della partenza o subito dopo la conferma di arrivo, e il saldo finale al netto dei giorni effettivi trascorsi all'estero, erogato una volta concluso con successo l'iter di rientro e riconoscimento crediti.</p>
                 </div>
             </div>
 
             <div class="faq-item">
                 <button class="faq-question">
-                    <span>Il contributo copre tutte le spese di soggiorno?</span>
+                    <span>L'importo della borsa copre tutti i costi del soggiorno?</span>
                     <i class="fa-solid fa-chevron-down faq-icon"></i>
                 </button>
                 <div class="faq-answer">
-                    <p>La borsa Overseas è un contributo integrativo alle spese di viaggio e permanenza all'estero e non garantisce la copertura totale dei costi. L'ammontare varia in base all'ISEE e alla destinazione.</p>
+                    <p>No, la borsa di mobilità Overseas (così come l'Erasmus+) è concepita come un contributo forfettario per compensare i maggiori costi legati al vivere all'estero. L'ammontare mensile non sostituisce l'intero mantenimento e varia in base alla tua fascia ISEE di appartenenza e al costo della vita del Paese di destinazione.</p>
                 </div>
             </div>
 
         </div>
 
-        <!-- Messaggio nessun risultato per la ricerca -->
+        <!-- No Results Fallback Message -->
         <div id="noResultsMsg" class="faq-no-results" style="display: none;">
             <i class="fa-solid fa-circle-question"></i>
-            <p>Nessuna domanda trovata corrispondente alla ricerca.</p>
+            <p>Nessuna domanda trovata corrispondente ai criteri di ricerca.</p>
         </div>
 
     </main>
@@ -125,34 +205,39 @@
 
 </div>
 
-<!-- Script per l'interattività dell'Accordion e Filtro -->
+{% endblock %}
+
+{% block scripts %}
+<!-- FAQ Accordion & Filter Interaction Script -->
 <script>
 document.addEventListener("DOMContentLoaded", () => {
     const faqItems = document.querySelectorAll(".faq-item");
     const searchInput = document.getElementById("faqSearchInput");
     const noResultsMsg = document.getElementById("noResultsMsg");
 
-    // Gestione aperture/chiusure Accordion
+    // --- ACCORDION TOGGLE HANDLER ---
     faqItems.forEach(item => {
         const btn = item.querySelector(".faq-question");
         btn.addEventListener("click", () => {
             const isOpen = item.classList.contains("active");
             
-            // Chiude gli altri per effetto fisarmonica pulito
+            // Close all items to maintain a clean single-open behavior
             faqItems.forEach(el => el.classList.remove("active"));
 
+            // Open the clicked item if it wasn't already open
             if (!isOpen) {
                 item.classList.add("active");
             }
         });
     });
 
-    // Filtro di Ricerca live
+    // --- LIVE DOM SEARCH FILTER ---
     searchInput.addEventListener("input", (e) => {
         const query = e.target.value.toLowerCase().trim();
         let visibleCount = 0;
 
         faqItems.forEach(item => {
+            // Utilize textContent to ensure hidden HTML tags aren't matched
             const qText = item.querySelector(".faq-question").textContent.toLowerCase();
             const aText = item.querySelector(".faq-answer").textContent.toLowerCase();
 
@@ -161,15 +246,18 @@ document.addEventListener("DOMContentLoaded", () => {
                 visibleCount++;
             } else {
                 item.style.display = "none";
+                // Ensure hidden items are collapsed
+                item.classList.remove("active");
             }
         });
 
-        // Mostra o nasconde le intitolazioni delle categorie durante la ricerca
+        // Hide category title headers if filtering is active
         const categoryTitles = document.querySelectorAll(".faq-category-title");
         categoryTitles.forEach(title => {
             title.style.display = query.length > 0 ? "none" : "flex";
         });
 
+        // Toggle Empty State message
         noResultsMsg.style.display = visibleCount === 0 ? "block" : "none";
     });
 });

@@ -1,3 +1,30 @@
+<!--
+=======================================================================
+OverseasHub - Registration Page  (°W°)
+=======================================================================
+
+Renders the multi-role user registration interface with dynamic field
+ toggling and real-time validation.
+
+Some key features include:
+
+- Datepicker: Flatpickr integration for Birth Date (min 18 years logic).
+
+- Dynamic Selects: Asynchronous population of Departments and Study 
+  Courses via Fetch API from static JSON catalogues.
+
+- Role-Based Field Toggling: Dynamically shows/hides specific input 
+  fields (Student, Lecturer, Office) based on the selected role.
+
+- Async Validation: Debounced email availability check via backend API.
+
+- Sync Validation: Real-time password complexity and match verification.
+
+- Form Guard: Disables submit button on submit to prevent double-posting.
+
+=======================================================================
+-->
+
 {% extends "base.html" %}
 
 {% block styles %}
@@ -6,13 +33,16 @@
 {% endblock %}
 
 {% block content %}
+
 <div class="auth-page">
 
+    <!-- Public Navbar Component Injection -->
     {% include 'components/public_navbar.html' %}
 
     <section class="auth-wrapper register-wrapper">
         <div class="auth-card register-card">
 
+            <!-- Card Header -->
             <div class="auth-card-header">
                 <div class="auth-header-text">
                     <h1>Crea il tuo account</h1>
@@ -23,15 +53,19 @@
                 </div>
             </div>
 
-            <!-- Banner Notifiche -->
+            <!-- Server-Side Flash Messages Injection -->
             {% with messages = get_flashed_messages(with_categories=true) %}
                 {% if messages %}
-                    <div class="flash-messages" style="margin-bottom: 1.5rem;">
+                    <div class="flash-messages flash-container">
                         {% for category, msg in messages %}
                             <div class="auth-alert alert-{{ category }}">
-                                {% if category == 'danger' %}<i class="fa-solid fa-circle-exclamation"></i>
-                                {% elif category == 'success' %}<i class="fa-solid fa-circle-check"></i>
-                                {% else %}<i class="fa-solid fa-circle-info"></i>{% endif %}
+                                {% if category == 'danger' %}
+                                    <i class="fa-solid fa-circle-exclamation"></i>
+                                {% elif category == 'success' %}
+                                    <i class="fa-solid fa-circle-check"></i>
+                                {% else %}
+                                    <i class="fa-solid fa-circle-info"></i>
+                                {% endif %}
                                 {{ msg }}
                             </div>
                         {% endfor %}
@@ -39,8 +73,10 @@
                 {% endif %}
             {% endwith %}
 
+            <!-- Core Registration Form -->
             <form class="auth-form" id="registerForm" method="POST" action="{{ url_for('auth.register') }}">
                 
+                <!-- Personal Data Row -->
                 <div class="form-row">
                     <div class="form-half">
                         <label>Nome *</label>
@@ -58,6 +94,7 @@
                     </div>
                 </div>
 
+                <!-- Contact & DOB Row -->
                 <div class="form-row">
                     <div class="form-half">
                         <label>Data di Nascita</label>
@@ -75,6 +112,7 @@
                     </div>
                 </div>
 
+                <!-- Address Fields -->
                 <label>Indirizzo di Residenza</label>
                 <div class="input-group-custom">
                     <i class="fa-solid fa-house"></i>
@@ -102,6 +140,7 @@
                     </div>
                 </div>
 
+                <!-- Email Input (Async Validation) -->
                 <label>Email Istituzionale *</label>
                 <div class="input-group-custom email-validation-group">
                     <i class="fa-regular fa-envelope"></i>
@@ -110,6 +149,7 @@
                 </div>
                 <div class="feedback-msg" id="emailFeedbackMsg"></div>
 
+                <!-- Password Row (Sync Validation) -->
                 <div class="form-row">
                     <div class="form-half">
                         <label>Password *</label>
@@ -132,6 +172,7 @@
                     </div>
                 </div>
 
+                <!-- Role Selector -->
                 <label>Ruolo nel Portale *</label>
                 <div class="input-group-custom select-group">
                     <i class="fa-solid fa-id-badge"></i>
@@ -143,7 +184,7 @@
                     </select>
                 </div>
 
-                <!-- CAMPI STUDENTE -->
+                <!-- DYNAMIC FIELD: Student -->
                 <div class="dynamic-field" id="fieldStudente" style="display: none;">
                     <div class="form-row">
                         <div class="form-half">
@@ -159,14 +200,14 @@
                                 <i class="fa-solid fa-graduation-cap"></i>
                                 <select name="corso_laurea" id="selectCorsoLaurea">
                                     <option selected disabled value="">Caricamento corsi...</option>
-                                    <!-- Popolato da JavaScript -->
+                                    <!-- Populated asynchronously via JS -->
                                 </select>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- CAMPI DOCENTE -->
+                <!-- DYNAMIC FIELD: Lecturer -->
                 <div class="dynamic-field" id="fieldDocente" style="display: none;">
                     <div class="form-row">
                         <div class="form-half" style="flex: 2;">
@@ -175,7 +216,7 @@
                                 <i class="fa-solid fa-building-columns"></i>
                                 <select name="dipartimento" id="selectDipartimento">
                                     <option selected disabled value="">Caricamento dipartimenti...</option>
-                                    <!-- Popolato da JavaScript -->
+                                    <!-- Populated asynchronously via JS -->
                                 </select>
                             </div>
                         </div>
@@ -189,7 +230,7 @@
                     </div>
                 </div>
 
-                <!-- CAMPI UFFICIO -->
+                <!-- DYNAMIC FIELD: Office Admin -->
                 <div class="dynamic-field" id="fieldUfficio" style="display: none;">
                     <label>Codice Personale Staff *</label>
                     <div class="input-group-custom">
@@ -198,22 +239,26 @@
                     </div>
                 </div>
 
+                <!-- Terms and Conditions -->
                 <label class="terms-check">
                     <input type="checkbox" name="terms" required>
                     <span style="line-height: 1.4;">Dichiaro di aver letto e compreso l'Informativa sulla <a href="{{ url_for('privacy') }}" target="_blank">Privacy</a> e di accettare integralmente i <a href="{{ url_for('terms') }}" target="_blank">Termini e le Condizioni</a> di utilizzo del portale.</span>
                 </label>
 
-                <button type="submit" id="submitBtn" class="auth-submit btn-primary-custom" style="width: 100%; justify-content: center; margin-top: 10px;">
+                <!-- Submit Action -->
+                <button type="submit" id="submitBtn" class="auth-submit btn-primary-custom w-100 justify-center mt-10">
                     Registra Account
                 </button>
 
+                <!-- Switch to Login -->
                 <div class="divider"><span></span><p>oppure</p><span></span></div>
-
                 <p class="auth-switch">Hai già un account? <a href="{{ url_for('auth.login') }}">Accedi</a></p>
+                
             </form>
         </div>
     </section>
 
+    <!-- Public Footer Component Injection -->
     <div class="footer-wrapper-full">
         {% include 'components/public_footer.html' %}
     </div>
@@ -226,9 +271,12 @@
 <script src="https://npmcdn.com/flatpickr/dist/l10n/it.js"></script>
 
 <script>
-    // 1. INIZIALIZZAZIONE DATI E FETCH DEI JSON
+   
+
     document.addEventListener("DOMContentLoaded", function() {
-        // Flatpickr
+        
+        
+        // Initialize Flatpickr (Minimum age constraint: 18 years)
         const today = new Date();
         const date18YearsAgo = new Date(today.getFullYear() - 18, today.getMonth(), today.getDate());
 
@@ -240,12 +288,8 @@
             disableMobile: "true", 
             maxDate: date18YearsAgo 
         });
-
-        // ==========================================
-        // FETCH DEI DATI DAI FILE JSON
-        // ==========================================
         
-        // A) Carica Dipartimenti
+        // Fetch and populate Departments select
         fetch("{{ url_for('static', filename='data/departments.json') }}")
             .then(res => res.json())
             .then(data => {
@@ -258,16 +302,15 @@
                     selectDept.appendChild(opt);
                 });
             })
-            .catch(err => console.error("Errore caricamento dipartimenti:", err));
+            .catch(err => console.error("Department catalog fetch error:", err));
 
-        // B) Carica Corsi di Laurea (estraendo i nomi UNIVOCI dal catalogo esami)
+        // Fetch and populate Study Courses (Extract unique values from exams catalog)
         fetch("{{ url_for('static', filename='data/exams_list.json') }}")
             .then(res => res.json())
             .then(data => {
                 const selectCourse = document.getElementById('selectCorsoLaurea');
                 selectCourse.innerHTML = '<option selected disabled value="">Seleziona il corso...</option>';
                 
-                // Creiamo un Set per avere i nomi dei corsi senza duplicati
                 const uniqueCourses = [...new Set(data.exams.map(exam => exam.study_course))].sort();
                 
                 uniqueCourses.forEach(course => {
@@ -277,10 +320,10 @@
                     selectCourse.appendChild(opt);
                 });
             })
-            .catch(err => console.error("Errore caricamento corsi di laurea:", err));
+            .catch(err => console.error("Study courses catalog fetch error:", err));
     });
 
-    // 2. TOGGLE PASSWORD VISIBILITY
+    // --- Password Visibility Toggle ---
     const togglePassword = document.getElementById('togglePassword');
     const passwordInput = document.getElementById('passwordInput');
 
@@ -293,7 +336,7 @@
         });
     }
 
-    // 3. CAMPI DINAMICI CON ANIMAZIONE FLUIDA
+    // --- Dynamic Role Fields Toggling ---
     const ruoloSelect = document.getElementById('ruoloSelect');
     const fieldStudente = document.getElementById('fieldStudente');
     const fieldDocente = document.getElementById('fieldDocente');
@@ -334,7 +377,7 @@
         ruoloSelect.addEventListener('change', updateDynamicFields);
     }
 
-    // 4. AUTO-FORMATTAZIONE TELEFONO (+39)
+    // --- Phone Number Auto-Formatting (+39) ---
     const telefonoInput = document.querySelector('input[name="telefono"]');
     if (telefonoInput) {
         telefonoInput.addEventListener('focus', function() {
@@ -357,7 +400,7 @@
         });
     }
 
-    // 5. VALIDAZIONE SOFT CAP (Esattamente 5 cifre)
+    // --- Cap Validation ---
     const capInput = document.querySelector('input[name="cap"]');
     if (capInput) {
         capInput.addEventListener('blur', function() {
@@ -376,7 +419,7 @@
         });
     }
 
-    // 6. VALIDAZIONI ASINCRONE (Email & Password)
+    // --- Validation (Email & Password) ---
     const emailInput = document.getElementById('emailInput');
     const emailStatusIcon = document.getElementById('emailStatusIcon');
     const emailFeedbackMsg = document.getElementById('emailFeedbackMsg');
@@ -424,7 +467,7 @@
                         emailFeedbackMsg.style.display = 'block';
                     }
                 } catch (err) {
-                    console.error("Errore email:", err);
+                    console.error("Email verification error:", err);
                     emailStatusIcon.className = 'email-status-icon';
                 }
             }, 500);
@@ -515,7 +558,7 @@
         });
     }
 
-    // 7. PREVENZIONE SPAM-CLICK (DOPPIO SUBMIT)
+    // --- Submit Prevention (Double-Click Guard) ---
     const registerForm = document.getElementById('registerForm');
     const submitBtn = document.getElementById('submitBtn');
 

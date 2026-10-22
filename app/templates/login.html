@@ -1,22 +1,29 @@
+<!--
+=======================================================================
+OverseasHub - Login Page 
+=======================================================================
+
+Renders the primary authentication interface for all user roles.
+
+=======================================================================
+-->
 {% extends "base.html" %}
 
 {% block styles %}
-    
     <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
 {% endblock %}
 
 {% block content %}
+
 <div class="auth-page">
 
-    <!-- INJECTION: Navbar Pubblica -->
+    <!-- Public Navbar Component Injection -->
     {% include 'components/public_navbar.html' %}
 
     <section class="auth-wrapper">
         <div class="auth-card">
 
-            <!-- ==========================================
-                 HEADER DELLA CARD
-                 ========================================== -->
+            <!-- Card Header -->
             <div class="auth-card-header">
                 <div class="auth-header-text">
                     <h1>Accedi al tuo account</h1>
@@ -29,19 +36,19 @@
                 </div>
             </div>
 
-            <!-- ==========================================
-                 SISTEMA DI NOTIFICHE (FLASH MESSAGES)
-                 Mappa le categorie Flask (success, danger, info) 
-                 nelle rispettive classi CSS del Design System.
-                 ========================================== -->
+            <!-- Server-Side Flash Messages Injection -->
             {% with messages = get_flashed_messages(with_categories=true) %}
                 {% if messages %}
-                    <div class="flash-messages" style="margin-bottom: 1.5rem;">
+                    <div class="flash-messages flash-container">
                         {% for category, msg in messages %}
                             <div class="auth-alert alert-{{ category }}">
-                                {% if category == 'danger' %}<i class="fa-solid fa-circle-exclamation"></i>
-                                {% elif category == 'success' %}<i class="fa-solid fa-circle-check"></i>
-                                {% else %}<i class="fa-solid fa-circle-info"></i>{% endif %}
+                                {% if category == 'danger' %}
+                                    <i class="fa-solid fa-circle-exclamation"></i>
+                                {% elif category == 'success' %}
+                                    <i class="fa-solid fa-circle-check"></i>
+                                {% else %}
+                                    <i class="fa-solid fa-circle-info"></i>
+                                {% endif %}
                                 {{ msg }}
                             </div>
                         {% endfor %}
@@ -49,19 +56,17 @@
                 {% endif %}
             {% endwith %}
 
-            <!-- ==========================================
-                 CORE AUTHENTICATION FORM
-                 ========================================== -->
+            <!-- Core Authentication Form -->
             <form class="auth-form" method="POST" action="{{ url_for('auth.login') }}">
                 
-                <!-- Input: Email -->
+                <!-- Email Input -->
                 <label>Email</label>
                 <div class="input-group-custom">
                     <i class="fa-regular fa-user"></i>
                     <input type="email" name="email" placeholder="Inserisci la tua email" required autocomplete="email">
                 </div>
 
-                <!-- Input: Password con Toggle Visibilità -->
+                <!-- Password Input with Visibility Toggle -->
                 <label>Password</label>
                 <div class="input-group-custom">
                     <i class="fa-solid fa-lock"></i>
@@ -69,7 +74,7 @@
                     <i class="fa-regular fa-eye eye-icon" id="togglePassword" title="Mostra/Nascondi Password"></i>
                 </div>
 
-                <!-- Utilità: Remember Me & Reset Password -->
+                <!-- Utilities: Remember Me & Password Reset -->
                 <div class="auth-options">
                     <label class="remember">
                         <input type="checkbox" name="remember">
@@ -79,13 +84,11 @@
                 </div>
 
                 <!-- Submit Action -->
-                <button type="submit" class="auth-submit btn-primary-custom" style="width: 100%; justify-content: center; cursor: pointer;">
+                <button type="submit" class="auth-submit btn-primary-custom w-100 justify-center cursor-pointer">
                     <i class="fa-regular fa-user"></i> Accedi
                 </button>
 
-                <!-- ==========================================
-                     INTEGRAZIONI TERZE PARTI (SSO)
-                     ========================================== -->
+                <!-- Third-Party Integrations (SSO) -->
                 <div class="divider">
                     <span></span><p>oppure</p><span></span>
                 </div>
@@ -96,7 +99,7 @@
                     Accedi con Google
                 </button>
 
-                <!-- Provider: Identity Nazionale -->
+                <!-- Provider: National Identity (SPID/CIE) -->
                 <button type="button" class="spid-btn">
                     <img src="{{ url_for('static', filename='images/icons/id.png') }}" alt="SPID / CIE" class="auth-icon-img">
                     Accedi con SPID / CIE
@@ -112,7 +115,7 @@
         </div>
     </section>
 
-    <!-- INJECTION: Footer Pubblico -->
+    <!-- Public Footer Component Injection -->
     <div class="footer-wrapper-full">
         {% include 'components/public_footer.html' %}
     </div>
@@ -122,29 +125,23 @@
 
 {% block scripts %}
 <script>
-    /**
-     * DOM INTERACTIONS - LOGIN PAGE
-     * Gestisce l'UX del form di login e simula le integrazioni SSO.
-     */
+   
 
-    // --- 1. Toggle Visibilità Password ---
+    // --- Password Visibility Toggle ---
     const togglePassword = document.getElementById('togglePassword');
     const passwordInput = document.getElementById('passwordInput');
 
     if (togglePassword && passwordInput) {
         togglePassword.addEventListener('click', function () {
-            // Alterna l'attributo type tra 'password' e 'text'
             const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
             passwordInput.setAttribute('type', type);
             
-            // Aggiorna l'icona
             this.classList.toggle('fa-eye');
             this.classList.toggle('fa-eye-slash');
         });
     }
 
-    // --- 2. Gestione Placeholder SSO (Google / SPID) ---
-    // Utilizza un flag per prevenire l'inondazione del DOM con multipli alert
+    // ---SSO Placeholder Handling (Google / SPID) ---
     let isMockAlertActive = false;
 
     function showMockAlert(providerName) {
@@ -153,34 +150,33 @@
 
         let flashContainer = document.querySelector('.flash-messages');
         
-        // Se non esiste un container per le notifiche, lo crea dinamicamente
         if (!flashContainer) {
             flashContainer = document.createElement('div');
-            flashContainer.className = 'flash-messages';
-            flashContainer.style.marginBottom = '1.5rem';
+            flashContainer.className = 'flash-messages flash-container';
             
             const form = document.querySelector('.auth-form');
             form.parentNode.insertBefore(flashContainer, form);
         }
 
-        // Inietta il messaggio di info
+        // Inject the info message
         const msgDiv = document.createElement('div');
         msgDiv.className = "auth-alert alert-info"; 
         msgDiv.innerHTML = `<i class="fa-solid fa-circle-info"></i> L'integrazione con <strong>${providerName}</strong> è prevista nella roadmap di sviluppo (Fase 2). Utilizza l'accesso standard.`;
 
         flashContainer.appendChild(msgDiv);
         
-        // Fade-out e rimozione automatica dopo 5 secondi
+        // Fade-out and auto-remove after 5 seconds
         setTimeout(() => {
+            msgDiv.style.transition = 'opacity 0.3s ease';
             msgDiv.style.opacity = '0';
             setTimeout(() => {
                 msgDiv.remove();
-                isMockAlertActive = false; // Rilascia il blocco
+                isMockAlertActive = false; 
             }, 300);
         }, 5000);
     }
 
-    // Binding degli Event Listener
+    // Bind Event Listeners
     const googleBtn = document.querySelector('.google-btn');
     const spidBtn = document.querySelector('.spid-btn');
 

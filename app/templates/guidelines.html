@@ -1,7 +1,47 @@
+<!--
+=======================================================================
+OverseasHub - Mobility Guidelines Page 
+=======================================================================
+
+Public-facing informational portal. Displays a step-by-step breakdown 
+of the institutional mobility procedures, from pre-departure planning 
+to final grade recognition.
+
+=======================================================================
+-->
+
 {% extends "base.html" %}
 
 {% block styles %}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/guidelines.css') }}">
+    <style>
+        .wip-alert {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: rgba(245, 158, 11, 0.9);
+            color: #fff;
+            padding: 12px 20px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            box-shadow: 0 10px 25px rgba(245, 158, 11, 0.4);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            pointer-events: none;
+            z-index: 99999;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .wip-alert.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
 {% endblock %}
 
 {% block content %}
@@ -13,69 +53,70 @@
     <!-- Main Content Container -->
     <main class="guidelines-container">
         
-        <!-- Header Sezione -->
+        <!-- Page Header -->
         <div class="guidelines-header">
             <div class="guidelines-header-text">
                 <h1>Linee Guida per la Mobilità</h1>
-                <p class="guidelines-subtitle">La tua guida passo-passo per gestire con successo ogni fase del tuo percorso di studio all'estero.</p>
+                <p class="guidelines-subtitle">La tua guida passo-passo per gestire con successo ogni fase procedurale del programma Overseas su OverseasHub.</p>
             </div>
             <div class="guidelines-header-logo">
                 <img src="{{ url_for('static', filename='images/logo/logo_Cafoscari3.png') }}" alt="Università Ca' Foscari Venezia">
             </div>
         </div>
 
-        <!-- Timeline delle Fasi -->
+        <!-- Mobility Phases Timeline -->
         <div class="guidelines-steps">
             
-            <!-- Fase 1 -->
+            <!-- Phase 1: Pre-Departure -->
             <div class="guidelines-step-card">
                 <div class="step-badge">Fase 1</div>
                 <div class="step-content">
-                    <h2><i class="fa-solid fa-plane-departure"></i> Prima della Partenza</h2>
-                    <p>Prima di iniziare la tua esperienza all'estero, assicurati di aver completato tutti gli adempimenti burocratici obbligatori per garantire la copertura finanziaria e il riconoscimento accademico.</p>
+                    <h2><i class="fa-solid fa-plane-departure"></i> Prima della Partenza (Autorizzazione)</h2>
+                    <p>Prima di poter attivare formalmente il periodo di mobilità, è obbligatorio ottenere l'approvazione del piano di studi (Learning Agreement) sia dal referente accademico che dall'Ufficio Relazioni Internazionali.</p>
                     
                     <ul class="guidelines-list">
-                        <li><strong>Compilazione del Learning Agreement:</strong> Inserisci gli esami esteri e i corrispondenti insegnamenti italiani da convalidare all'interno della tua area riservata.</li>
-                        <li><strong>Firma dell'Accordo finanziario:</strong> Sottoscrivi il contratto per l'erogazione del contributo di mobilità prima della data di partenza.</li>
-                        <li><strong>Certificazioni e Visti:</strong> Verifica la validità del passaporto e richiedi tempestivamente l'eventuale visto d'ingresso (per destinazioni Extra-UE).</li>
-                        <li><strong>Copertura Sanitaria:</strong> Controlla i requisiti sanitari del Paese ospitante e attiva l'assicurazione medica consigliata.</li>
+                        <li><strong>Creazione della Pratica:</strong> Seleziona l'istituzione partner, il periodo accademico e il docente referente. Assicurati che le date previste non si sovrappongano a mobilità precedenti.</li>
+                        <li><strong>Mapping degli Esami:</strong> Compila il piano di equivalenza inserendo i codici e i crediti degli esami esteri e associandoli agli esami locali di Ca' Foscari.</li>
+                        <li><strong>Inoltro del Learning Agreement:</strong> Carica il PDF del tuo Learning Agreement in piattaforma. La pratica passerà in stato <i>In Valutazione del Docente</i>.</li>
+                        <li><strong>Validazione Finale:</strong> Dopo l'approvazione del professore, l'Ufficio esaminerà la tua pratica per emettere l'<i>Autorizzazione alla Partenza</i></li>
                     </ul>
                 </div>
             </div>
 
-            <!-- Fase 2 -->
+            <!-- Phase 2: During Mobility -->
             <div class="guidelines-step-card">
                 <div class="step-badge">Fase 2</div>
                 <div class="step-content">
-                    <h2><i class="fa-solid fa-building-columns"></i> Durante la Mobilità</h2>
-                    <p>Durante la permanenza presso l'ateneo di destinazione, mantieni aggiornata la documentazione e rispetta le tempistiche di comunicazione.</p>
+                    <h2><i class="fa-solid fa-building-columns"></i> Durante la Mobilità (In Itinere)</h2>
+                    <p>Una volta ottenuta l'autorizzazione, dovrai registrare le date effettive di arrivo e rientro. Eventuali cambiamenti al piano di studi andranno gestiti direttamente dalla tua Scrivania.</p>
                     
                     <ul class="guidelines-list">
-                        <li><strong>Certificate of Arrival:</strong> Fai firmare l'attestato di arrivo all'Ufficio Relazioni Internazionali dell'ateneo ospitante ed effettua l'upload su OverseasHub entro 7 giorni.</li>
-                        <li><strong>Modifica del Learning Agreement:</strong> Se devi cambiare uno o più corsi, richiedi la variazione (sezione <i>During the Mobility</i>) entro le prime 4 settimane dall'inizio delle lezioni.</li>
-                        <li><strong>Monitoraggio Scadenze:</strong> Segui i canali ufficiali e comunica tempestivamente eventuali prolungamenti o interruzioni anticipate del soggiorno.</li>
+                        <li><strong>Attivazione Mobilità:</strong> Inserisci le date ufficiali di arrivo e ritorno concordate e avvia la mobilità per passare allo stato <i>In Mobilità</i>.</li>
+                        <li><strong>Variazione del Piano Studi:</strong> Se le lezioni subiscono modifiche, utilizza la funzione "Modifica in Itinere" per sbloccare la pratica. Dovrai caricare un nuovo PDF del L.A. aggiornato per una nuova valutazione.</li>
+                        <li><strong>Chiusura Periodo Estero:</strong> Al termine del tuo soggiorno presso la Host Institution, clicca su "Concludi Mobilità" per segnalare il tuo rientro.</li>
                     </ul>
                 </div>
             </div>
 
-            <!-- Fase 3 -->
+            <!-- Phase 3: Post-Mobility -->
             <div class="guidelines-step-card">
                 <div class="step-badge">Fase 3</div>
                 <div class="step-content">
-                    <h2><i class="fa-solid fa-plane-arrival"></i> Al Rientro</h2>
-                    <p>Al termine del periodo di studi, completa la procedura finale per ottenere il saldo della borsa e la convalida degli esami sostenuti.</p>
+                    <h2><i class="fa-solid fa-plane-arrival"></i> Al Rientro (Riconoscimento Voti)</h2>
+                    <p>La fase finale prevede la conversione ufficiale dei voti esteri e l'inserimento a libretto dei crediti maturati.</p>
                     
                     <ul class="guidelines-list">
-                        <li><strong>Certificate of Departure:</strong> Fai rilasciare il certificato finale con la data esatta di conclusione della mobilità.</li>
-                        <li><strong>Transcript of Records (ToR):</strong> Assicurati che l'università ospitante invii il certificato ufficiale con i voti conseguiti o caricalo sul portale appena disponibile.</li>
-                        <li><strong>Richiesta di Convalida:</strong> Invia la richiesta di riconoscimento CFU tramite OverseasHub per sottoporla all'approvazione del Collegio Didattico.</li>
+                        <li><strong>Upload Transcript of Records:</strong> Ottieni il certificato ufficiale degli esami sostenuti (ToR) dall'università estera e caricalo sulla piattaforma in formato PDF.</li>
+                        <li><strong>Compilazione Voti:</strong> Inserisci manualmente le votazioni ottenute all'estero, l'esito (con eventuale Lode) e la data di verbalizzazione per gli esami approvati nel L.A.</li>
+                        <li><strong>Invio al Docente:</strong> Trasmetti i voti al tuo referente per la conversione secondo le tabelle di dipartimento.</li>
+                        <li><strong>Chiusura Fascicolo:</strong> Ottenuto l'OK del professore, l'Ufficio Relazioni Internazionali procederà al caricamento dei crediti a libretto e archivierà definitivamente la pratica.</li>
                     </ul>
                 </div>
             </div>
 
         </div>
 
-        <!-- Sezione Download Modulistica -->
+        <!-- Forms & Downloads Section -->
         <div class="guidelines-downloads">
             <h2><i class="fa-solid fa-file-arrow-down"></i> Modulistica e Documenti Utili</h2>
             <div class="downloads-grid">
@@ -83,28 +124,28 @@
                 <div class="download-card">
                     <i class="fa-solid fa-file-pdf"></i>
                     <div class="download-info">
-                        <h4>Guida al Learning Agreement</h4>
-                        <span class="file-size">PDF - 1.2 MB</span>
+                        <h4>Manuale Piattaforma OverseasHub</h4>
+                        <span class="file-size">PDF - 2.4 MB</span>
                     </div>
-                    <a href="#" class="download-btn"><i class="fa-solid fa-download"></i> Scarica</a>
+                    <a href="#" class="download-btn wip-trigger"><i class="fa-solid fa-download"></i> Scarica</a>
                 </div>
 
                 <div class="download-card">
                     <i class="fa-solid fa-file-lines"></i>
                     <div class="download-info">
-                        <h4>Modulo Certificate of Arrival</h4>
+                        <h4>Template Learning Agreement (Standard)</h4>
                         <span class="file-size">DOCX - 450 KB</span>
                     </div>
-                    <a href="#" class="download-btn"><i class="fa-solid fa-download"></i> Scarica</a>
+                    <a href="#" class="download-btn wip-trigger"><i class="fa-solid fa-download"></i> Scarica</a>
                 </div>
 
                 <div class="download-card">
                     <i class="fa-solid fa-file-pdf"></i>
                     <div class="download-info">
-                        <h4>Vademecum Conversione Voti</h4>
+                        <h4>Tabelle Conversione Voti (Ateneo)</h4>
                         <span class="file-size">PDF - 890 KB</span>
                     </div>
-                    <a href="#" class="download-btn"><i class="fa-solid fa-download"></i> Scarica</a>
+                    <a href="#" class="download-btn wip-trigger"><i class="fa-solid fa-download"></i> Scarica</a>
                 </div>
 
             </div>
@@ -118,4 +159,37 @@
     </div>
 
 </div>
+
+<!-- Development Alert Banner -->
+<div id="wipAlert" class="wip-alert">
+    <i class="fa-solid fa-screwdriver-wrench"></i> Funzionalità in fase di sviluppo. Download temporaneamente disabilitato.
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const wipButtons = document.querySelectorAll(".wip-trigger");
+        const alertBox = document.getElementById("wipAlert");
+        let alertTimeout;
+
+        wipButtons.forEach(button => {
+            button.addEventListener("click", function(event) {
+                event.preventDefault(); 
+                
+                clearTimeout(alertTimeout);
+                alertBox.classList.remove("show");
+                
+                void alertBox.offsetWidth;
+                
+                alertBox.classList.add("show");
+                
+                alertTimeout = setTimeout(() => {
+                    alertBox.classList.remove("show");
+                }, 3500);
+            });
+        });
+    });
+</script>
 {% endblock %}

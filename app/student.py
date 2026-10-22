@@ -1,13 +1,45 @@
-from flask import Blueprint, render_template, request, redirect, url_for, flash, current_app, session
-from flask_login import login_required, current_user
-from app.models import db, MobilityApplication, HostInstitution, Lecturer, User, MappedExam, Document
-from werkzeug.utils import secure_filename
-from datetime import datetime
+"""
+=======================================================================
+OverseasHub - Student Blueprint
+=======================================================================
+
+-------------------------------
+Manages the core mobility lifecycle for students.
+Handles the creation of applications, exam mapping, document uploads (PDFs),
+in-itinere modifications, and final grade submissions for recognition.
+
+
+Backend Security & Validation Controls Implemented:
+===================================================
+
+   - Chronological Integrity: Server-side enforcement of `return_date > arrival_date`.
+
+   - Duration Limits: Blocks mobility periods exceeding the maximum allowed threshold (400 days).
+
+   - Temporal Overlaps: Iterates through active applications to guarantee requested dates do not 
+     intersect with existing mobility periods.
+
+   - Academic Term Conflicts: Prevents duplicate applications for the same semester or conflicting 
+     'FullYear' requests within the same Academic Year.
+
+   - State Machine Guards: Critical actions (e.g., uploading transcripts, activating mobility) are 
+     gated strictly behind specific application statuses (e.g., only 'Returned' allows Transcript uploads).
+
+
+=======================================================================
+
+"""
+
 import os
 import json
+from datetime import datetime
+from werkzeug.utils import secure_filename
+from flask import Blueprint, render_template, request, redirect, url_for, flash, current_app, session
+from flask_login import login_required, current_user
+
+from app.models import db, MobilityApplication, HostInstitution, Lecturer, User, MappedExam, Document
 
 student_bp = Blueprint('student', __name__, url_prefix='/dashboard/studente')
-
 
 @student_bp.route('/')
 @login_required
@@ -16,10 +48,9 @@ def dashboard():
         flash("Accesso negato. Area riservata agli studenti.", "danger")
         return redirect(url_for("index"))
         
-    # Recupera tutte le pratiche attive dello studente
     pratiche_attive = MobilityApplication.query.filter(
         MobilityApplication.student_id == current_user.user_id,
-        MobilityApplication.application_status.notin_(['Closed', 'Cancelled'])
+        MobilityApplication.application_status != 'Cancelled'
     ).order_by(MobilityApplication.application_id.desc()).all()
     
     for pratica in pratiche_attive:
@@ -34,6 +65,9 @@ def dashboard():
             
     return render_template("student_dashboard.html", pratiche_attive=pratiche_attive)
 
+# ==========================================
+# CREAZIONE NUOVA PRATICA (WIZARD)
+# ==========================================
 
 @student_bp.route('/nuova-mobilita', methods=['GET', 'POST'])
 @login_required
@@ -42,18 +76,28 @@ def new_mobility():
         flash("Accesso negato.", "danger")
         return redirect(url_for("index"))
 
-    # Recupera le pratiche esistenti per calcolare la mappa disponibilità semestri
+    # Recupera le pratiche esistenti per calcolare mappa disponibilità e date
     pratiche_esistenti = MobilityApplication.query.filter(
         MobilityApplication.student_id == current_user.user_id,
         MobilityApplication.application_status != 'Cancelled'
     ).all()
 
     availability_map = {}
+    existing_dates = []
+    
     for p in pratiche_esistenti:
         year = p.academic_year
         if year not in availability_map:
             availability_map[year] = []
         availability_map[year].append(p.expected_period)
+        
+        # Mappa i range di date già occupati per passarli a Flatpickr frontend
+        if p.arrival_date and p.return_date:
+            existing_dates.append({
+                'from': p.arrival_date.strftime('%Y-%m-%d'),
+                'to': p.return_date.strftime('%Y-%m-%d'),
+                'label': f"{p.institution.institution_name}"
+            })
 
     if request.method == 'POST':
         institution_id = request.form.get('institution_id')
@@ -68,7 +112,19 @@ def new_mobility():
         arrival_date = datetime.strptime(arrival_str, '%Y-%m-%d').date() if arrival_str else None
         return_date = datetime.strptime(return_str, '%Y-%m-%d').date() if return_str else None
 
-        # Controllo Server-side anti-sovrapposizione semestri
+        # CONTROLLO BACKEND: Date temporali non valide o sovrapposte
+        if arrival_date and return_date:
+            if return_date <= arrival_date:
+                flash("La data di rientro deve essere successiva alla data di arrivo.", "danger")
+                return redirect(url_for('student.dashboard'))
+            
+            for p in pratiche_esistenti:
+                if p.arrival_date and p.return_date:
+                    if arrival_date <= p.return_date and p.arrival_date <= return_date:
+                        flash(f"Le date richieste si sovrappongono con la pratica presso {p.institution.institution_name} ({p.arrival_date.strftime('%d/%m/%Y')} - {p.return_date.strftime('%d/%m/%Y')}).", "danger")
+                        return redirect(url_for('student.dashboard'))
+
+        # CONTROLLO BACKEND: Anti-sovrapposizione semestri
         for p in pratiche_esistenti:
             if p.academic_year == academic_year:
                 if p.expected_period == 'FullYear':
@@ -135,9 +191,160 @@ def new_mobility():
         'new_mobility.html',
         institutions=institutions,
         lecturers=lecturers,
-        availability_map=json.dumps(availability_map)
+        availability_map=json.dumps(availability_map),
+        existing_dates=json.dumps(existing_dates)
     )
 
+# ==========================================
+# GESTIONE PRATICHE ESISTENTI E MODIFICHE
+# ==========================================
+
+@student_bp.route('/modifica_pratica', methods=['GET', 'POST'])
+@login_required
+def edit_mobility():
+    if current_user.role != 'student':
+        return redirect(url_for('index'))
+    
+    app_id = request.args.get('application_id') or request.form.get('application_id')
+    query = MobilityApplication.query.filter(
+        MobilityApplication.student_id == current_user.user_id,
+        MobilityApplication.application_status.in_(['Draft', 'MobilityModificationPending'])
+    )
+    
+    if app_id:
+        pratica = query.filter_by(application_id=app_id).first()
+    else:
+        pratica = query.order_by(MobilityApplication.application_id.desc()).first()
+    
+    if not pratica:
+        flash("Nessuna pratica modificabile in questo momento. Attendi la valutazione.", "warning")
+        return redirect(url_for('student.dashboard'))
+
+    # RECUPERO DATE E PERIODI OCCUPATI (Escludendo la pratica corrente)
+    pratiche_esistenti = MobilityApplication.query.filter(
+        MobilityApplication.student_id == current_user.user_id,
+        MobilityApplication.application_id != pratica.application_id,
+        MobilityApplication.application_status != 'Cancelled'
+    ).all()
+
+    availability_map = {}
+    existing_dates = []
+    
+    for p in pratiche_esistenti:
+        year = p.academic_year
+        if year not in availability_map:
+            availability_map[year] = []
+        availability_map[year].append(p.expected_period)
+        
+        if p.arrival_date and p.return_date:
+            existing_dates.append({
+                'from': p.arrival_date.strftime('%Y-%m-%d'),
+                'to': p.return_date.strftime('%Y-%m-%d'),
+                'label': f"{p.institution.institution_name}"
+            })
+        
+    if request.method == 'POST':
+        try:
+            expected_period = request.form.get('expected_period') or pratica.expected_period
+            academic_year = request.form.get('academic_year') or pratica.academic_year
+
+            # Se siamo in bozza, permettiamo di cambiare istituzione e periodo
+            if pratica.application_status == 'Draft':
+                pratica.institution_id = request.form.get('institution_id')
+                pratica.academic_year = academic_year
+                pratica.expected_period = expected_period
+
+            arrival_str = request.form.get('arrival_date')
+            return_str = request.form.get('return_date')
+            
+            arrival_date = datetime.strptime(arrival_str, '%Y-%m-%d').date() if arrival_str else None
+            return_date = datetime.strptime(return_str, '%Y-%m-%d').date() if return_str else None
+
+            # CONTROLLO SOVRAPPOSIZIONE DATE BACKEND
+            if arrival_date and return_date:
+                if return_date <= arrival_date:
+                    flash("La data di rientro deve essere successiva alla data di arrivo.", "danger")
+                    return redirect(url_for('student.dashboard'))
+                
+                for p in pratiche_esistenti:
+                    if p.arrival_date and p.return_date:
+                        if arrival_date <= p.return_date and p.arrival_date <= return_date:
+                            flash(f"Le date richieste si sovrappongono con la pratica presso {p.institution.institution_name}.", "danger")
+                            return redirect(url_for('student.dashboard'))
+
+            if arrival_date:
+                pratica.arrival_date = arrival_date
+            if return_date:
+                pratica.return_date = return_date
+            
+            pratica.notes = request.form.get('notes', pratica.notes)
+            
+            lecturer_id = request.form.get('lecturer_id')
+            if lecturer_id:
+                pratica.lecturer_id = lecturer_id
+
+            foreign_codes = request.form.getlist('foreign_code[]')
+            foreign_titles = request.form.getlist('foreign_title[]')
+            foreign_credits = request.form.getlist('foreign_credits[]')
+            local_courses = request.form.getlist('local_course[]') 
+            
+            # Pulizia sicura dei soli esami in stato Pending associati a questa pratica
+            for ex in MappedExam.query.filter_by(application_id=pratica.application_id, status='Pending').all():
+                db.session.delete(ex)
+            
+            for f_code, f_title, f_cred, lc_data in zip(foreign_codes, foreign_titles, foreign_credits, local_courses):
+                if f_code and f_title and lc_data:
+                    parts = lc_data.split('|')
+                    if len(parts) == 3:
+                        l_code = parts[0].strip()
+                        l_title = parts[1].strip()
+                        l_credits = int(float(parts[2]))
+                    else:
+                        l_code = lc_data.strip()
+                        l_title = "Titolo Sconosciuto"
+                        l_credits = 0
+                
+                    nuovo_esame = MappedExam(
+                        application_id=pratica.application_id,
+                        foreign_code=f_code.strip(),
+                        foreign_title=f_title.strip(),
+                        foreign_credits=int(float(f_cred)) if f_cred else 0,
+                        local_code=l_code,
+                        local_title=l_title,
+                        local_credits=l_credits,
+                        status="Pending", 
+                        is_active=True
+                    )
+                    db.session.add(nuovo_esame)
+            
+            db.session.commit()
+            session['pratica_modificata'] = True
+            flash("Dati della pratica aggiornati con successo!", "success")
+            return redirect(url_for('student.dashboard'))
+            
+        except Exception as e:
+            db.session.rollback()
+            flash(f"Errore critico durante il salvataggio: {str(e)}", "danger")
+
+    institutions = HostInstitution.query.filter_by(is_active=True).order_by(HostInstitution.institution_name.asc()).all()
+    lecturers = Lecturer.query.join(User).all() 
+    
+    approved_exams = [e for e in pratica.mapped_exams if e.status == 'Approved']
+    pending_exams = [e for e in pratica.mapped_exams if e.status == 'Pending']
+    pratica.display_exams = pending_exams if pending_exams else approved_exams
+    
+    return render_template(
+        "student_edit_mobility.html", 
+        pratica=pratica, 
+        institutions=institutions, 
+        lecturers=lecturers,
+        availability_map=json.dumps(availability_map),
+        existing_dates=json.dumps(existing_dates)
+    )
+
+# ==========================================
+# UPLOAD E GESTIONE DOCUMENTI
+# ==========================================
 
 @student_bp.route('/upload-la', methods=['POST'])
 @login_required
@@ -189,7 +396,6 @@ def upload_la():
         flash(f"Errore durante il salvataggio del file nel DB: {str(e)}", "danger")
         
     return redirect(url_for('student.dashboard'))
-    
 
 @student_bp.route('/elimina-bozza', methods=['POST'])
 @login_required
@@ -222,6 +428,9 @@ def delete_draft():
         
     return redirect(url_for('student.dashboard'))
 
+# ==========================================
+# CONFERMA DATE E ATTIVAZIONE MOBILITÀ
+# ==========================================
 
 @student_bp.route('/conferma_date', methods=['POST'])
 @login_required
@@ -230,7 +439,6 @@ def confirm_dates():
         return redirect(url_for('index'))
 
     app_id = request.form.get('application_id')
-    
     query = MobilityApplication.query.filter_by(student_id=current_user.user_id)\
         .filter(MobilityApplication.application_status.in_(['PreDepartureOK', 'InMobility', 'MobilityModificationPending']))
     
@@ -270,7 +478,7 @@ def confirm_dates():
             flash("Il periodo di mobilità indicato è troppo lungo (massimo 400 giorni ammessi).", "danger")
             return redirect(url_for('student.dashboard'))
 
-        # Controllo sovrapposizione temporale con altre pratiche dello studente
+        # Controllo sovrapposizione temporale
         altre_pratiche = MobilityApplication.query.filter(
             MobilityApplication.student_id == current_user.user_id,
             MobilityApplication.application_id != pratica.application_id,
@@ -280,12 +488,11 @@ def confirm_dates():
         for altra_p in altre_pratiche:
             if altra_p.arrival_date and altra_p.return_date:
                 if arrival_date <= altra_p.return_date and altra_p.arrival_date <= return_date:
-                    flash(f"Impossibile salvare! Le date ({arrival_date.strftime('%d/%m/%Y')} - {return_date.strftime('%d/%m/%Y')}) si sovrappongono con la tua mobilità presso '{altra_p.institution.institution_name}' ({altra_p.arrival_date.strftime('%d/%m/%Y')} - {altra_p.return_date.strftime('%d/%m/%Y')}).", "danger")
+                    flash(f"Impossibile salvare! Le date ({arrival_date.strftime('%d/%m/%Y')} - {return_date.strftime('%d/%m/%Y')}) si sovrappongono con la tua mobilità presso '{altra_p.institution.institution_name}'.", "danger")
                     return redirect(url_for('student.dashboard'))
 
         pratica.arrival_date = arrival_date
         pratica.return_date = return_date
-        
         db.session.commit()
         flash("Date aggiornate con successo!", "success")
 
@@ -326,6 +533,9 @@ def attiva_mobilita():
 
     return redirect(url_for('student.dashboard'))
 
+# ==========================================
+# FASE 2: MODIFICHE IN ITINERE
+# ==========================================
 
 @student_bp.route('/modifica_la', methods=['POST'])
 @login_required
@@ -387,95 +597,6 @@ def cancel_la_modification():
         flash(f"Errore durante l'annullamento: {str(e)}", "danger")
         
     return redirect(url_for('student.dashboard'))
-
-
-@student_bp.route('/modifica_pratica', methods=['GET', 'POST'])
-@login_required
-def edit_mobility():
-    if current_user.role != 'student':
-        return redirect(url_for('index'))
-    
-    app_id = request.args.get('application_id') or request.form.get('application_id')
-    query = MobilityApplication.query.filter(
-        MobilityApplication.student_id == current_user.user_id,
-        MobilityApplication.application_status.in_(['Draft', 'MobilityModificationPending'])
-    )
-    
-    if app_id:
-        pratica = query.filter_by(application_id=app_id).first()
-    else:
-        pratica = query.order_by(MobilityApplication.application_id.desc()).first()
-    
-    if not pratica:
-        flash("Nessuna pratica modificabile in questo momento. Attendi la valutazione.", "warning")
-        return redirect(url_for('student.dashboard'))
-        
-    if request.method == 'POST':
-        try:
-            if pratica.application_status == 'Draft':
-                pratica.institution_id = request.form.get('institution_id')
-                pratica.academic_year = request.form.get('academic_year')
-                pratica.expected_period = request.form.get('expected_period')
-
-            arrival_str = request.form.get('arrival_date')
-            return_str = request.form.get('return_date')
-            if arrival_str:
-                pratica.arrival_date = datetime.strptime(arrival_str, '%Y-%m-%d').date()
-            if return_str:
-                pratica.return_date = datetime.strptime(return_str, '%Y-%m-%d').date()
-            pratica.notes = request.form.get('notes', pratica.notes)
-
-            foreign_codes = request.form.getlist('foreign_code[]')
-            foreign_titles = request.form.getlist('foreign_title[]')
-            foreign_credits = request.form.getlist('foreign_credits[]')
-            local_courses = request.form.getlist('local_course[]') 
-            
-            for ex in MappedExam.query.filter_by(application_id=pratica.application_id, status='Pending').all():
-                db.session.delete(ex)
-            
-            for f_code, f_title, f_cred, lc_data in zip(foreign_codes, foreign_titles, foreign_credits, local_courses):
-                if f_code and f_title and lc_data:
-                    parts = lc_data.split('|')
-                    if len(parts) == 3:
-                        l_code = parts[0].strip()
-                        l_title = parts[1].strip()
-                        l_credits = int(float(parts[2]))
-                    else:
-                        l_code = lc_data.strip()
-                        l_title = "Titolo Sconosciuto"
-                        l_credits = 0
-                    
-                    nuovo_esame = MappedExam(
-                        application_id=pratica.application_id,
-                        foreign_code=f_code.strip(),
-                        foreign_title=f_title.strip(),
-                        foreign_credits=int(float(f_cred)) if f_cred else 0,
-                        local_code=l_code,
-                        local_title=l_title,
-                        local_credits=l_credits,
-                        status="Pending", 
-                        is_active=True
-                    )
-                    db.session.add(nuovo_esame)
-            
-            db.session.commit()
-            session['pratica_modificata'] = True
-            flash("Dati della pratica aggiornati con successo! Ora procedi con l'upload del file PDF.", "success")
-            return redirect(url_for('student.dashboard'))
-            
-        except Exception as e:
-            db.session.rollback()
-            flash(f"Errore critico durante il salvataggio: {str(e)}", "danger")
-
-    institutions = HostInstitution.query.filter_by(is_active=True).order_by(HostInstitution.institution_name.asc()).all()
-    lecturers = Lecturer.query.join(User).all() 
-    
-    approved_exams = [e for e in pratica.mapped_exams if e.status == 'Approved']
-    pending_exams = [e for e in pratica.mapped_exams if e.status == 'Pending']
-    pratica.display_exams = pending_exams if pending_exams else approved_exams
-    
-    return render_template("student_edit_mobility.html", pratica=pratica, institutions=institutions, lecturers=lecturers)
-
 
 @student_bp.route('/chiudi-mobilita', methods=['POST'])
 @login_required
@@ -637,8 +758,9 @@ def submit_recognition():
 
 
 # ==========================================
-# STORICO COMPLETO STUDENTE: LE MIE PRATICHE
+# STORICO E ALTRE VISTE
 # ==========================================
+
 @student_bp.route('/mie-pratiche')
 @login_required
 def mie_pratiche():
@@ -660,11 +782,18 @@ def sedi():
         flash("Accesso negato. Area riservata agli studenti.", "danger")
         return redirect(url_for("index"))
         
-    # Recupera tutti gli istituti attivi
     institutions = HostInstitution.query.filter_by(is_active=True)\
         .order_by(HostInstitution.country, HostInstitution.institution_name).all()
+
+    # --- Recupera le pratiche dello studente per i badge ---
+    pratiche_studente = MobilityApplication.query.filter_by(student_id=current_user.user_id).all()
+    status_sedi = {}
+    for p in pratiche_studente:
+        if p.institution_id not in status_sedi:
+            status_sedi[p.institution_id] = []
+        status_sedi[p.institution_id].append(p.application_status)
+    # ---------------------------------------------------------------------
         
-    # Creiamo un array di dizionari per la mappa JS
     inst_data = []
     for inst in institutions:
         inst_data.append({
@@ -672,8 +801,8 @@ def sedi():
             'name': inst.institution_name,
             'country': inst.country,
             'city': inst.city,
-            'lat': inst.latitude if inst.latitude else None,
-            'lng': inst.longitude if inst.longitude else None,
+            'lat': float(inst.latitude) if inst.latitude is not None else None,
+            'lng': float(inst.longitude) if inst.longitude is not None else None,
             'website': inst.website,
             'logo': inst.university_logo
         })
@@ -681,5 +810,6 @@ def sedi():
     return render_template(
         "student_sedi.html", 
         institutions=institutions, 
-        inst_json=json.dumps(inst_data)
+        inst_json=json.dumps(inst_data),
+        status_sedi=status_sedi
     )
